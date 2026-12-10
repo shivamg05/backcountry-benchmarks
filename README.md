@@ -13,8 +13,8 @@ Arm order alternates by block. Warm-up, thermal cooldown, and activation checks 
 
 | Key | App | What we time |
 |---|---|---|
-| `qwen3-8b` | `qwen3-8b-12h-drafter/` | Decode / prefill tok/s (exact speculative decoding) |
-| `bonsai-9b` | `bonsai-9b/` | Decode / prefill tok/s (fused 2-bit kernels) |
+| `qwen3-8b` | `qwen3-8b-12h-drafter/` | Decode / prefill tok/s |
+| `bonsai-9b` | `bonsai-9b/` | Decode / prefill tok/s |
 | `gemma-4-26b` | `gemma-4-26b/` | Decode / prefill tok/s |
 | `lfm3-vl` | `lfm3-vl/` | VLM; multi-turn effective tok/s via `run_lfm3_multiturn.py` |
 | `flux2-klein` | `flux2-klein/app/` | Images / min |
