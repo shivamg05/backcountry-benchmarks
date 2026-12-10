@@ -1,0 +1,159 @@
+{
+ "format_version": 1,
+ "entry": "backcountry_model.py",
+ "baseline": "plain",
+ "use_library_inference": false,
+ "app_run": true,
+ "baseline_scopes": [],
+ "measurement": {
+  "kind": "app_run",
+  "generated_tokens": null
+ },
+ "mlx": "0.32.5",
+ "chip": "Apple M4",
+ "python": "3.12.16",
+ "declared_workloads": {
+  "backcountry_model": [
+   {
+    "shape": [
+     "text"
+    ],
+    "dtype": "float32"
+   }
+  ],
+  "backcountry_model_2": [
+   {
+    "shape": [
+     128
+    ],
+    "dtype": "float32"
+   }
+  ],
+  "backcountry_model_3": [
+   {
+    "shape": [
+     362
+    ],
+    "dtype": "float32"
+   }
+  ],
+  "backcountry_model_4": [
+   {
+    "shape": [
+     2896
+    ],
+    "dtype": "float32"
+   }
+  ],
+  "backcountry_model_5": [
+   {
+    "shape": [
+     8192
+    ],
+    "dtype": "float32"
+   }
+  ]
+ },
+ "workloads": {
+  "backcountry_model": {
+   "file": "workloads/backcountry_model.safetensors",
+   "role": "declared",
+   "shapes": [
+    [
+     1024
+    ]
+   ],
+   "dtypes": [
+    "float32"
+   ]
+  },
+  "backcountry_model_2": {
+   "file": "workloads/backcountry_model_2.safetensors",
+   "role": "declared",
+   "shapes": [
+    [
+     128
+    ]
+   ],
+   "dtypes": [
+    "float32"
+   ]
+  },
+  "backcountry_model_3": {
+   "file": "workloads/backcountry_model_3.safetensors",
+   "role": "declared",
+   "shapes": [
+    [
+     362
+    ]
+   ],
+   "dtypes": [
+    "float32"
+   ]
+  },
+  "backcountry_model_4": {
+   "file": "workloads/backcountry_model_4.safetensors",
+   "role": "declared",
+   "shapes": [
+    [
+     2896
+    ]
+   ],
+   "dtypes": [
+    "float32"
+   ]
+  },
+  "backcountry_model_5": {
+   "file": "workloads/backcountry_model_5.safetensors",
+   "role": "declared",
+   "shapes": [
+    [
+     8192
+    ]
+   ],
+   "dtypes": [
+    "float32"
+   ]
+  }
+ },
+ "context": null,
+ "correctness_rule": "exact",
+ "tolerances": null,
+ "tolerance_defaults": {
+  "float16": {
+   "rtol": 0.01,
+   "atol": 0.02
+  },
+  "bfloat16": {
+   "rtol": 0.02,
+   "atol": 0.04
+  },
+  "float32": {
+   "rtol": 1e-05,
+   "atol": 1e-06
+  }
+ },
+ "goldens": {},
+ "sequence_goldens": {},
+ "weight_policy": "model_source",
+ "weight_sources": [],
+ "checkpoint_resources_included": false,
+ "final_benchmark": {
+  "steps": 1,
+  "pairs": 4,
+  "warmup_steps": 3
+ },
+ "patches": [],
+ "source_files": [
+  "backcountry_model.py"
+ ],
+ "resource_files": [],
+ "package": "artifact",
+ "tuned": {
+  "function": [
+   "__main__",
+   "VisionChat.send"
+  ],
+  "script": "/Users/ec2-user/free5/lfm3vl/chat.py"
+ }
+}

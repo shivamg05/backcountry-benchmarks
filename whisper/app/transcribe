@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run the transcription CLI with the app's own environment.
+here="$(cd "$(dirname "$0")" && pwd)"
+export HF_HUB_OFFLINE=1
+export PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}"
+exec "${WHISPER_ENV:-$here/../env}/bin/python" -m transcribe_app "$@"

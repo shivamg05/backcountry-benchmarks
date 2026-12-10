@@ -1,0 +1,45 @@
+{
+ "code": [
+  {
+   "file": "flux_app.py",
+   "function": "generate",
+   "source": "@backcountry.tune\ndef generate(prompt: str, size: int | tuple[int, int] = 1024, seed: int = 0) -> Image.Image:\n    \"\"\"Generate an image from a text prompt.\n\n    size is either a single int (square) or a (width, height) tuple.\n    Width and height should be multiples of 16.\n    \"\"\"\n    width, height = (size, size) if isinstance(size, int) else size\n    result = get_model().generate_image(\n        seed=seed,\n        prompt=prompt,\n        num_inference_steps=STEPS,\n        width=width,\n        height=height,\n    )\n    return result.image"
+  },
+  {
+   "file": "flux_app.py",
+   "function": "get_model",
+   "source": "def get_model() -> Flux2Klein:\n    \"\"\"Load FLUX.2 Klein 4B once and reuse it for every call.\"\"\"\n    global MODEL\n    if MODEL is not None:\n        return MODEL\n    model = Flux2Klein(model_config=ModelConfig.flux2_klein_4b())\n    # MLX is lazy: force the weights into memory now rather than on the first image.\n    # Evaluate one array at a time; a single mx.eval over the whole tree can trip a\n    # Metal GPU timeout.\n    for _, param in tree_flatten(model.parameters()):\n        mx.eval(param)\n    MODEL = model\n    return model"
+  },
+  {
+   "file": "flux_app.py",
+   "name": "Flux2Klein",
+   "source": "from mflux.models.flux2.variants import Flux2Klein"
+  },
+  {
+   "file": "flux_app.py",
+   "name": "MODEL",
+   "source": "MODEL: Flux2Klein | None = None  # module global so backcountry can reach the model"
+  },
+  {
+   "file": "flux_app.py",
+   "name": "ModelConfig",
+   "source": "from mflux.models.common.config import ModelConfig"
+  },
+  {
+   "file": "flux_app.py",
+   "name": "STEPS",
+   "source": "STEPS = 4  # Klein 4B is step-distilled; 4 steps is the intended setting."
+  },
+  {
+   "file": "flux_app.py",
+   "name": "mx",
+   "source": "import mlx.core as mx"
+  },
+  {
+   "file": "flux_app.py",
+   "name": "tree_flatten",
+   "source": "from mlx.utils import tree_flatten"
+  }
+ ],
+ "values": []
+}

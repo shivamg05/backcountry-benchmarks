@@ -1,0 +1,650 @@
+{
+ "legend": {
+  "model_level": "the inference-loop search (identical: output): every attempt at a new inference loop with its verdict (failed, not_faster, slower, rejected_by_review, accepted), the models listed beside the model (assets), the exact-rows probe, and the final check of the best loop against the job's default (identical tokens at several conversation and reply lengths, then the speedup on held-out inputs)",
+  "check_optimizations_for": "per scope and kernel, the range of the named dim it also runs at (checked at every size there), why others do not, and whole-model timings at the recorded serve sizes",
+  "target_workload": "the workload nominated before timing; its whole-model win must repeat before installation",
+  "timing_case": "the captured input case behind this hypothesis's local kernel timings",
+  "timing_workload": "the workload behind a region's recorded shipped-kernel speedup",
+  "model_ratios": "per-workload products of incremental model ratios; diagnostic estimates, not final measurements",
+  "p": "share of one step this region costs, all copies together, per workload",
+  "T_orig_ms": "library time for all copies, per workload, from pricing",
+  "T_rep_ms": "library time for one copy, per workload, from pricing",
+  "roofline_ms": "estimated ideal cost of one copy from boundary traffic and arithmetic",
+  "s_max": "optimistic headroom estimate: library time divided by estimated ideal cost",
+  "bound": "estimated limiting resource: memory, known compute, or launch; custom arithmetic may be unknown",
+  "s": "speedup shipped: the library's time over the shipped kernel's, both from the kernel's own ship clock",
+  "region_ms": "the kernel's time for one pass of one copy, from the ship clock",
+  "library_ms": "the library's time for the same pass, measured beside it",
+  "win_ms": "library_ms minus region_ms; positive means the kernel is faster",
+  "sigma_ms": "uncertainty of win_ms; a ship needs a win past three of these",
+  "stranded": "regions dropped before the search, grouped by reason",
+  "steps_per_sample": "dependent model steps in one timed sample of the step clock; more than one when a step is too short to bring the GPU clock up on its own",
+  "min_win_ms": "the least a region win had to save per step on this workload: 1% of the step, at most constants.min_win_ms; the three-sigma rule decides the rest",
+  "speedup_vs_plain": "under the compiled baseline: the finished model against plain eager MLX, paired in one window at the end of the job; compile's own gain is included, since the model runs compiled",
+  "speedup_vs_compiled": "under the plain baseline: the finished model (eager plus its kernels) against the untouched model under mx.compile, measured the same way; under 1 means compile alone is faster",
+  "plain_win_confirmed": "whether that comparison resolved a win past two sigma (compiled_win_confirmed likewise)",
+  "plain_loss_confirmed": "whether it resolved a loss (compiled_loss_confirmed likewise)",
+  "measured_compute_gflops": "the plain-matmul rate per dtype clocked in the region's own pricing window; the compute term of its estimated limit divides the region's flops by it",
+  "close_rule": "why a region's search ended: its budget or the job's is spent, the operator asked to finish, or no discernible headroom (launch-bound, head unmoved by the last two attempts, the last three kernels each within one sigma of the launch floor clocked beside them)",
+  "constants.openers_per_region": "how many attempts a region's widening round holds at most, each an opener written against the scaffold from a different agent-generated direction; limited by the remaining attempt budget",
+  "delivery": "how a kernel installs at the region's scope, per workload: direct, graph (the scope compiled with the cut inserted) or replay",
+  "library_arm": "what the region's clocks ran the library as, per workload: plain ops, or one compiled graph where graph delivery compiles the scope",
+  "baseline.clocks_ms.compiled": "under library inference: the model with its outermost compilable scopes compiled and empty, the baseline unless the manifest asks for plain",
+  "final.delivery": "under a plain baseline: the untouched model against the installed scopes compiled with no kernel, and that against the patched model"
+ },
+ "written_at": "2026-12-08T23:29:19+0000",
+ "machine": {
+  "chip": "Apple M4",
+  "memory_bytes": 25769803776,
+  "os": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.16",
+  "mlx": "0.32.5"
+ },
+ "env": {
+  "MLX_MAX_OPS_PER_BUFFER": null,
+  "MLX_MAX_MB_PER_BUFFER": null,
+  "MTL_SHADER_VALIDATION": null,
+  "MTL_SHADER_VALIDATION_REPORT_TO_STDERR": null,
+  "MTL_CAPTURE_ENABLED": null
+ },
+ "manifest": "/Users/ec2-user/whisper/app/runs/2026-12-08_10-52-12-243644/manifest.yaml",
+ "constants": {
+  "min_win_ms": 0.03,
+  "min_win_share": 0.01,
+  "budget_per_region": 12,
+  "budget_total": 36,
+  "seed": 761934310,
+  "openers_per_region": 4,
+  "clock_pairs": 32,
+  "price_pairs": 8,
+  "ship_pairs": 20,
+  "model_min_gain_pct": 0.0,
+  "model_confidence_sigma": 2.0,
+  "model_regression_sigma": 3.0,
+  "model_confirmation_comparisons": 1,
+  "final_benchmark": {
+   "steps": 1,
+   "pairs": 4,
+   "warmup_steps": 3
+  },
+  "numeric_policy": "exact_preserving_baseline_tolerance_changing",
+  "tolerances": null,
+  "tolerance_defaults": {
+   "float64": [
+    1e-05,
+    1e-06
+   ],
+   "float32": [
+    1e-05,
+    1e-06
+   ],
+   "float16": [
+    0.01,
+    0.02
+   ],
+   "bfloat16": [
+    0.02,
+    0.04
+   ]
+  },
+  "duty_idle_factor": 2.0,
+  "pacing": {
+   "policy": "no rest without pressure",
+   "full_speed_ms": [
+    96.652,
+    96.896
+   ],
+   "peak_die_c": 69.9,
+   "tripped": null,
+   "cooldown_s": null
+  },
+  "gpu_evaluation_timeout_s": 10.0,
+  "single_group_element_limit": 1048576,
+  "single_group_scaffold_work_limit": 16777216,
+  "defaulted": [
+   "use_library_inference",
+   "range",
+   "tolerances",
+   "baseline"
+  ],
+  "inputs": "random",
+  "use_library_inference": false,
+  "app_run": true,
+  "measurement": {
+   "kind": "app_run",
+   "generated_tokens": null,
+   "baseline": "compiled"
+  },
+  "checkpoint_pins": [],
+  "state_left_out": [],
+  "ignored_outputs": [
+   "result.elapsed"
+  ],
+  "numbers_compared": [
+   "result.duration",
+   "result.segments[*].start",
+   "result.segments[*].end"
+  ],
+  "output_repeats": true
+ },
+ "baseline": {
+  "requested": "compiled",
+  "choice": "plain",
+  "compiled_available": false,
+  "clocks_ms": {},
+  "reason": "a marked function runs as the app calls it, with no compile around the whole call"
+ },
+ "peaks": {},
+ "session": {
+  "status": "complete",
+  "stage": "timing the app with and without the stored result, loaded as your app loads it",
+  "idled_s": 0.0,
+  "stored_sha256": "bb33971ca528457587709945b2268d6b62f8f4260311d71f29c82b96f3754766",
+  "artifact": "/Users/ec2-user/whisper/app/runs/2026-12-08_10-52-12-243644/artifact"
+ },
+ "step_ms": {},
+ "regions": [],
+ "hypotheses": [],
+ "accepted": [],
+ "pricing": [],
+ "stranded": [],
+ "coverage": {},
+ "final": {},
+ "model_level": {
+  "budget": 1,
+  "attempts": 1,
+  "accepted": [
+   0
+  ],
+  "assets_listed": [],
+  "steps": 1,
+  "probe": null,
+  "profile": {
+   "run_ms": 4324.01,
+   "outside_model_calls_ms": 4324.01,
+   "calls": [],
+   "parts": [],
+   "note": "each call timed with a wait after it; overlap is not shown"
+  },
+  "default_profile": {
+   "run_ms": 5795.76,
+   "outside_model_calls_ms": 164.52,
+   "calls": [
+    {
+     "call": "encoder",
+     "inputs": "[1, 3000, 128] float16",
+     "rows": 3000,
+     "count": 5,
+     "offsets": null,
+     "ms_each": 725.525,
+     "share_of_run": 0.626
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 3] int32, [1, 1500, 1280] float16",
+     "rows": 3,
+     "count": 4,
+     "offsets": null,
+     "ms_each": 15.987,
+     "share_of_run": 0.011
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 1] int32, [1, 1500, 1280] float16",
+     "rows": 1,
+     "count": 1,
+     "offsets": null,
+     "ms_each": 15.66,
+     "share_of_run": 0.003
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 1] int64, [1, 1500, 1280] float16, [1, 4, 1280] float16, [1, 4, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 4, 1280] float16, [1, 4, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 4, 1280] float16, [1, 4, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 4, 1280] float16, [1, 4, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16",
+     "rows": 1,
+     "count": 4,
+     "offsets": null,
+     "ms_each": 4.387,
+     "share_of_run": 0.003
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 1] int64, [1, 1500, 1280] float16, [1, 5, 1280] float16, [1, 5, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 5, 1280] float16, [1, 5, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 5, 1280] float16, [1, 5, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 5, 1280] float16, [1, 5, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16",
+     "rows": 1,
+     "count": 4,
+     "offsets": null,
+     "ms_each": 4.325,
+     "share_of_run": 0.003
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 1] int64, [1, 1500, 1280] float16, [1, 6, 1280] float16, [1, 6, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 6, 1280] float16, [1, 6, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 6, 1280] float16, [1, 6, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 6, 1280] float16, [1, 6, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16",
+     "rows": 1,
+     "count": 4,
+     "offsets": null,
+     "ms_each": 4.325,
+     "share_of_run": 0.003
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 1] int64, [1, 1500, 1280] float16, [1, 7, 1280] float16, [1, 7, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 7, 1280] float16, [1, 7, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 7, 1280] float16, [1, 7, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 7, 1280] float16, [1, 7, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16",
+     "rows": 1,
+     "count": 4,
+     "offsets": null,
+     "ms_each": 4.307,
+     "share_of_run": 0.003
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 1] int64, [1, 1500, 1280] float16, [1, 8, 1280] float16, [1, 8, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 8, 1280] float16, [1, 8, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 8, 1280] float16, [1, 8, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 8, 1280] float16, [1, 8, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16",
+     "rows": 1,
+     "count": 4,
+     "offsets": null,
+     "ms_each": 4.356,
+     "share_of_run": 0.003
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 1] int64, [1, 1500, 1280] float16, [1, 9, 1280] float16, [1, 9, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 9, 1280] float16, [1, 9, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 9, 1280] float16, [1, 9, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 9, 1280] float16, [1, 9, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16",
+     "rows": 1,
+     "count": 4,
+     "offsets": null,
+     "ms_each": 4.35,
+     "share_of_run": 0.003
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 1] int64, [1, 1500, 1280] float16, [1, 10, 1280] float16, [1, 10, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 10, 1280] float16, [1, 10, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 10, 1280] float16, [1, 10, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 10, 1280] float16, [1, 10, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16",
+     "rows": 1,
+     "count": 4,
+     "offsets": null,
+     "ms_each": 4.343,
+     "share_of_run": 0.003
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 1] int64, [1, 1500, 1280] float16, [1, 11, 1280] float16, [1, 11, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 11, 1280] float16, [1, 11, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 11, 1280] float16, [1, 11, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 11, 1280] float16, [1, 11, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16",
+     "rows": 1,
+     "count": 4,
+     "offsets": null,
+     "ms_each": 4.359,
+     "share_of_run": 0.003
+    },
+    {
+     "call": "decoder",
+     "inputs": "[1, 1] int64, [1, 1500, 1280] float16, [1, 12, 1280] float16, [1, 12, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 12, 1280] float16, [1, 12, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 12, 1280] float16, [1, 12, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16, [1, 12, 1280] float16, [1, 12, 1280] float16, [1, 1500, 1280] float16, [1, 1500, 1280] float16",
+     "rows": 1,
+     "count": 4,
+     "offsets": null,
+     "ms_each": 4.295,
+     "share_of_run": 0.003
+    }
+   ],
+   "parts": [],
+   "note": "each call timed with a wait after it; overlap is not shown"
+  },
+  "conversation": false,
+  "text": false,
+  "tokenizer": null,
+  "history": [
+   {
+    "attempt": 0,
+    "change": "submitted candidate",
+    "hypothesis": "written outside the job and submitted with BACKCOUNTRY_CANDIDATE: /Users/ec2-user/whisper/app/runs/2026-12-08_10-52-12-243644/submitted.py",
+    "source_key": "05b1e4931f6ee704",
+    "memory_outside": {
+     "written_now_gb": 2.593,
+     "written_peak_gb": 2.729,
+     "rewrite_now_gb": 2.657,
+     "rewrite_peak_gb": 2.714
+    },
+    "speedup_vs_best": 1.2965790133213486,
+    "best_ms": 5577.912614498928,
+    "candidate_ms": 4301.154531000066,
+    "separate": {
+     "mode": "both loaded",
+     "kinds": {
+      "own": {
+       "requests": 24,
+       "speedup": 1.2953,
+       "a_ms": 5580.17,
+       "b_ms": 4304.44
+      }
+     },
+     "compared": 24,
+     "requests": 48,
+     "loads": 2,
+     "reloads": 0,
+     "load_s": 37.6,
+     "reload_s": 0.0,
+     "seconds": 266.0,
+     "sigma_ms": 2.6508940806110646,
+     "n": 12,
+     "memory": {
+      "one_child_peak_gb": 2.71,
+      "room_gb": 18.8,
+      "needed_for_both_gb": 5.54,
+      "forced": null,
+      "a_now_gb": 2.593,
+      "a_peak_gb": 2.729,
+      "b_now_gb": 2.657,
+      "b_peak_gb": 2.714
+     }
+    },
+    "verdict": "accepted",
+    "review": "The rewrite re-implements mlx_whisper.transcribe and claims bit-exact arithmetic: it shares the first-window encode within a call, precomputes cross-attention K/V per window, and replaces the encoder attention and Linear layers with custom kernels. I found no cross-call caching, no input detection and no state that persists after the call, and no concrete input on which its outputs would demonstrably differ."
+   }
+  ],
+  "reply_tokens": null,
+  "final": {
+   "ok": true,
+   "speedup": 1.2913200293102836,
+   "default_ms": 5578.622874745633,
+   "best_ms": 4314.055270748213,
+   "sigma_ms": 5.49012142133238,
+   "n": 12,
+   "cases": [
+    {
+     "context": null,
+     "steps": 1,
+     "sets": 2,
+     "ok": true
+    },
+    {
+     "context": null,
+     "steps": 2,
+     "sets": 2,
+     "ok": true
+    }
+   ],
+   "inputs": 24,
+   "kinds_of_text": null,
+   "inputs_note": "no sized argument of the function is text: its inputs are the app's own values at each size",
+   "tolerance": "exact",
+   "scores_compared": false,
+   "context": null,
+   "steps": 1,
+   "check_calls": [
+    {},
+    {}
+   ],
+   "made_for": "2538e60d75ec7d6e0827548095fe0c0bb40c62c63e5e51e35613354895f96686",
+   "run_py_sha256": "0cacf9811ac6900d63c1a18e0e3b92b25ecf677e29f570bbac73def5fb79d13a",
+   "separate": {
+    "mode": "both loaded",
+    "kinds": {
+     "own": {
+      "requests": 24,
+      "speedup": 1.2921,
+      "a_ms": 5576.85,
+      "b_ms": 4323.6
+     }
+    },
+    "compared": 24,
+    "requests": 48,
+    "loads": 2,
+    "reloads": 0,
+    "load_s": 37.5,
+    "reload_s": 0.0,
+    "seconds": 267.9,
+    "memory": {
+     "one_child_peak_gb": 2.7,
+     "room_gb": 18.48,
+     "needed_for_both_gb": 5.53,
+     "forced": null,
+     "a_now_gb": 2.593,
+     "a_peak_gb": 2.729,
+     "b_now_gb": 2.657,
+     "b_peak_gb": 2.721
+    },
+    "breakdown": {
+     "requests": 24,
+     "speedup": 1.2921,
+     "dimensions": []
+    }
+   },
+   "memory_outside": {
+    "written_now_gb": 2.593,
+    "written_peak_gb": 2.729,
+    "rewrite_now_gb": 2.657,
+    "rewrite_peak_gb": 2.721
+   },
+   "sigma_log": 0.001399,
+   "time_weighted": {
+    "speedup": 1.2912,
+    "log_gain": 0.255579,
+    "sigma_log": 0.001035,
+    "held": 2
+   }
+  },
+  "run_py": "/Users/ec2-user/whisper/app/runs/2026-12-08_10-52-12-243644/run.py",
+  "source": "# target: /Users/ec2-user/whisper/app/runs/2026-12-08_10-52-12-243644/app/transcribe_app/engine.py:Transcriber.transcribe_audio\n# written as: c2999e79f3ad9e0b\n\"\"\"Faster Transcriber.transcribe_audio.\n\nThis re-states, for the options transcribe_audio passes, what `mlx_whisper.transcribe(...)` does\n(transcribe.py, decoding.py of mlx_whisper), running the very same model modules on the very same\narrays.  It changes only *how often* and *in what order* that work is scheduled, never the\narithmetic, so every array it computes is bit-identical to the original's:\n\n1. The encoder pass of the first 30 s window is shared.  The original encodes the first window once\n   for language detection (`pad_or_trim(mel, N_FRAMES)`) and again when decoding window 0\n   (`pad_or_trim(mel[0:segment_size], N_FRAMES)`).  When the audio is at least 30 s long those two\n   mel windows are the same array (mel[0:3000]), and the encoder is a deterministic function, so\n   the second pass is skipped and its result reused.  For the fallback temperatures the original\n   encodes the same window again too; we pass the already-encoded features, which the original\n   DecodingTask itself accepts (`_get_audio_features` skips the encoder when given (1500, 1280)\n   features).\n2. The token loop keeps the GPU busy.  The original's ApplyTimestampRules\n   calls `tokens.tolist()` every step, which waits for the GPU and lets it idle while Python builds\n   the next step.  Here the same mask is built on the GPU from the same tokens (0 / -inf values,\n   exactly what the numpy mask holds), so step i+1 is queued before step i's result is read.  All\n   the floating-point operations (decoder call, float32 cast, the mask additions, logsumexp,\n   argmax, sum of log-probabilities, no-speech softmax) are the same MLX ops on the same shapes, in\n   the same order, as in decoding.py.\n3. Each decoder step reuses the window's cross-attention keys/values.  The original recomputes, in\n   every layer and every step, `k.reshape(..).transpose(0, 2, 3, 1) * scale` on the cached audio\n   keys (and the transposed view of the values); those depend only on the window, so they are\n   computed once per window (same ops, same layouts) and the step's matmuls see identical arrays.\n4. The encoder's attention core runs in two Metal kernels instead of MLX's five ops\n   (q*scale, k*scale, q@k, softmax(precise), w@v + transpose).  They reproduce MLX's arithmetic\n   exactly -- see _ENC_QK_SRC / _ENC_PV_SRC below for the argument, op by op -- and avoid writing\n   and re-reading the softmax weights and the transposed copies.  Everything else in the encoder\n   (convolutions, layer norms, Linear layers, gelu) is the model's own modules.\nSampling at temperature > 0 (the fallback) goes through the same loop and calls mlx_whisper's own\ncompiled `categorical` once per constructed step, in the same order as the original loop (which also\nconstructs one step past the end), so it draws the same random keys and makes the same choices.\n\"\"\"\n\nimport zlib as _zlib\n\nimport mlx.core as _mx\nimport mlx.nn as _nn\nimport numpy as _np\n\nfrom mlx_whisper.audio import (\n    FRAMES_PER_SECOND as _FRAMES_PER_SECOND,\n    HOP_LENGTH as _HOP_LENGTH,\n    N_FRAMES as _N_FRAMES,\n    N_SAMPLES as _N_SAMPLES,\n    SAMPLE_RATE as _MW_SAMPLE_RATE,\n    log_mel_spectrogram as _log_mel_spectrogram,\n    pad_or_trim as _pad_or_trim,\n)\nfrom mlx_whisper.decoding import DecodingOptions as _DecodingOptions\nfrom mlx_whisper.decoding import DecodingResult as _DecodingResult\nfrom mlx_whisper.decoding import DecodingTask as _DecodingTask\nfrom mlx_whisper.decoding import categorical as _mw_categorical\nfrom mlx_whisper.tokenizer import get_tokenizer as _get_tokenizer\nfrom mlx_whisper.transcribe import ModelHolder as _ModelHolder\n\n\n# ---------------------------------------------------------------------------------------------\n# Encoder attention kernels\n#\n# The original (mlx_whisper.whisper.MultiHeadAttention.qkv_attention, no mask in the encoder):\n#     qh = q.reshape(1, n, H, D).transpose(0, 2, 1, 3) * scale     # fp16 multiply, fp16 result\n#     kh = k.reshape(1, n, H, D).transpose(0, 2, 3, 1) * scale\n#     S  = qh @ kh                                                  # steel GEMM, K = D = 64\n#     W  = softmax(S, axis=-1, precise=True)                        # softmax_single_row, float accum\n#     O  = (W @ vh).transpose(0, 2, 1, 3).reshape(1, n, H * D)      # steel GEMM, K = n = 1500\n#\n# MLX's steel GEMM keeps a float accumulator per output and adds 8x8x8 simdgroup MMAs\n# (simdgroup_multiply_accumulate on float fragments made from the fp16 inputs) over consecutive\n# 8-wide K chunks; when K is not a multiple of its BK it does the zero-padded tail block\n# [K_LAST, K_LAST + BK) FIRST and then [0, K_LAST) (steel_gemm_fused.h, \"Do unaligned K iterations\n# first\").  The tile sizes in M and N only decide which threadgroup computes an output, not how it\n# is summed.  So a kernel that, per output, runs the same chain of MMAs on the same fragment values\n# from a zero accumulator and rounds once to fp16 produces the same bits.  K = 64 is a multiple of\n# every BK; for W @ V (K = 1500) MLX picks BK = 16, which we follow (tail [1488, 1504) first).\n#\n# softmax_single_row (axis 1500 -> 375 threads of 4 values, 12 simdgroups): thread l of simdgroup g\n# holds x[128 g + 4 l + i] (i = 0..3; -inf past the end), max is exact in any order, the\n# normalizer is ((0 + e0) + e1) + e2) + e3 per thread with e = fast::exp(x - max), simd_sum over the\n# simdgroup, then simd_sum over a simdgroup whose lane g holds group g's sum (other lanes 0), and\n# W = half(e * (1 / total)).  _ENC_PV_SRC performs exactly these steps, with the same simd_sum\n# lane assignments, then feeds W through the MMA chain above.\n# ---------------------------------------------------------------------------------------------\n\n_UNROLL = '_Pragma(\"clang loop unroll(full)\")'\n\n_ENC_QK_SRC = r\"\"\"\n    // S[h, i, j] = sum_d half(q[i, h*D+d] * sc) * half(k[j, h*D+d] * sc), one (BM x BN) tile per threadgroup.\n    const uint lane = thread_index_in_simdgroup;\n    const uint sg = simdgroup_index_in_threadgroup;\n    const uint tid = thread_position_in_threadgroup.x;\n    constexpr int NT = WM * WN * 32;\n    constexpr int TM = BM / (8 * WM);\n    constexpr int TN = BN / (8 * WN);\n    constexpr int LD = D + PAD;\n    constexpr int HD = H * D;\n    threadgroup half As[BM * LD];\n    threadgroup half Bs[BN * LD];\n    const int h = threadgroup_position_in_grid.z;\n    const int row0 = threadgroup_position_in_grid.y * BM;\n    const int col0 = threadgroup_position_in_grid.x * BN;\n    const half sc = scale[0];          // the fp16 scalar MLX multiplies by (`x * python_float` on fp16)\n    const short qid = lane / 4;        // steel BaseMMAFrag::get_coord: this lane's (fm, fn), (fm, fn + 1)\n    const short fm = (qid & 4) + ((lane / 2) % 4);\n    const short fn = (qid & 2) * 2 + (lane % 2) * 2;\n    const int sm = (sg / WN) * (TM * 8);\n    const int sn = (sg % WN) * (TN * 8);\n\n    // q * scale and k * scale, fp16 products as MLX's multiply kernel makes them (rows past n are 0,\n    // as steel's safe loads; they only feed outputs that are not stored)\n    for (int e = tid; e < BM * D / 8; e += NT) {\n        int r = e / (D / 8), c = (e % (D / 8)) * 8;\n        int gr = row0 + r;\n        vec<half, 8> v = vec<half, 8>(0);\n        if (gr < N) v = *(const device vec<half, 8>*)(q + size_t(gr) * HD + h * D + c);\n        UNROLL for (int t = 0; t < 8; t++) As[r * LD + c + t] = v[t] * sc;\n    }\n    for (int e = tid; e < BN * D / 8; e += NT) {\n        int r = e / (D / 8), c = (e % (D / 8)) * 8;\n        int gr = col0 + r;\n        vec<half, 8> v = vec<half, 8>(0);\n        if (gr < N) v = *(const device vec<half, 8>*)(k + size_t(gr) * HD + h * D + c);\n        UNROLL for (int t = 0; t < 8; t++) Bs[r * LD + c + t] = v[t] * sc;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    simdgroup_matrix<float, 8, 8> acc[TM][TN];\n    UNROLL for (int i = 0; i < TM; i++)\n        UNROLL for (int j = 0; j < TN; j++)\n            acc[i][j] = make_filled_simdgroup_matrix<float, 8, 8>(0.0f);\n    UNROLL for (int kk = 0; kk < D; kk += 8) {          // K chunks 0, 8, ..., 56 in order\n        simdgroup_matrix<float, 8, 8> af[TM];\n        simdgroup_matrix<float, 8, 8> bf[TN];\n        UNROLL for (int i = 0; i < TM; i++) {\n            const threadgroup half* p = As + (sm + i * 8 + fm) * LD + kk + fn;\n            af[i].thread_elements()[0] = float(p[0]);\n            af[i].thread_elements()[1] = float(p[1]);\n        }\n        UNROLL for (int j = 0; j < TN; j++) {            // (k^T) fragment: element (kk + fm, col) = k[col][kk + fm]\n            const threadgroup half* p = Bs + (sn + j * 8 + fn) * LD + kk + fm;\n            bf[j].thread_elements()[0] = float(p[0]);\n            bf[j].thread_elements()[1] = float(p[LD]);\n        }\n        UNROLL for (int i = 0; i < TM; i++)\n            UNROLL for (int j = 0; j < TN; j++)\n                simdgroup_multiply_accumulate(acc[i][j], af[i], bf[j], acc[i][j]);\n    }\n    device half* Sh = S + size_t(h) * N * N;\n    UNROLL for (int i = 0; i < TM; i++) {\n        int r = row0 + sm + i * 8 + fm;\n        if (r >= N) continue;\n        UNROLL for (int j = 0; j < TN; j++) {\n            int c = col0 + sn + j * 8 + fn;\n            if (c + 1 < N) {\n                *(device vec<half, 2>*)(Sh + size_t(r) * N + c) =\n                    vec<half, 2>(half(acc[i][j].thread_elements()[0]), half(acc[i][j].thread_elements()[1]));\n            } else if (c < N) {\n                Sh[size_t(r) * N + c] = half(acc[i][j].thread_elements()[0]);\n            }\n        }\n    }\n\"\"\".replace(\"UNROLL\", _UNROLL)\n\n_ENC_PV_SRC = r\"\"\"\n    // O[i, h*D + d] = sum_j W[h, i, j] * v[j, h*D + d] with W = softmax(S[h, i, :]) as MLX computes it.\n    const uint lane = thread_index_in_simdgroup;\n    const uint sg = simdgroup_index_in_threadgroup;\n    const uint tid = thread_position_in_threadgroup.x;\n    constexpr int NSG = WM * WN;\n    constexpr int NT = NSG * 32;\n    constexpr int TM = BM / (8 * WM);\n    constexpr int TN = D / (8 * WN);\n    constexpr int NG = (N + 127) / 128;      // softmax_single_row's simdgroups for this row length\n    constexpr int LDW = BK + PAD;\n    constexpr int LDV = D + PAD;\n    constexpr int HD = H * D;\n    threadgroup float row_max[BM];\n    threadgroup float row_inv[BM];\n    threadgroup half Ws[BM * LDW];\n    threadgroup half Vs[BK * LDV];\n    const int h = threadgroup_position_in_grid.z;\n    const int row0 = threadgroup_position_in_grid.y * BM;\n    const device half* Sh = S + size_t(h) * N * N;\n\n    // 1. softmax_single_row's max and 1 / normalizer for each of this block's rows.  One simdgroup per\n    //    row; in round g, lane l holds the 4 values thread (32 g + l) of softmax_single_row holds.\n    for (int r = sg; r < BM; r += NSG) {\n        const int row = row0 + r;\n        float m = 0.0f, inv = 0.0f;\n        if (row < N) {\n            const device half* srow = Sh + size_t(row) * N;\n            float maxval = -FLT_MAX;                       // Limits<float>::finite_min\n            float x[NG][4];\n            UNROLL for (int g = 0; g < NG; g++) {\n                const int base = g * 128 + int(lane) * 4;\n                if (base + 4 <= N) {\n                    vec<half, 4> v4 = *(const device vec<half, 4>*)(srow + base);\n                    UNROLL for (int i = 0; i < 4; i++) x[g][i] = float(v4[i]);\n                } else {\n                    UNROLL for (int i = 0; i < 4; i++) x[g][i] = (base + i < N) ? float(srow[base + i]) : -INFINITY;\n                }\n                UNROLL for (int i = 0; i < 4; i++) maxval = (maxval < x[g][i]) ? x[g][i] : maxval;\n            }\n            maxval = simd_max(maxval);                     // the row max (max is exact in any order)\n            float mine = 0.0f;\n            UNROLL for (int g = 0; g < NG; g++) {\n                float normalizer = 0.0f;\n                UNROLL for (int i = 0; i < 4; i++) normalizer += fast::exp(x[g][i] - maxval);\n                normalizer = simd_sum(normalizer);         // simdgroup g's sum, same lanes as MLX\n                if (int(lane) == g) mine = normalizer;     // local_normalizer[g]; other lanes stay 0\n            }\n            float total = simd_sum(mine);\n            m = maxval;\n            inv = 1 / total;\n        }\n        if (lane == 0) { row_max[r] = m; row_inv[r] = inv; }\n    }\n\n    // 2. O = W @ V, steel's MMA chain; W is made per tile as softmax_single_row writes it:\n    //    half(fast::exp(x - max) * inv).\n    const short qid = lane / 4;\n    const short fm = (qid & 4) + ((lane / 2) % 4);\n    const short fn = (qid & 2) * 2 + (lane % 2) * 2;\n    const int sm = (sg / WN) * (TM * 8);\n    const int sn = (sg % WN) * (TN * 8);\n    simdgroup_matrix<float, 8, 8> acc[TM][TN];\n    UNROLL for (int i = 0; i < TM; i++)\n        UNROLL for (int j = 0; j < TN; j++)\n            acc[i][j] = make_filled_simdgroup_matrix<float, 8, 8>(0.0f);\n\n    // steel's chunk order: the unaligned tail block [K_LAST, K_LAST + BK) first, then [0, K_LAST)\n    // ascending.  Block blk+1's S values and V rows are loaded into registers while block blk's\n    // MMAs run (double buffering); that changes only when loads happen, not any value or order.\n    constexpr int K_LAST = (N / BK) * BK;\n    constexpr int NBLK = (K_LAST < N) ? (N / BK + 1) : (N / BK);\n    constexpr int W_PER = (BM * BK / 4 + NT - 1) / NT;     // 4-value S chunks per thread per block\n    constexpr int V_PER = (BK * D / 8 + NT - 1) / NT;      // 8-value V chunks per thread per block\n    vec<half, 4> rs[W_PER];\n    vec<half, 8> rv[V_PER];\n    auto blk_k0 = [&](int blk) { return (K_LAST < N) ? (blk == 0 ? K_LAST : (blk - 1) * BK) : blk * BK; };\n    auto load_block = [&](int k0) {                        // device -> registers (0 past n)\n        UNROLL for (int p = 0; p < W_PER; p++) {\n            int e = tid + p * NT;\n            rs[p] = vec<half, 4>(0);\n            if (e < BM * BK / 4) {\n                int r = e / (BK / 4), c = (e % (BK / 4)) * 4;\n                int row = row0 + r;\n                if (row < N) {\n                    const device half* sp = Sh + size_t(row) * N + k0 + c;\n                    if (k0 + c + 4 <= N) {\n                        rs[p] = *(const device vec<half, 4>*)sp;\n                    } else {\n                        UNROLL for (int t = 0; t < 4; t++) if (k0 + c + t < N) rs[p][t] = sp[t];\n                    }\n                }\n            }\n        }\n        UNROLL for (int p = 0; p < V_PER; p++) {\n            int e = tid + p * NT;\n            rv[p] = vec<half, 8>(0);\n            if (e < BK * D / 8) {\n                int r = e / (D / 8), c = (e % (D / 8)) * 8;\n                int key = k0 + r;\n                if (key < N) rv[p] = *(const device vec<half, 8>*)(V + size_t(key) * HD + h * D + c);\n            }\n        }\n    };\n    auto store_block = [&](int k0) {                       // registers -> threadgroup W and V tiles\n        UNROLL for (int p = 0; p < W_PER; p++) {\n            int e = tid + p * NT;\n            if (e < BM * BK / 4) {\n                int r = e / (BK / 4), c = (e % (BK / 4)) * 4;\n                float mrow = row_max[r], irow = row_inv[r];\n                vec<half, 4> w4 = vec<half, 4>(0);\n                if (row0 + r < N) {\n                    UNROLL for (int t = 0; t < 4; t++)    // softmax_single_row's output value\n                        w4[t] = (k0 + c + t < N) ? half(fast::exp(float(rs[p][t]) - mrow) * irow) : half(0);\n                }\n                *(threadgroup vec<half, 4>*)(Ws + r * LDW + c) = w4;\n            }\n        }\n        UNROLL for (int p = 0; p < V_PER; p++) {\n            int e = tid + p * NT;\n            if (e < BK * D / 8) {\n                int r = e / (D / 8), c = (e % (D / 8)) * 8;\n                *(threadgroup vec<half, 8>*)(Vs + r * LDV + c) = rv[p];\n            }\n        }\n    };\n    threadgroup_barrier(mem_flags::mem_threadgroup);       // row_max / row_inv are written\n    load_block(blk_k0(0));\n    for (int blk = 0; blk < NBLK; blk++) {\n        store_block(blk_k0(blk));\n        threadgroup_barrier(mem_flags::mem_threadgroup);\n        if (blk + 1 < NBLK) load_block(blk_k0(blk + 1));\n        UNROLL for (int kk = 0; kk < BK; kk += 8) {\n            simdgroup_matrix<float, 8, 8> af[TM];\n            simdgroup_matrix<float, 8, 8> bf[TN];\n            UNROLL for (int i = 0; i < TM; i++) {\n                const threadgroup half* p = Ws + (sm + i * 8 + fm) * LDW + kk + fn;\n                af[i].thread_elements()[0] = float(p[0]);\n                af[i].thread_elements()[1] = float(p[1]);\n            }\n            UNROLL for (int j = 0; j < TN; j++) {\n                const threadgroup half* p = Vs + (kk + fm) * LDV + sn + j * 8 + fn;\n                bf[j].thread_elements()[0] = float(p[0]);\n                bf[j].thread_elements()[1] = float(p[1]);\n            }\n            UNROLL for (int i = 0; i < TM; i++)\n                UNROLL for (int j = 0; j < TN; j++)\n                    simdgroup_multiply_accumulate(acc[i][j], af[i], bf[j], acc[i][j]);\n        }\n        threadgroup_barrier(mem_flags::mem_threadgroup);   // tiles are free for the next block\n    }\n    // 3. round once to fp16, written straight into the (n, H*D) layout the transpose+reshape makes\n    UNROLL for (int i = 0; i < TM; i++) {\n        int r = row0 + sm + i * 8 + fm;\n        if (r >= N) continue;\n        UNROLL for (int j = 0; j < TN; j++) {\n            int c = h * D + sn + j * 8 + fn;\n            *(device vec<half, 2>*)(O + size_t(r) * HD + c) =\n                vec<half, 2>(half(acc[i][j].thread_elements()[0]), half(acc[i][j].thread_elements()[1]));\n        }\n    }\n\"\"\".replace(\"UNROLL\", _UNROLL)\n\n_enc_qk_kernel = _mx.fast.metal_kernel(\n    name=\"whisper_enc_qk\", input_names=[\"q\", \"k\", \"scale\"], output_names=[\"S\"], source=_ENC_QK_SRC)\n_enc_pv_kernel = _mx.fast.metal_kernel(\n    name=\"whisper_enc_pv\", input_names=[\"S\", \"V\"], output_names=[\"O\"], source=_ENC_PV_SRC)\n\n# Tile settings (any M/N tiling gives the same sums; PV_BK must stay 16, MLX's BK for this GEMM).\n_QK_CFG = dict(BM=64, BN=64, WM=1, WN=4, PAD=0)\n_PV_CFG = dict(BM=32, WM=2, WN=1, PAD=8)\n_PV_BK = 16\n\n\n# ---------------------------------------------------------------------------------------------\n# Encoder Linear layers (nn.Linear: `mx.addmm(bias, x, weight.T)`, or `x @ weight.T` without bias)\n#\n# For these shapes (M = 1500 rows, K = 1280 or 5120, both multiples of every BK) MLX's steel GEMM\n# gives each output a float accumulator that starts at 0 and adds one 8x8x8\n# simdgroup_multiply_accumulate per consecutive 8-wide K chunk, K ascending, on float fragments\n# made from the fp16 inputs; the addmm epilogue is `1 * acc + 1 * float(bias)` and a single\n# rounding to fp16.  This kernel runs exactly that per-output chain (k0 = 0, 8, 16, ... in order),\n# then `acc + float(bias)` and one rounding, so the bits are the same; only where the fragment\n# values are read from differs (straight from device memory instead of through threadgroup\n# memory), which does not change any value.  Rows past M are clamped on load and never stored.\n# ---------------------------------------------------------------------------------------------\n_LIN_SRC = r\"\"\"\n    const uint lane = thread_index_in_simdgroup;\n    const uint sg = simdgroup_index_in_threadgroup;\n    constexpr int TM = BM / (8 * WM);\n    constexpr int TN = BN / (8 * WN);\n    const int M = M_;\n    const int N = N_;\n    const int K = K_;\n    const int row0 = threadgroup_position_in_grid.y * BM;\n    const int col0 = threadgroup_position_in_grid.x * BN;\n    // the (row, col) pair of an 8x8 simdgroup fragment this lane holds (as in MLX's BaseMMAFrag)\n    const short qid = lane / 4;\n    const short fm = (qid & 4) + ((lane / 2) % 4);\n    const short fn = (qid & 2) * 2 + (lane % 2) * 2;\n    const int sm = row0 + (sg / WN) * (TM * 8);\n    const int sn = col0 + (sg % WN) * (TN * 8);\n\n    simdgroup_matrix<float, 8, 8> acc[TM][TN];\n    _Pragma(\"clang loop unroll(full)\") for (int i = 0; i < TM; i++)\n        _Pragma(\"clang loop unroll(full)\") for (int j = 0; j < TN; j++)\n            acc[i][j] = make_filled_simdgroup_matrix<float, 8, 8>(0.0f);\n\n    const device half* ap[TM];\n    _Pragma(\"clang loop unroll(full)\") for (int i = 0; i < TM; i++) {\n        int r = min(sm + i * 8 + fm, M - 1);\n        ap[i] = x + size_t(r) * K + fn;\n    }\n    const device half* bp[TN];\n    _Pragma(\"clang loop unroll(full)\") for (int j = 0; j < TN; j++)\n        bp[j] = w + size_t(sn + j * 8 + fn) * K + fm;\n\n    for (int k0 = 0; k0 < K; k0 += BK) {\n        _Pragma(\"clang loop unroll(full)\") for (int kk = 0; kk < BK; kk += 8) {\n            simdgroup_matrix<float, 8, 8> af[TM];\n            simdgroup_matrix<float, 8, 8> bf[TN];\n            _Pragma(\"clang loop unroll(full)\") for (int i = 0; i < TM; i++) {\n                // x fragment: (row fm, k fn), (row fm, k fn + 1)\n                half2 v = *(const device half2*)(ap[i] + k0 + kk);\n                af[i].thread_elements()[0] = float(v[0]);\n                af[i].thread_elements()[1] = float(v[1]);\n            }\n            _Pragma(\"clang loop unroll(full)\") for (int j = 0; j < TN; j++) {\n                // weight.T fragment: (k fm, col fn) = w[fn][fm], (k fm, col fn + 1) = w[fn + 1][fm]\n                const device half* p = bp[j] + k0 + kk;\n                bf[j].thread_elements()[0] = float(p[0]);\n                bf[j].thread_elements()[1] = float(p[K]);\n            }\n            _Pragma(\"clang loop unroll(full)\") for (int i = 0; i < TM; i++)\n                _Pragma(\"clang loop unroll(full)\") for (int j = 0; j < TN; j++)\n                    simdgroup_multiply_accumulate(acc[i][j], af[i], bf[j], acc[i][j]);\n        }\n    }\n\n    _Pragma(\"clang loop unroll(full)\") for (int i = 0; i < TM; i++) {\n        int r = sm + i * 8 + fm;\n        if (r >= M) continue;\n        _Pragma(\"clang loop unroll(full)\") for (int j = 0; j < TN; j++) {\n            int c = sn + j * 8 + fn;\n            for (int q = 0; q < 2; q++) {\n                float v = acc[i][j].thread_elements()[q];\n#if HAS_BIAS\n                v = v + float(bias[c + q]);\n#endif\n                y[size_t(r) * N + c + q] = half(v);\n            }\n        }\n    }\n\"\"\"\n_lin_bias_kernel = _mx.fast.metal_kernel(\n    name=\"whisper_enc_linear_b\", input_names=[\"x\", \"w\", \"bias\"], output_names=[\"y\"],\n    source=\"#define HAS_BIAS 1\\n\" + _LIN_SRC)\n_lin_nobias_kernel = _mx.fast.metal_kernel(\n    name=\"whisper_enc_linear\", input_names=[\"x\", \"w\"], output_names=[\"y\"],\n    source=\"#define HAS_BIAS 0\\n\" + _LIN_SRC)\n_LIN_CFG = dict(BM=32, BN=64, BK=64, WM=1, WN=2)\n\n\ndef _linear(layer, x):\n    \"\"\"layer(x) for an encoder nn.Linear on a (1, M, K) fp16 activation, via the kernel above when\n    the shapes are the ones it handles (K a multiple of BK, N of BN), else the module itself.\"\"\"\n    c = _LIN_CFG\n    w = layer.weight\n    has_bias = \"bias\" in layer\n    N, K = w.shape\n    if (x.ndim != 3 or x.shape[0] != 1 or x.shape[-1] != K or x.dtype != _mx.float16 or w.dtype != _mx.float16\n            or K % c[\"BK\"] != 0 or N % c[\"BN\"] != 0 or (has_bias and layer.bias.dtype != _mx.float16)):\n        return layer(x)\n    M = x.shape[1]\n    args = dict(\n        template=[(\"M_\", M), (\"N_\", N), (\"K_\", K), (\"BM\", c[\"BM\"]), (\"BN\", c[\"BN\"]), (\"BK\", c[\"BK\"]),\n                  (\"WM\", c[\"WM\"]), (\"WN\", c[\"WN\"])],\n        grid=((N // c[\"BN\"]) * c[\"WM\"] * c[\"WN\"] * 32, (M + c[\"BM\"] - 1) // c[\"BM\"], 1),\n        threadgroup=(c[\"WM\"] * c[\"WN\"] * 32, 1, 1),\n        output_shapes=[(1, M, N)], output_dtypes=[_mx.float16])\n    if has_bias:\n        return _lin_bias_kernel(inputs=[x, w, layer.bias], **args)[0]\n    return _lin_nobias_kernel(inputs=[x, w], **args)[0]\n\n\ndef _encoder_attention(q, k, v, n_head):\n    \"\"\"qkv_attention(q, k, v)[0] of an encoder block (no mask), via the two kernels above.\"\"\"\n    _, n, n_state = q.shape\n    d = n_state // n_head\n    scale = _mx.array([(n_state // n_head) ** -0.25], dtype=_mx.float16)  # as MLX rounds `* scale`\n    c = _QK_CFG\n    S = _enc_qk_kernel(\n        inputs=[q, k, scale],\n        template=[(\"N\", n), (\"H\", n_head), (\"D\", d), (\"BM\", c[\"BM\"]), (\"BN\", c[\"BN\"]), (\"WM\", c[\"WM\"]),\n                  (\"WN\", c[\"WN\"]), (\"PAD\", c[\"PAD\"])],\n        grid=(((n + c[\"BN\"] - 1) // c[\"BN\"]) * c[\"WM\"] * c[\"WN\"] * 32, (n + c[\"BM\"] - 1) // c[\"BM\"], n_head),\n        threadgroup=(c[\"WM\"] * c[\"WN\"] * 32, 1, 1),\n        output_shapes=[(n_head, n, n)], output_dtypes=[_mx.float16])[0]\n    c = _PV_CFG\n    return _enc_pv_kernel(\n        inputs=[S, v],\n        template=[(\"N\", n), (\"H\", n_head), (\"D\", d), (\"BM\", c[\"BM\"]), (\"BK\", _PV_BK), (\"WM\", c[\"WM\"]),\n                  (\"WN\", c[\"WN\"]), (\"PAD\", c[\"PAD\"])],\n        grid=(c[\"WM\"] * c[\"WN\"] * 32, (n + c[\"BM\"] - 1) // c[\"BM\"], n_head),\n        threadgroup=(c[\"WM\"] * c[\"WN\"] * 32, 1, 1),\n        output_shapes=[(1, n, n_state)], output_dtypes=[_mx.float16])[0]\n\n\ndef _encode(model, mel_batch):\n    \"\"\"AudioEncoder.__call__ with the same modules and ops, the attention core done by the kernels.\"\"\"\n    enc = model.encoder\n    n_head = enc.blocks[0].attn.n_head\n    n_state = enc.blocks[0].attn.query.weight.shape[0]\n    if mel_batch.shape[0] != 1 or mel_batch.dtype != _mx.float16 or (n_state // n_head) % 16 != 0:\n        return enc(mel_batch)  # shapes the kernels were not written for: the module itself\n    x = _nn.gelu(enc.conv1(mel_batch))\n    x = _nn.gelu(enc.conv2(x))\n    assert x.shape[1:] == enc._positional_embedding.shape, \"incorrect audio shape\"\n    x = x + enc._positional_embedding\n    for block in enc.blocks:\n        # ResidualAttentionBlock.__call__ without cross-attention\n        attn = block.attn\n        h = block.attn_ln(x)\n        o = _encoder_attention(_linear(attn.query, h), _linear(attn.key, h), _linear(attn.value, h),\n                               attn.n_head)\n        x = x + _linear(attn.out, o)\n        x = x + _linear(block.mlp2, _nn.gelu(_linear(block.mlp1, block.mlp_ln(x))))\n    return enc.ln_post(x)\n\n\ndef _compression_ratio(text) -> float:\n    # decoding.compression_ratio\n    text_bytes = text.encode(\"utf-8\")\n    return len(text_bytes) / len(_zlib.compress(text_bytes))\n\n\ndef _self_attention(attn, x, mask, kv):\n    \"\"\"MultiHeadAttention.__call__ (self-attention, kv cache) + qkv_attention of mlx_whisper, op for op.\"\"\"\n    q = attn.query(x)\n    k = attn.key(x)\n    v = attn.value(x)\n    if kv is not None:\n        k = _mx.concatenate([kv[0], k], axis=1)\n        v = _mx.concatenate([kv[1], v], axis=1)\n    n_batch, n_ctx, n_state = q.shape\n    scale = (n_state // attn.n_head) ** -0.25\n    qh = q.reshape(*q.shape[:2], attn.n_head, -1).transpose(0, 2, 1, 3) * scale\n    kh = k.reshape(*k.shape[:2], attn.n_head, -1).transpose(0, 2, 3, 1) * scale\n    vh = v.reshape(*v.shape[:2], attn.n_head, -1).transpose(0, 2, 1, 3)\n    qk = qh @ kh\n    if mask is not None:\n        qk = qk + mask[:n_ctx, :n_ctx]\n    w = _mx.softmax(qk, axis=-1, precise=True)\n    out = (w @ vh).transpose(0, 2, 1, 3).reshape(n_batch, n_ctx, n_state)\n    return attn.out(out), (k, v)\n\n\ndef _cross_kv(attn, xa):\n    \"\"\"The audio side of cross-attention, as MultiHeadAttention computes it on every decoder call:\n    k = key(xa), v = value(xa), then qkv_attention's `k.reshape(..).transpose(0, 2, 3, 1) * scale`\n    and `v.reshape(..).transpose(0, 2, 1, 3)`.  These depend only on the window's audio features,\n    so computing them once per window gives exactly the arrays every step would recompute.\"\"\"\n    k = attn.key(xa)\n    v = attn.value(xa)\n    n_state = k.shape[-1]\n    scale = (n_state // attn.n_head) ** -0.25\n    kh = k.reshape(*k.shape[:2], attn.n_head, -1).transpose(0, 2, 3, 1) * scale\n    vh = v.reshape(*v.shape[:2], attn.n_head, -1).transpose(0, 2, 1, 3)\n    return kh, vh\n\n\ndef _cross_attention(attn, x, kh, vh):\n    \"\"\"MultiHeadAttention.__call__ with xa (cross-attention) + qkv_attention, given _cross_kv's arrays.\"\"\"\n    q = attn.query(x)\n    n_batch, n_ctx, n_state = q.shape\n    scale = (n_state // attn.n_head) ** -0.25\n    qh = q.reshape(*q.shape[:2], attn.n_head, -1).transpose(0, 2, 1, 3) * scale\n    qk = qh @ kh\n    w = _mx.softmax(qk, axis=-1, precise=True)\n    out = (w @ vh).transpose(0, 2, 1, 3).reshape(n_batch, n_ctx, n_state)\n    return attn.out(out)\n\n\ndef _decoder_forward(dec, x, self_kv, cross):\n    \"\"\"TextDecoder.__call__ (and ResidualAttentionBlock.__call__) of mlx_whisper with the same modules\n    and ops; only the per-window audio keys/values come precomputed (see _cross_kv).\"\"\"\n    offset = self_kv[0][0].shape[1] if self_kv[0] is not None else 0\n    x = dec.token_embedding(x) + dec.positional_embedding[offset: offset + x.shape[-1]]\n    new_kv = []\n    for e, block in enumerate(dec.blocks):\n        y, kv = _self_attention(block.attn, block.attn_ln(x), dec._mask, self_kv[e])\n        x = x + y\n        y = _cross_attention(block.cross_attn, block.cross_attn_ln(x), *cross[e])\n        x = x + y\n        x = x + block.mlp2(_nn.gelu(block.mlp1(block.mlp_ln(x))))\n        new_kv.append(kv)\n    x = dec.ln(x)\n    return dec.token_embedding.as_linear(x), new_kv\n\n\ndef _detect_language(model, features):\n    \"\"\"decoding.detect_language(model, features[0]) for one window, as transcribe() calls it\n    (tokenizer None), returning (language_probs, the window's cross-attention keys/values).\n\n    model.logits(x, mel) is `decoder(x, mel)[0]`; _decoder_forward computes the same logits (see\n    _cross_kv), and the keys/values it uses are exactly those window 0's decoding needs again.\"\"\"\n    tokenizer = _get_tokenizer(model.is_multilingual, num_languages=model.num_languages)\n    if tokenizer.language is None or tokenizer.language_token not in tokenizer.sot_sequence:\n        raise ValueError(\"This model doesn't have language tokens so it can't perform lang id\")\n    dec = model.decoder\n    cross = [_cross_kv(block.cross_attn, features) for block in dec.blocks]\n    x = _mx.array([[tokenizer.sot]] * 1)\n    logits, _ = _decoder_forward(dec, x, [None] * len(dec.blocks), cross)\n    logits = logits[:, 0]\n    mask = _mx.full(logits.shape[-1], -_mx.inf, dtype=_mx.float32)\n    mask[list(tokenizer.all_language_tokens)] = 0.0\n    logits = logits + mask  # `logits += mask` in the original: fp16 + float32 -> float32\n    language_token_probs = _mx.softmax(logits, axis=-1)\n    language_token_probs = _np.array(language_token_probs)\n    probs = {\n        c: language_token_probs[0, j].item()\n        for j, c in zip(tokenizer.all_language_tokens, tokenizer.all_language_codes)\n    }\n    return probs, cross\n\n\ndef _greedy_decode(task, audio_features, cross=None, end_hint=None):\n    \"\"\"DecodingTask.run for one audio (n_group 1, any temperature), without a host sync per token.\n\n    Mirrors DecodingTask._main_loop / GreedyDecoder.update / the three logit filters op for op.\"\"\"\n    model = task.model\n    tokenizer = task.tokenizer\n    eot = tokenizer.eot\n    tb = tokenizer.timestamp_begin\n    sample_begin = task.sample_begin\n    n_vocab = model.dims.n_vocab\n    temperature = task.decoder.temperature  # GreedyDecoder(options.temperature, eot)\n    assert task.n_group == 1  # no beam_size / best_of in the options transcribe passes\n\n    blank_f = suppress_f = ts_f = None\n    for f in task.logit_filters:\n        name = type(f).__name__\n        if name == \"SuppressBlank\":\n            blank_f = f\n        elif name == \"SuppressTokens\":\n            suppress_f = f\n        elif name == \"ApplyTimestampRules\":\n            ts_f = f\n    # The filters are applied in the order DecodingTask appends them: blank, suppress, timestamps.\n\n    # Pieces of ApplyTimestampRules' mask, as 0 / -inf float32 rows (the values np.zeros + -np.inf give).\n    idx = _mx.arange(n_vocab)\n    neg_inf = _mx.array(-_np.inf, dtype=_mx.float32)\n    if ts_f is not None:\n        base = _np.zeros((1, n_vocab), _np.float32)\n        if tokenizer.no_timestamps is not None:\n            base[:, tokenizer.no_timestamps] = -_np.inf\n        # first step: no text tokens, and no timestamp later than max_initial_timestamp\n        first = base.copy()\n        first[:, :tb] = -_np.inf\n        if ts_f.max_initial_timestamp_index is not None:\n            first[:, tb + ts_f.max_initial_timestamp_index + 1:] = -_np.inf\n        base_mx = _mx.array(base)\n        first_mx = _mx.array(first)\n        is_ts_col = (idx >= tb)[None]\n        is_text_col = (idx < eot)[None]\n        is_text_ts_col = (idx < tb)[None]\n\n    def ts_mask(tokens, n_seq):\n        \"\"\"ApplyTimestampRules' `mask` before its final mx.where, built on the GPU.\n\n        n_seq = len(tokens[0][sample_begin:]) is known on the host. The rule about timestamps not\n        decreasing never masks anything in mlx_whisper (it slices [timestamp_begin:index] with a\n        list index < timestamp_begin), so it is omitted. Rows are 0 or -inf exactly as in numpy.\"\"\"\n        if n_seq == 0:\n            # tokens.shape[1] == sample_begin: the first sampled token\n            return first_mx\n        last_ts = tokens[:, -1:] >= tb\n        if n_seq >= 2:\n            pen_ts = tokens[:, -2:-1] >= tb\n        else:\n            pen_ts = _mx.array([[True]])  # len(seq) < 2 counts as \"penultimate was timestamp\"\n        # last was timestamp: after a pair, no timestamp; after a single one, no text token (< eot)\n        kill = (last_ts & pen_ts & is_ts_col) | (last_ts & ~pen_ts & is_text_col)\n        return _mx.where(kill, neg_inf, base_mx)\n\n    dec = model.decoder\n    if cross is None:\n        cross = [_cross_kv(block.cross_attn, audio_features) for block in dec.blocks]\n    kv_cache = [[None] * len(dec.blocks)]\n\n    def step(inputs, tokens, sum_logprobs, n_seq):\n        # Inference.logits: decoder forward, then float32\n        logits_all, kv_cache[0] = _decoder_forward(dec, inputs, kv_cache[0], cross)\n        pre_logits = logits_all.astype(_mx.float32)\n        logits = pre_logits[:, -1]\n        if blank_f is not None and tokens.shape[1] == blank_f.sample_begin:\n            logits = logits + blank_f.mask\n        if suppress_f is not None:\n            logits = logits + suppress_f.mask\n        if ts_f is not None:\n            mask = ts_mask(tokens, n_seq)\n            logprobs = logits - _mx.logsumexp(logits, axis=-1, keepdims=True)\n            timestamp_logprob = logprobs[:, tb:].logsumexp(axis=-1, keepdims=True)\n            max_text_token_logprob = logprobs[:, :tb].max(axis=-1, keepdims=True)\n            # mask[:, :tb] = where(ts > max_text, -inf, mask[:, :tb]), without writing into `mask`\n            # (which may be the shared first-step row): the same 0 / -inf values.\n            mask = _mx.where((timestamp_logprob > max_text_token_logprob) & is_text_ts_col, neg_inf, mask)\n            logits = logits + mask\n        # GreedyDecoder.update\n        if temperature == 0:\n            next_tokens = logits.argmax(axis=-1)\n        else:\n            # mlx_whisper's own compiled sampler, called once per constructed step exactly as the\n            # original loop calls it, so it draws the same random keys in the same order.\n            next_tokens = _mw_categorical(logits, temperature)\n        logprobs = logits - _mx.logsumexp(logits, axis=-1, keepdims=True)\n        current_logprobs = logprobs[_mx.arange(logprobs.shape[0]), next_tokens]\n        sum_logprobs = sum_logprobs + current_logprobs * (tokens[:, -1] != eot)\n        eot_mask = tokens[:, -1] == eot\n        next_tokens = next_tokens * (1 - eot_mask) + eot * eot_mask\n        tokens = _mx.concatenate([tokens, next_tokens[:, None]], axis=-1)\n        completed = _mx.all(tokens[:, -1] == eot)\n        return tokens, completed, sum_logprobs, pre_logits\n\n    tokens = _mx.array(task.initial_tokens)\n    tokens = _mx.broadcast_to(tokens, (1, len(task.initial_tokens)))\n    sum_logprobs = _mx.zeros(1)\n\n    tokens, completed, sum_logprobs, pre_logits = step(tokens, tokens, sum_logprobs, 0)\n    if tokenizer.no_speech is not None:\n        probs_at_sot = _mx.softmax(pre_logits[:, task.sot_index], axis=-1)\n        no_speech_probs = probs_at_sot[:, tokenizer.no_speech]\n    else:\n        no_speech_probs = _mx.full(1, _mx.nan)\n    _mx.async_eval(completed, tokens, sum_logprobs, no_speech_probs)\n\n    n_seq = 1  # sampled tokens in `tokens`\n    prev_tokens = None  # the (already evaluated) `tokens` of the previous iteration\n    for i in range(1, task.sample_len):\n        inputs = tokens[:, -1:]\n        if tokens.shape[-1] > task.n_ctx:\n            break\n        next_tokens, next_completed, next_sum_logprobs, _ = step(inputs, tokens, sum_logprobs, n_seq)\n        # Scheduling only: the original queues this step and then breaks if `completed`, discarding\n        # the step's results.  A window usually ends \"<|t|><|t|><|endoftext|>\" (an equal timestamp\n        # pair), so when the evaluated tokens before `tokens` end that way, look at `completed`\n        # first and, if it is set, take the same break without running the discarded step.  At\n        # temperature > 0 the step is still built above (its sampler draws its random key when it is\n        # built, as in the original); only evaluating it is skipped.  The last window of the audio\n        # can also end on a single timestamp at the end of its content (end_hint: a timestamp\n        # token 1 s before it), checked the same way.  The break and every kept\n        # value are unchanged.\n        if prev_tokens is not None and n_seq >= 3:\n            a, b = _np.asarray(prev_tokens)[0, -2:].tolist()  # host copy of an evaluated array\n            if ((a >= tb and a == b) or (end_hint is not None and a < tb and b >= end_hint)) and completed:\n                break\n        _mx.async_eval(next_completed, next_tokens, next_sum_logprobs)\n        if completed:\n            break\n        prev_tokens = tokens\n        tokens = next_tokens\n        completed = next_completed\n        sum_logprobs = next_sum_logprobs\n        n_seq += 1\n\n    # DecodingTask.run, after the loop (n_audio = n_group = 1)\n    tokens = tokens.reshape(1, 1, -1)\n    sum_logprobs = sum_logprobs.reshape(1, 1)\n    tokens = _mx.pad(tokens, [(0, 0), (0, 0), (0, 1)], constant_values=eot)\n    tokens = tokens[..., sample_begin:]\n    _mx.eval(tokens, sum_logprobs, no_speech_probs)\n    tokens = tokens.tolist()\n    sum_logprobs = sum_logprobs.tolist()\n    no_speech_probs = no_speech_probs.tolist()\n    tokens = [[t[: t.index(eot)] for t in s] for s in tokens]\n    # MaximumLikelihoodRanker with one candidate selects index 0\n    tokens = tokens[0][0]\n    sum_logprob = sum_logprobs[0][0]\n    text = tokenizer.decode(tokens).strip()\n    return _DecodingResult(\n        audio_features=audio_features[0],\n        language=task.options.language,  # DecodingTask: [self.options.language] * n_audio\n        tokens=tokens,\n        text=text,\n        avg_logprob=sum_logprob / (len(tokens) + 1),\n        no_speech_prob=no_speech_probs[0],\n        temperature=task.options.temperature,\n        compression_ratio=_compression_ratio(text),\n    )\n\n\ndef _transcribe(model, audio, language, initial_prompt):\n    \"\"\"mlx_whisper.transcribe(audio, language=..., initial_prompt=..., condition_on_previous_text=False,\n    verbose=None) with every other argument at its default (word_timestamps False, clip_timestamps \"0\",\n    temperatures (0.0, 0.2, ..., 1.0), thresholds 2.4 / -1.0 / 0.6).\"\"\"\n    temperatures = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)\n    compression_ratio_threshold = 2.4\n    logprob_threshold = -1.0\n    no_speech_threshold = 0.6\n    dtype = _mx.float16\n    decode_options = {\"language\": language}\n\n    mel = _log_mel_spectrogram(audio, n_mels=model.dims.n_mels, padding=_N_SAMPLES)\n    content_frames = mel.shape[-2] - _N_FRAMES\n\n    # Encoded first window and its cross-attention keys/values, kept only within this call (note 1).\n    first_window_features = None\n    first_window_cross = None\n\n    if decode_options.get(\"language\", None) is None:\n        if not model.is_multilingual:\n            decode_options[\"language\"] = \"en\"\n        else:\n            mel_segment = _pad_or_trim(mel, _N_FRAMES, axis=-2).astype(dtype)\n            features = _encode(model, mel_segment[None])\n            probs, first_window_cross = _detect_language(model, features)\n            decode_options[\"language\"] = max(probs, key=probs.get)\n            first_window_features = features\n\n    language = decode_options[\"language\"]\n    task_name = decode_options.get(\"task\", \"transcribe\")\n    tokenizer = _get_tokenizer(\n        model.is_multilingual, num_languages=model.num_languages, language=language, task=task_name\n    )\n\n    seek_clips = [(0, content_frames)]  # clip_timestamps \"0\"\n\n    def decode_with_fallback(features, cross=None, end_hint=None):\n        decode_result = None\n        for t in temperatures:\n            kwargs = {**decode_options}\n            if t > 0:\n                kwargs.pop(\"beam_size\", None)\n                kwargs.pop(\"patience\", None)\n            else:\n                kwargs.pop(\"best_of\", None)\n            options = _DecodingOptions(**kwargs, temperature=t)\n            task = _DecodingTask(model, options)\n            decode_result = _greedy_decode(task, features, cross, end_hint)\n\n            needs_fallback = False\n            if compression_ratio_threshold is not None and decode_result.compression_ratio > compression_ratio_threshold:\n                needs_fallback = True\n            if logprob_threshold is not None and decode_result.avg_logprob < logprob_threshold:\n                needs_fallback = True\n            if no_speech_threshold is not None and decode_result.no_speech_prob > no_speech_threshold:\n                needs_fallback = False\n            if not needs_fallback:\n                break\n        return decode_result\n\n    seek = seek_clips[0][0]\n    input_stride = _N_FRAMES // model.dims.n_audio_ctx\n    time_precision = input_stride * _HOP_LENGTH / _MW_SAMPLE_RATE\n    all_tokens = []\n    all_segments = []\n    prompt_reset_since = 0\n\n    if initial_prompt is not None:\n        initial_prompt_tokens = tokenizer.encode(\" \" + initial_prompt.strip())\n        all_tokens.extend(initial_prompt_tokens)\n    else:\n        initial_prompt_tokens = []\n\n    def new_segment(*, start, end, tokens, result):\n        tokens = tokens.tolist()\n        text_tokens = [token for token in tokens if token < tokenizer.eot]\n        return {\n            \"seek\": seek,\n            \"start\": start,\n            \"end\": end,\n            \"text\": tokenizer.decode(text_tokens),\n            \"tokens\": tokens,\n            \"temperature\": result.temperature,\n            \"avg_logprob\": result.avg_logprob,\n            \"compression_ratio\": result.compression_ratio,\n            \"no_speech_prob\": result.no_speech_prob,\n        }\n\n    for seek_clip_start, seek_clip_end in seek_clips:\n        while seek < seek_clip_end:\n            time_offset = float(seek * _HOP_LENGTH / _MW_SAMPLE_RATE)\n            segment_size = min(_N_FRAMES, content_frames - seek, seek_clip_end - seek)\n            segment_duration = segment_size * _HOP_LENGTH / _MW_SAMPLE_RATE\n\n            cross = None\n            if seek == 0 and segment_size == _N_FRAMES and first_window_features is not None:\n                # mel[0:3000] padded to 3000 frames is mel[0:3000]: the window language detection encoded.\n                features = first_window_features\n                cross = first_window_cross\n            else:\n                mel_segment = mel[seek: seek + segment_size]\n                mel_segment = _pad_or_trim(mel_segment, _N_FRAMES, axis=-2).astype(dtype)\n                # DecodingTask._get_audio_features: fp16 mel -> encoder (batch of one)\n                features = _encode(model, mel_segment[None])\n\n            decode_options[\"prompt\"] = all_tokens[prompt_reset_since:]\n            # scheduling hint only (see _greedy_decode): last window, its content end minus 1 s\n            end_hint = None\n            if segment_size < _N_FRAMES:\n                end_hint = tokenizer.timestamp_begin + max(0, int(segment_duration / time_precision) - 50)\n            result = decode_with_fallback(features, cross, end_hint)\n\n            tokens = _np.array(result.tokens)\n\n            if no_speech_threshold is not None:\n                should_skip = result.no_speech_prob > no_speech_threshold\n                if logprob_threshold is not None and result.avg_logprob > logprob_threshold:\n                    should_skip = False\n                if should_skip:\n                    seek += segment_size\n                    continue\n\n            previous_seek = seek\n            current_segments = []\n\n            timestamp_tokens = tokens >= tokenizer.timestamp_begin\n            single_timestamp_ending = timestamp_tokens[-2:].tolist() == [False, True]\n\n            consecutive = _np.where(_np.logical_and(timestamp_tokens[:-1], timestamp_tokens[1:]))[0]\n            consecutive += 1\n            if len(consecutive) > 0:\n                slices = consecutive.tolist()\n                if single_timestamp_ending:\n                    slices.append(len(tokens))\n\n                last_slice = 0\n                for current_slice in slices:\n                    sliced_tokens = tokens[last_slice:current_slice]\n                    start_timestamp_pos = sliced_tokens[0].item() - tokenizer.timestamp_begin\n                    end_timestamp_pos = sliced_tokens[-1].item() - tokenizer.timestamp_begin\n                    current_segments.append(\n                        new_segment(\n                            start=time_offset + start_timestamp_pos * time_precision,\n                            end=time_offset + end_timestamp_pos * time_precision,\n                            tokens=sliced_tokens,\n                            result=result,\n                        )\n                    )\n                    last_slice = current_slice\n\n                if single_timestamp_ending:\n                    seek += segment_size\n                else:\n                    last_timestamp_pos = tokens[last_slice - 1].item() - tokenizer.timestamp_begin\n                    seek += last_timestamp_pos * input_stride\n            else:\n                duration = segment_duration\n                timestamps = tokens[timestamp_tokens.nonzero()[0]]\n                if len(timestamps) > 0 and timestamps[-1].item() != tokenizer.timestamp_begin:\n                    last_timestamp_pos = timestamps[-1].item() - tokenizer.timestamp_begin\n                    duration = last_timestamp_pos * time_precision\n\n                current_segments.append(\n                    new_segment(start=time_offset, end=time_offset + duration, tokens=tokens, result=result)\n                )\n                seek += segment_size\n\n            for i, segment in enumerate(current_segments):\n                if segment[\"start\"] == segment[\"end\"] or segment[\"text\"].strip() == \"\":\n                    segment[\"text\"] = \"\"\n                    segment[\"tokens\"] = []\n                    segment[\"words\"] = []\n\n            all_segments.extend(\n                [{\"id\": i, **segment} for i, segment in enumerate(current_segments, start=len(all_segments))]\n            )\n            all_tokens.extend([token for segment in current_segments for token in segment[\"tokens\"]])\n\n            # condition_on_previous_text=False: the prompt is reset after every decoded window\n            prompt_reset_since = len(all_tokens)\n\n    return dict(\n        text=tokenizer.decode(all_tokens[len(initial_prompt_tokens):]),\n        segments=all_segments,\n        language=language,\n    )\n\n\ndef setup(model, helpers):\n    \"\"\"Compile the two encoder attention kernels once, for this model's shapes, so the first request\n    is not charged for Metal compilation.  It runs them on zeros and keeps nothing: every call still\n    does all of its own work.\"\"\"\n    model = getattr(model, \"parts\", [model])[0]\n    enc = model.encoder\n    attn = enc.blocks[0].attn\n    n_ctx, n_state = enc._positional_embedding.shape\n    if (n_state // attn.n_head) % 16 == 0:\n        z = _mx.zeros((1, n_ctx, n_state), dtype=_mx.float16)\n        _mx.eval(_encoder_attention(z, z, z, attn.n_head))\n        blk = enc.blocks[0]\n        _mx.eval(_linear(attn.query, z), _linear(attn.key, z),\n                 _linear(blk.mlp2, _linear(blk.mlp1, z)))\n    return {}\n\n\ndef transcribe_audio(\n    self,\n    audio: np.ndarray,\n    language: str | None = None,\n    initial_prompt: str | None = None,\n    helpers=None,\n) -> Transcript:\n    \"\"\"Transcribe a 16 kHz mono float32 waveform (as load_audio returns).\n\n    `helpers` is setup()'s (empty) dict, passed back by the tool on every call; it is not used.\"\"\"\n    start = time.perf_counter()\n    # mlx_whisper.transcribe's model lookup: the cached model for this path, fp16.\n    model = _ModelHolder.get_model(self.model_path, _mx.float16)\n    result = _transcribe(model, audio, language, initial_prompt)\n    elapsed = time.perf_counter() - start\n\n    duration = len(audio) / SAMPLE_RATE\n    # A segment that starts after the audio ends cannot be real speech.\n    kept = [s for s in result[\"segments\"] if s[\"start\"] < duration]\n    segments = [Segment(round(s[\"start\"], 2), round(s[\"end\"], 2), s[\"text\"].strip()) for s in kept]\n    return Transcript(\n        source=\"\",\n        # Whisper's segment texts carry their own leading spaces (none for CJK).\n        text=\"\".join(s[\"text\"] for s in kept).strip(),\n        language=result.get(\"language\") or (language or \"\"),\n        duration=round(duration, 2),\n        elapsed=round(elapsed, 2),\n        segments=segments,\n    )\n",
+  "written_as": "c2999e79f3ad9e0b",
+  "assets": [],
+  "unseen_check": {
+   "ran": true,
+   "cases": 32,
+   "compared": 32,
+   "differ": [],
+   "unusable": [],
+   "written_s": 186.9941573740798,
+   "rewritten_s": 140.98939478886314,
+   "distinct": 32,
+   "ok": true,
+   "stored_sha256": "bb33971ca528457587709945b2268d6b62f8f4260311d71f29c82b96f3754766",
+   "requests_seed": "2243635087429734327"
+  },
+  "through_app": {
+   "ok": true,
+   "faster": true,
+   "seconds": 5.608308166483766,
+   "tuned_seconds": 4.329527625013725,
+   "speedup": 1.2923482254936831,
+   "compared": 24,
+   "breakdown": {
+    "requests": 24,
+    "speedup": 1.2948,
+    "dimensions": []
+   },
+   "times": [
+    {
+     "request": 0,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5597.71,
+     "b_ms": 4297.27
+    },
+    {
+     "request": 1,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 6313.69,
+     "b_ms": 4992.15
+    },
+    {
+     "request": 2,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5584.03,
+     "b_ms": 4295.39
+    },
+    {
+     "request": 3,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5569.65,
+     "b_ms": 4310.45
+    },
+    {
+     "request": 4,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5632.27,
+     "b_ms": 4313.24
+    },
+    {
+     "request": 5,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5574.9,
+     "b_ms": 4310.05
+    },
+    {
+     "request": 6,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 6329.38,
+     "b_ms": 4975.58
+    },
+    {
+     "request": 7,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5578.29,
+     "b_ms": 4309.49
+    },
+    {
+     "request": 8,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5581.64,
+     "b_ms": 4304.75
+    },
+    {
+     "request": 9,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5581.68,
+     "b_ms": 4298.56
+    },
+    {
+     "request": 10,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5650.53,
+     "b_ms": 4323.8
+    },
+    {
+     "request": 11,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5575.12,
+     "b_ms": 4301.34
+    },
+    {
+     "request": 12,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5613.31,
+     "b_ms": 4367.79
+    },
+    {
+     "request": 13,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5613.14,
+     "b_ms": 4339.82
+    },
+    {
+     "request": 14,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5579.02,
+     "b_ms": 4337.04
+    },
+    {
+     "request": 15,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5603.98,
+     "b_ms": 4320.32
+    },
+    {
+     "request": 16,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5624.14,
+     "b_ms": 4344.6
+    },
+    {
+     "request": 17,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5583.43,
+     "b_ms": 4307.86
+    },
+    {
+     "request": 18,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5568.02,
+     "b_ms": 4315.36
+    },
+    {
+     "request": 19,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5581.78,
+     "b_ms": 4308.09
+    },
+    {
+     "request": 20,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5630.37,
+     "b_ms": 4347.73
+    },
+    {
+     "request": 21,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5600.86,
+     "b_ms": 4349.13
+    },
+    {
+     "request": 22,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 5654.47,
+     "b_ms": 4337.83
+    },
+    {
+     "request": 23,
+     "kind": "own",
+     "sizes": null,
+     "a_ms": 6349.41,
+     "b_ms": 5016.49
+    }
+   ],
+   "sigma_ms": 7.996196363126203,
+   "sigma_log": 0.001677,
+   "time_weighted": {
+    "speedup": 1.2922,
+    "log_gain": 0.256373,
+    "sigma_log": 0.000962,
+    "held": 2
+   },
+   "requests_seed": "8663506842071233601",
+   "mode": "both loaded",
+   "arms": {
+    "a": "the app as it is",
+    "b": "the app with this result"
+   },
+   "warm_ups": 2,
+   "loads": 2,
+   "reloads": 0,
+   "memory": {
+    "one_child_peak_gb": 2.73,
+    "room_gb": 18.45,
+    "needed_for_both_gb": 5.56,
+    "forced": null,
+    "a_now_gb": 2.602,
+    "a_peak_gb": 2.731,
+    "b_now_gb": 2.664,
+    "b_peak_gb": 2.802
+   }
+  }
+ },
+ "rates": [
+  "a whole call: 5,578.6 -> 4,314.1 ms (1.291x)"
+ ]
+}

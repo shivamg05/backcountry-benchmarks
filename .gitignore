@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Harness scratch (re-created on each run)
+benchmark/backcountry-results/work/
+benchmark/backcountry-results/smoke/
+benchmark/backcountry-results/logs/
+benchmark/backcountry-results/images/
+benchmark/backcountry-results/*.bak-*
+
+# Local agent / job noise
+**/runs/
+**/*.log
+**/job-report.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

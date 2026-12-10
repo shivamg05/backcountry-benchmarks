@@ -1,0 +1,39 @@
+{
+ "code": [
+  {
+   "file": "engine.py",
+   "function": "Transcriber.transcribe_audio",
+   "source": "    @backcountry.tune\n    def transcribe_audio(\n        self,\n        audio: np.ndarray,\n        language: str | None = None,\n        initial_prompt: str | None = None,\n    ) -> Transcript:\n        \"\"\"Transcribe a 16 kHz mono float32 waveform (as load_audio returns).\"\"\"\n        start = time.perf_counter()\n        result = self._mlx_whisper.transcribe(\n            audio,\n            path_or_hf_repo=self.model_path,\n            language=language,\n            initial_prompt=initial_prompt,\n            # Feeding each 30 s window the previous window's text made the model\n            # invent ~30 s of repeated or foreign-language text after the end of\n            # a 107 s recording, on every run. Without it: no invented tail, a\n            # lower error rate, and about twice as fast.\n            condition_on_previous_text=False,\n            verbose=None,\n        )\n        elapsed = time.perf_counter() - start\n\n        duration = len(audio) / SAMPLE_RATE\n        # A segment that starts after the audio ends cannot be real speech.\n        kept = [s for s in result[\"segments\"] if s[\"start\"] < duration]\n        segments = [Segment(round(s[\"start\"], 2), round(s[\"end\"], 2), s[\"text\"].strip()) for s in kept]\n        return Transcript(\n            source=\"\",\n            # Whisper's segment texts carry their own leading spaces (none for CJK).\n            text=\"\".join(s[\"text\"] for s in kept).strip(),\n            language=result.get(\"language\") or (language or \"\"),\n            duration=round(duration, 2),\n            elapsed=round(elapsed, 2),\n            segments=segments,\n        )"
+  },
+  {
+   "file": "engine.py",
+   "name": "SAMPLE_RATE",
+   "source": "from .audio import SAMPLE_RATE, AudioError, load_audio"
+  },
+  {
+   "file": "engine.py",
+   "name": "time",
+   "source": "import time"
+  }
+ ],
+ "values": [
+  {
+   "file": "audio.py",
+   "name": "SAMPLE_RATE",
+   "digest": "3aec8c30a1003baa8ece2768803c44617c5979e1d56b684bf4a273e80af19399",
+   "shown": "16000"
+  },
+  {
+   "file": "engine.py",
+   "name": "SAMPLE_RATE",
+   "digest": "3aec8c30a1003baa8ece2768803c44617c5979e1d56b684bf4a273e80af19399",
+   "shown": "16000"
+  },
+  {
+   "self": true,
+   "name": "model_path",
+   "digest": "7c474daca49a5e7ae4bd853f10234c486595cd12476eef95c9550e80cd2775e4",
+   "shown": "'/Users/ec2-user/.cache/huggingface/hub/models--mlx-commu..."
+  }
+ ]
+}

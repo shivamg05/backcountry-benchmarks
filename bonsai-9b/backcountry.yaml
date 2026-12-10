@@ -1,0 +1,13 @@
+# Written by `backcountry init`. Edit any line, then: backcountry check backcountry.yaml
+model: .backcountry/backcountry_model.py
+tolerance:      exact             # exact (bit-identical) | default (rounding within each type's limit)
+hours:          7                 # hours the AI agent works on it (backcountry start --hours overrides)
+state_retained: true              # true if your function tends to be run several times back to back with state kept between the calls (a chat that keeps its conversation, a cache that grows): it is then tested as sessions of calls with that state carried, not as separate calls
+sizes:                          # one call made at each (re-run init after changing how the app calls it)
+  - {user_text: 256}
+  - {user_text: 32}
+  - {user_text: 91}
+  - {user_text: 724}
+  - {user_text: 2048}
+optimize_at:    {user_text: 256}  # the size your requests are most often at: measurements start from it (any value inside your range)
+seed:           1806660528        # this job's random draws (sizes between yours, unseen sizes, inputs); keep it to repeat the job

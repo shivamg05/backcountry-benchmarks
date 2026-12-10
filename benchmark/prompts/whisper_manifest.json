@@ -1,0 +1,74 @@
+{
+  "schema": "whisper_manifest/v1",
+  "description": "Audio clips for the Whisper benchmark (Transcriber.transcribe_audio in the user's transcribe_app/engine.py). Four durations x 12 clips. Each clip is loaded with the app's own load_audio (16 kHz mono float32), cut to exactly duration_s seconds starting at offset_s, and handed to transcribe_audio(audio, language=language) identically in the Control and Backcountry arms. Transcripts are compared exactly (text, language, duration and every segment's start, end and text; the app's own 'elapsed' timing field is left out).",
+  "documentation": {
+    "audio_dir": "Every 'file' is relative to --whisper-audio-dir.",
+    "fields": {
+      "id": "Unique clip id (used as the job id).",
+      "file": "Audio file relative to --whisper-audio-dir. Any format the app's load_audio reads (wav, flac, mp3, m4a, aiff, ...).",
+      "offset_s": "Where the clip starts inside the file, in seconds (default 0). Several clips may come from one long recording.",
+      "language": "Language code passed to transcribe_audio, or null to let Whisper detect it (the default: detection runs the first-window encoder pass that the Backcountry version shares with decoding)."
+    },
+    "requirements": "The file must hold at least offset_s + duration_s seconds of audio; a shorter clip is reported as an error, never padded. Use real speech (podcasts, lectures, audiobooks, meetings): silence or music makes Whisper's fallback temperatures and timings unrepresentative.",
+    "slice_mode": "If none of the files below exist in --whisper-audio-dir, the harness switches to slice mode: it takes every audio file in that folder (recursively, sorted by path) and cuts consecutive non-overlapping windows of each duration from them, round-robin across files, until it has 12 per duration. A folder with a few long speech recordings (about 25 minutes in total covers all 48 clips) is enough.",
+    "layout_hint": "Suggested layout for files mode: <audio_dir>/15s/clip_01.wav ... <audio_dir>/120s/clip_12.wav, each at least as long as its duration."
+  },
+  "durations": {
+    "15": [
+      {"id": "a15-01", "file": "15s/clip_01.wav", "offset_s": 0, "language": null},
+      {"id": "a15-02", "file": "15s/clip_02.wav", "offset_s": 0, "language": null},
+      {"id": "a15-03", "file": "15s/clip_03.wav", "offset_s": 0, "language": null},
+      {"id": "a15-04", "file": "15s/clip_04.wav", "offset_s": 0, "language": null},
+      {"id": "a15-05", "file": "15s/clip_05.wav", "offset_s": 0, "language": null},
+      {"id": "a15-06", "file": "15s/clip_06.wav", "offset_s": 0, "language": null},
+      {"id": "a15-07", "file": "15s/clip_07.wav", "offset_s": 0, "language": null},
+      {"id": "a15-08", "file": "15s/clip_08.wav", "offset_s": 0, "language": null},
+      {"id": "a15-09", "file": "15s/clip_09.wav", "offset_s": 0, "language": null},
+      {"id": "a15-10", "file": "15s/clip_10.wav", "offset_s": 0, "language": null},
+      {"id": "a15-11", "file": "15s/clip_11.wav", "offset_s": 0, "language": null},
+      {"id": "a15-12", "file": "15s/clip_12.wav", "offset_s": 0, "language": null}
+    ],
+    "30": [
+      {"id": "a30-01", "file": "30s/clip_01.wav", "offset_s": 0, "language": null},
+      {"id": "a30-02", "file": "30s/clip_02.wav", "offset_s": 0, "language": null},
+      {"id": "a30-03", "file": "30s/clip_03.wav", "offset_s": 0, "language": null},
+      {"id": "a30-04", "file": "30s/clip_04.wav", "offset_s": 0, "language": null},
+      {"id": "a30-05", "file": "30s/clip_05.wav", "offset_s": 0, "language": null},
+      {"id": "a30-06", "file": "30s/clip_06.wav", "offset_s": 0, "language": null},
+      {"id": "a30-07", "file": "30s/clip_07.wav", "offset_s": 0, "language": null},
+      {"id": "a30-08", "file": "30s/clip_08.wav", "offset_s": 0, "language": null},
+      {"id": "a30-09", "file": "30s/clip_09.wav", "offset_s": 0, "language": null},
+      {"id": "a30-10", "file": "30s/clip_10.wav", "offset_s": 0, "language": null},
+      {"id": "a30-11", "file": "30s/clip_11.wav", "offset_s": 0, "language": null},
+      {"id": "a30-12", "file": "30s/clip_12.wav", "offset_s": 0, "language": null}
+    ],
+    "60": [
+      {"id": "a60-01", "file": "60s/clip_01.wav", "offset_s": 0, "language": null},
+      {"id": "a60-02", "file": "60s/clip_02.wav", "offset_s": 0, "language": null},
+      {"id": "a60-03", "file": "60s/clip_03.wav", "offset_s": 0, "language": null},
+      {"id": "a60-04", "file": "60s/clip_04.wav", "offset_s": 0, "language": null},
+      {"id": "a60-05", "file": "60s/clip_05.wav", "offset_s": 0, "language": null},
+      {"id": "a60-06", "file": "60s/clip_06.wav", "offset_s": 0, "language": null},
+      {"id": "a60-07", "file": "60s/clip_07.wav", "offset_s": 0, "language": null},
+      {"id": "a60-08", "file": "60s/clip_08.wav", "offset_s": 0, "language": null},
+      {"id": "a60-09", "file": "60s/clip_09.wav", "offset_s": 0, "language": null},
+      {"id": "a60-10", "file": "60s/clip_10.wav", "offset_s": 0, "language": null},
+      {"id": "a60-11", "file": "60s/clip_11.wav", "offset_s": 0, "language": null},
+      {"id": "a60-12", "file": "60s/clip_12.wav", "offset_s": 0, "language": null}
+    ],
+    "120": [
+      {"id": "a120-01", "file": "120s/clip_01.wav", "offset_s": 0, "language": null},
+      {"id": "a120-02", "file": "120s/clip_02.wav", "offset_s": 0, "language": null},
+      {"id": "a120-03", "file": "120s/clip_03.wav", "offset_s": 0, "language": null},
+      {"id": "a120-04", "file": "120s/clip_04.wav", "offset_s": 0, "language": null},
+      {"id": "a120-05", "file": "120s/clip_05.wav", "offset_s": 0, "language": null},
+      {"id": "a120-06", "file": "120s/clip_06.wav", "offset_s": 0, "language": null},
+      {"id": "a120-07", "file": "120s/clip_07.wav", "offset_s": 0, "language": null},
+      {"id": "a120-08", "file": "120s/clip_08.wav", "offset_s": 0, "language": null},
+      {"id": "a120-09", "file": "120s/clip_09.wav", "offset_s": 0, "language": null},
+      {"id": "a120-10", "file": "120s/clip_10.wav", "offset_s": 0, "language": null},
+      {"id": "a120-11", "file": "120s/clip_11.wav", "offset_s": 0, "language": null},
+      {"id": "a120-12", "file": "120s/clip_12.wav", "offset_s": 0, "language": null}
+    ]
+  }
+}

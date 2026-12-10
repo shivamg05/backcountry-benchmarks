@@ -1,0 +1,14 @@
+# Install with:  uv pip install --python ../env/bin/python -r requirements.txt
+#           and: uv pip install --python ../env/bin/python --no-deps mlx-whisper==0.4.3
+# mlx-whisper is installed without its declared dependencies because it lists
+# torch, which it uses only to convert OpenAI checkpoints, not to transcribe.
+# Leaving torch out keeps the environment about 550 MB.
+mlx==0.32.5
+numpy==2.5.5
+scipy==1.18.1
+numba==0.68.1
+tiktoken==0.14.0
+tqdm==4.70.1
+more-itertools==11.2.1
+huggingface-hub==2.6.0
+av==19.0.2

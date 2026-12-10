@@ -1,0 +1,93 @@
+{
+ "format_version": 1,
+ "entry": "backcountry_model.py",
+ "baseline": "plain",
+ "use_library_inference": false,
+ "app_run": true,
+ "baseline_scopes": [],
+ "measurement": {
+  "kind": "app_run",
+  "generated_tokens": null
+ },
+ "mlx": "0.32.5",
+ "chip": "Apple M4",
+ "python": "3.12.16",
+ "declared_workloads": {
+  "backcountry_model": [
+   {
+    "shape": [
+     1
+    ],
+    "dtype": "float32"
+   }
+  ]
+ },
+ "workloads": {
+  "backcountry_model": {
+   "file": "workloads/backcountry_model.safetensors",
+   "role": "declared",
+   "shapes": [
+    [
+     1
+    ]
+   ],
+   "dtypes": [
+    "float32"
+   ]
+  }
+ },
+ "context": null,
+ "correctness_rule": "exact",
+ "tolerances": null,
+ "tolerance_defaults": {
+  "float16": {
+   "rtol": 0.01,
+   "atol": 0.02
+  },
+  "bfloat16": {
+   "rtol": 0.02,
+   "atol": 0.04
+  },
+  "float32": {
+   "rtol": 1e-05,
+   "atol": 1e-06
+  }
+ },
+ "goldens": {},
+ "sequence_goldens": {},
+ "weight_policy": "model_source",
+ "weight_sources": [],
+ "checkpoint_resources_included": false,
+ "final_benchmark": {
+  "steps": 1,
+  "pairs": 4,
+  "warmup_steps": 3
+ },
+ "patches": [],
+ "source_files": [
+  "backcountry_model.py"
+ ],
+ "resource_files": [],
+ "package": "artifact",
+ "tuned": {
+  "function": [
+   "transcribe_app.engine",
+   "Transcriber.transcribe_audio"
+  ],
+  "script": "/Users/ec2-user/whisper/app/runs/2026-12-08_10-52-12-243644/app/transcribe_app/engine.py",
+  "parts": [
+   [
+    [
+     "module",
+     "mlx_whisper.transcribe:ModelHolder"
+    ],
+    [
+     [
+      "attr",
+      "model"
+     ]
+    ]
+   ]
+  ]
+ }
+}

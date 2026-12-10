@@ -1,0 +1,18 @@
+{
+  "schema": "flux_prompts/v1",
+  "description": "Text-to-image prompts for FLUX.2 Klein 4B (flux_app.generate(prompt, size, seed)). Every prompt is rendered at each benchmark resolution (512x512 and 1024x1024 by default) with its fixed seed, identically in the Control and Backcountry arms; outputs are compared by the SHA-256 of the raw RGB bytes.",
+  "prompts": [
+    {"id": "f01", "seed": 42, "prompt": "A cozy cabin in a snowy pine forest at dusk, warm light in the windows, photorealistic"},
+    {"id": "f02", "seed": 1103, "prompt": "A red fox curled up asleep in fresh snow, soft morning light, shallow depth of field, wildlife photography"},
+    {"id": "f03", "seed": 2207, "prompt": "A futuristic city skyline at night with flying vehicles and neon reflections on wet streets, cinematic wide shot"},
+    {"id": "f04", "seed": 3301, "prompt": "A bowl of ramen with a soft-boiled egg, scallions and chashu pork, steam rising, overhead food photography on a dark wooden table"},
+    {"id": "f05", "seed": 4409, "prompt": "An astronaut tending a vegetable garden inside a glass dome on Mars, red desert visible outside, golden hour"},
+    {"id": "f06", "seed": 5501, "prompt": "A watercolor painting of a Venetian canal with gondolas, laundry hanging between pastel buildings, loose brushstrokes"},
+    {"id": "f07", "seed": 6607, "prompt": "Macro photograph of a dew-covered spider web at sunrise, each droplet refracting the light, bokeh background"},
+    {"id": "f08", "seed": 7703, "prompt": "A lighthouse on a rocky cliff during a storm, huge waves crashing, dramatic clouds, oil painting style"},
+    {"id": "f09", "seed": 8807, "prompt": "Isometric illustration of a tiny bookshop with a cat sleeping in the window, cozy interior, warm pastel colors"},
+    {"id": "f10", "seed": 9901, "prompt": "Portrait of an elderly fisherman with a weathered face and knitted cap, harbor in the background, natural light, 85mm lens"},
+    {"id": "f11", "seed": 10111, "prompt": "A vintage red bicycle leaning against a sunflower field fence in late summer, film photography, warm tones"},
+    {"id": "f12", "seed": 12121, "prompt": "Underwater coral reef with a sea turtle swimming through shafts of sunlight, vibrant colors, high detail"}
+  ]
+}

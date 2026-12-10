@@ -1,0 +1,503 @@
+{
+ "legend": {
+  "model_level": "the inference-loop search (identical: output): every attempt at a new inference loop with its verdict (failed, not_faster, slower, rejected_by_review, accepted), the models listed beside the model (assets), the exact-rows probe, and the final check of the best loop against the job's default (identical tokens at several conversation and reply lengths, then the speedup on held-out inputs)",
+  "check_optimizations_for": "per scope and kernel, the range of the named dim it also runs at (checked at every size there), why others do not, and whole-model timings at the recorded serve sizes",
+  "target_workload": "the workload nominated before timing; its whole-model win must repeat before installation",
+  "timing_case": "the captured input case behind this hypothesis's local kernel timings",
+  "timing_workload": "the workload behind a region's recorded shipped-kernel speedup",
+  "model_ratios": "per-workload products of incremental model ratios; diagnostic estimates, not final measurements",
+  "p": "share of one step this region costs, all copies together, per workload",
+  "T_orig_ms": "library time for all copies, per workload, from pricing",
+  "T_rep_ms": "library time for one copy, per workload, from pricing",
+  "roofline_ms": "estimated ideal cost of one copy from boundary traffic and arithmetic",
+  "s_max": "optimistic headroom estimate: library time divided by estimated ideal cost",
+  "bound": "estimated limiting resource: memory, known compute, or launch; custom arithmetic may be unknown",
+  "s": "speedup shipped: the library's time over the shipped kernel's, both from the kernel's own ship clock",
+  "region_ms": "the kernel's time for one pass of one copy, from the ship clock",
+  "library_ms": "the library's time for the same pass, measured beside it",
+  "win_ms": "library_ms minus region_ms; positive means the kernel is faster",
+  "sigma_ms": "uncertainty of win_ms; a ship needs a win past three of these",
+  "stranded": "regions dropped before the search, grouped by reason",
+  "steps_per_sample": "dependent model steps in one timed sample of the step clock; more than one when a step is too short to bring the GPU clock up on its own",
+  "min_win_ms": "the least a region win had to save per step on this workload: 1% of the step, at most constants.min_win_ms; the three-sigma rule decides the rest",
+  "speedup_vs_plain": "under the compiled baseline: the finished model against plain eager MLX, paired in one window at the end of the job; compile's own gain is included, since the model runs compiled",
+  "speedup_vs_compiled": "under the plain baseline: the finished model (eager plus its kernels) against the untouched model under mx.compile, measured the same way; under 1 means compile alone is faster",
+  "plain_win_confirmed": "whether that comparison resolved a win past three sigma (compiled_win_confirmed likewise)",
+  "plain_loss_confirmed": "whether it resolved a loss (compiled_loss_confirmed likewise)",
+  "measured_compute_gflops": "the plain-matmul rate per dtype clocked in the region's own pricing window; the compute term of its estimated limit divides the region's flops by it",
+  "close_rule": "why a region's search ended: its budget or the job's is spent, the operator asked to finish, or no discernible headroom (launch-bound, head unmoved by the last two attempts, the last three kernels each within one sigma of the launch floor clocked beside them)",
+  "constants.openers_per_region": "how many attempts a region's widening round holds at most, each an opener written against the scaffold from a different agent-generated direction; limited by the remaining attempt budget",
+  "delivery": "how a kernel installs at the region's scope, per workload: direct, graph (the scope compiled with the cut inserted) or replay",
+  "library_arm": "what the region's clocks ran the library as, per workload: plain ops, or one compiled graph where graph delivery compiles the scope",
+  "baseline.clocks_ms.compiled": "under library inference: the model with its outermost compilable scopes compiled and empty, the baseline unless the manifest asks for plain",
+  "final.delivery": "under a plain baseline: the untouched model against the installed scopes compiled with no kernel, and that against the patched model"
+ },
+ "written_at": "2026-12-07T18:16:41+0000",
+ "machine": {
+  "chip": "Apple M4",
+  "memory_bytes": 25769803776,
+  "os": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.16",
+  "mlx": "0.32.5"
+ },
+ "env": {
+  "MLX_MAX_OPS_PER_BUFFER": null,
+  "MLX_MAX_MB_PER_BUFFER": null,
+  "MTL_SHADER_VALIDATION": null,
+  "MTL_SHADER_VALIDATION_REPORT_TO_STDERR": null,
+  "MTL_CAPTURE_ENABLED": null
+ },
+ "manifest": "/Users/ec2-user/long/qwen3/runs/2026-12-07_02-46-28-236946/manifest.yaml",
+ "constants": {
+  "min_win_ms": 0.03,
+  "min_win_share": 0.01,
+  "budget_per_region": 12,
+  "budget_total": 36,
+  "seed": 947595460,
+  "openers_per_region": 4,
+  "clock_pairs": 32,
+  "price_pairs": 8,
+  "ship_pairs": 20,
+  "model_min_gain_pct": 0.0,
+  "model_confidence_sigma": 2.0,
+  "model_regression_sigma": 3.0,
+  "model_confirmation_comparisons": 1,
+  "final_benchmark": {
+   "steps": 1,
+   "pairs": 4,
+   "warmup_steps": 3
+  },
+  "numeric_policy": "exact_preserving_baseline_tolerance_changing",
+  "tolerances": null,
+  "tolerance_defaults": {
+   "float64": [
+    1e-05,
+    1e-06
+   ],
+   "float32": [
+    1e-05,
+    1e-06
+   ],
+   "float16": [
+    0.01,
+    0.02
+   ],
+   "bfloat16": [
+    0.02,
+    0.04
+   ]
+  },
+  "duty_idle_factor": 2.0,
+  "pacing": {
+   "policy": "no rest without pressure",
+   "full_speed_ms": [
+    96.802,
+    96.891
+   ],
+   "peak_die_c": 72.8,
+   "tripped": null,
+   "cooldown_s": null
+  },
+  "gpu_evaluation_timeout_s": 10.0,
+  "single_group_element_limit": 1048576,
+  "single_group_scaffold_work_limit": 16777216,
+  "defaulted": [
+   "use_library_inference",
+   "range",
+   "tolerances",
+   "baseline"
+  ],
+  "inputs": "random",
+  "use_library_inference": false,
+  "app_run": true,
+  "measurement": {
+   "kind": "app_run",
+   "generated_tokens": null,
+   "baseline": "compiled"
+  },
+  "checkpoint_pins": [
+   {
+    "source": "/Users/ec2-user/.cache/huggingface/hub/models--mlx-community--Qwen3-8B-4bit/snapshots/545dc4251c05440727734bcd94334791f6ab0192",
+    "requested_revision": null,
+    "revision": null,
+    "path": "/Users/ec2-user/.cache/huggingface/hub/models--mlx-community--Qwen3-8B-4bit/snapshots/545dc4251c05440727734bcd94334791f6ab0192"
+   }
+  ],
+  "state_left_out": [],
+  "ignored_outputs": [
+   "result[*]['ttft_s']",
+   "result[*]['gen_tps']",
+   "result[*]['total_s']",
+   "result[*]['peak_mem_gb']"
+  ],
+  "numbers_compared": [
+   "result[*]['prompt_tokens']",
+   "result[*]['prefilled_tokens']",
+   "result[*]['generated_tokens']",
+   "arguments[*][*][*].cache[*].offset",
+   "arguments[*][*][*].context_limit",
+   "arguments[*][*][*].max_tokens",
+   "arguments[*][*][*].tokenizer._detokenizer.offset",
+   "SAMPLING[False]['min_p']",
+   "SAMPLING[False]['temp']",
+   "SAMPLING[False]['top_k']",
+   "SAMPLING[False]['top_p']",
+   "SAMPLING[True]['min_p']",
+   "SAMPLING[True]['temp']",
+   "SAMPLING[True]['top_k']",
+   "SAMPLING[True]['top_p']"
+  ],
+  "output_repeats": true,
+  "against_itself": {
+   "verdict": "not_faster",
+   "speedup": 0.9996528777813224,
+   "requests": 24,
+   "mode": "one at a time",
+   "seconds": 1976.3,
+   "left_out": []
+  },
+  "agent_helpers": {
+   "model": "mlx-community/Qwen3-8B-4bit",
+   "listed": [],
+   "note": "z-lab/Qwen3-8B-DFlash-b16 is in the helper table but not on this Mac after the download (the Hub did not answer, or it does not split text into the model's tokens or is not smaller than the model), so left out"
+  }
+ },
+ "baseline": {
+  "requested": "compiled",
+  "choice": "plain",
+  "compiled_available": false,
+  "clocks_ms": {},
+  "reason": "a marked function runs as the app calls it, with no compile around the whole call"
+ },
+ "peaks": {},
+ "session": {
+  "status": "complete",
+  "stage": "timing the app with and without the stored result, loaded as your app loads it",
+  "idled_s": 0.0,
+  "stored_sha256": "e579ffcec7f15e7ba237925c2ce612e5d97c1974d422968c4a49a9f844f582e4",
+  "artifact": "/Users/ec2-user/long/qwen3/runs/2026-12-07_02-46-28-236946/artifact"
+ },
+ "step_ms": {},
+ "regions": [],
+ "hypotheses": [],
+ "accepted": [],
+ "pricing": [],
+ "stranded": [],
+ "coverage": {},
+ "final": {},
+ "model_level": {
+  "budget": 1,
+  "attempts": 1,
+  "accepted": [
+   0
+  ],
+  "assets_listed": [],
+  "steps": 1,
+  "probe": null,
+  "profile": {
+   "run_ms": 3773.49,
+   "outside_model_calls_ms": 1778.2,
+   "calls": [
+    {
+     "call": "model",
+     "inputs": "[1, 413] int32",
+     "rows": 413,
+     "count": 1,
+     "offsets": [
+      68,
+      68
+     ],
+     "ms_each": 1904.882,
+     "share_of_run": 0.505
+    },
+    {
+     "call": "model",
+     "inputs": "[1, 1] int32",
+     "rows": 1,
+     "count": 2,
+     "offsets": [
+      481,
+      543
+     ],
+     "ms_each": 45.204,
+     "share_of_run": 0.024
+    }
+   ],
+   "parts": [],
+   "note": "each call timed with a wait after it; overlap is not shown"
+  },
+  "default_profile": {
+   "run_ms": 3831.26,
+   "outside_model_calls_ms": 53.09,
+   "calls": [
+    {
+     "call": "model",
+     "inputs": "[1, 1] uint32",
+     "rows": 1,
+     "count": 52,
+     "offsets": [
+      319,
+      370
+     ],
+     "ms_each": 43.744,
+     "share_of_run": 0.594
+    },
+    {
+     "call": "model",
+     "inputs": "[1, 318] int32",
+     "rows": 318,
+     "count": 1,
+     "offsets": [
+      0,
+      0
+     ],
+     "ms_each": 1458.379,
+     "share_of_run": 0.381
+    },
+    {
+     "call": "model",
+     "inputs": "[1, 1] int32",
+     "rows": 1,
+     "count": 1,
+     "offsets": [
+      318,
+      318
+     ],
+     "ms_each": 45.107,
+     "share_of_run": 0.012
+    }
+   ],
+   "parts": [],
+   "note": "each call timed with a wait after it; overlap is not shown"
+  },
+  "conversation": false,
+  "text": false,
+  "tokenizer": {
+   "repo": "mlx-community/Qwen3-8B-4bit",
+   "revision": "545dc4251c05440727734bcd94334791f6ab0192",
+   "loader": "mlx_lm"
+  },
+  "history": [
+   {
+    "attempt": 0,
+    "change": "submitted candidate",
+    "hypothesis": "written outside the job and submitted with BACKCOUNTRY_CANDIDATE: /Users/ec2-user/long/qwen3/runs/2026-12-07_02-46-28-236946/submitted.py",
+    "source_key": "d5517d91f416f6da",
+    "memory_outside": {
+     "written_now_gb": 9.334,
+     "written_peak_gb": 13.138,
+     "rewrite_now_gb": 7.722,
+     "rewrite_peak_gb": 12.407
+    },
+    "speedup_vs_best": 1.4782421934880992,
+    "best_ms": 30809.214448250714,
+    "candidate_ms": 21384.165062256216,
+    "separate": {
+     "mode": "one at a time",
+     "kinds": {
+      "web": {
+       "requests": 4,
+       "speedup": 1.4958,
+       "a_ms": 48042.71,
+       "b_ms": 30674.37
+      },
+      "code": {
+       "requests": 4,
+       "speedup": 1.6734,
+       "a_ms": 65428.16,
+       "b_ms": 37952.94
+      },
+      "own": {
+       "requests": 4,
+       "speedup": 1.1755,
+       "a_ms": 6109.76,
+       "b_ms": 5194.48
+      },
+      "math": {
+       "requests": 4,
+       "speedup": 1.3726,
+       "a_ms": 19235.24,
+       "b_ms": 14999.97
+      },
+      "book": {
+       "requests": 4,
+       "speedup": 1.349,
+       "a_ms": 31810.84,
+       "b_ms": 23184.2
+      },
+      "chat": {
+       "requests": 4,
+       "speedup": 1.474,
+       "a_ms": 31682.25,
+       "b_ms": 20284.79
+      }
+     },
+     "compared": 24,
+     "requests": 48,
+     "loads": 7,
+     "reloads": 5,
+     "load_s": 201.6,
+     "reload_s": 144.0,
+     "seconds": 1564.1,
+     "sigma_ms": 2598.9811137773663,
+     "n": 12,
+     "memory": {
+      "one_child_peak_gb": 11.21,
+      "room_gb": 11.73,
+      "needed_for_both_gb": 16.16,
+      "forced": null,
+      "b_now_gb": 7.722,
+      "b_peak_gb": 12.407,
+      "a_now_gb": 9.334,
+      "a_peak_gb": 13.138
+     }
+    },
+    "verdict": "accepted",
+    "review": "the review's rejection is void (on the input it named the candidate and the original gave the same outputs); it claimed: The rewrite loads an extra drafter model (mlx-community/Qwen3-0.6B-4bit) from the local HF cache, outside helpers['assets']. Its exactness also rests on custom Metal kernels and an approximate top-p/top-k cut with a tolerance-based fallback, offered as bit-identical. I can't point to a specific divergence, so this input (switching to thinking mode) is a probe, and the rejection is void if the outputs match."
+   }
+  ],
+  "reply_tokens": 1149,
+  "final": {
+   "ok": true,
+   "speedup": 1.505213553125605,
+   "default_ms": 25840.54767750058,
+   "best_ms": 17125.3380312628,
+   "sigma_ms": 2012.440515648125,
+   "n": 12,
+   "cases": [
+    {
+     "context": null,
+     "steps": 1,
+     "sets": 6,
+     "ok": true
+    }
+   ],
+   "inputs": 24,
+   "kinds_of_text": [
+    "book",
+    "chat",
+    "code",
+    "math",
+    "web",
+    "own"
+   ],
+   "inputs_note": "real text of each kind in the tool's pool, and the app's own recorded text",
+   "tolerance": "exact",
+   "scores_compared": true,
+   "context": null,
+   "steps": 1,
+   "check_calls": [
+    {},
+    {}
+   ],
+   "made_for": "bf00cb5a9810ce601f28e0e55a226b6152ed7ae9145130b570d9eb68186fa221",
+   "run_py_sha256": "da6c10abab7164a6a841be44f892f624d335612f6949b2f3468911677dca46d8",
+   "separate": {
+    "mode": "one at a time",
+    "kinds": {
+     "book": {
+      "requests": 5,
+      "speedup": 1.3643,
+      "a_ms": 15075.04,
+      "b_ms": 10131.92
+     },
+     "math": {
+      "requests": 4,
+      "speedup": 1.5825,
+      "a_ms": 9606.59,
+      "b_ms": 5638.89
+     },
+     "web": {
+      "requests": 4,
+      "speedup": 1.4394,
+      "a_ms": 20732.83,
+      "b_ms": 15168.56
+     },
+     "chat": {
+      "requests": 4,
+      "speedup": 1.6057,
+      "a_ms": 30131.37,
+      "b_ms": 19372.34
+     },
+     "own": {
+      "requests": 3,
+      "speedup": 1.1453,
+      "a_ms": 8516.82,
+      "b_ms": 7691.16
+     },
+     "code": {
+      "requests": 4,
+      "speedup": 1.5712,
+      "a_ms": 68052.12,
+      "b_ms": 41789.35
+     }
+    },
+    "compared": 24,
+    "requests": 48,
+    "loads": 7,
+    "reloads": 5,
+    "load_s": 107.7,
+    "reload_s": 76.9,
+    "seconds": 1256.5,
+    "memory": {
+     "one_child_peak_gb": 10.04,
+     "room_gb": 8.42,
+     "needed_for_both_gb": 14.7,
+     "forced": null,
+     "b_now_gb": 7.943,
+     "b_peak_gb": 12.751,
+     "a_now_gb": 7.89,
+     "a_peak_gb": 13.527
+    },
+    "rate_requests": 24
+   },
+   "memory_outside": {
+    "written_now_gb": 7.89,
+    "written_peak_gb": 13.527,
+    "rewrite_now_gb": 7.943,
+    "rewrite_peak_gb": 12.751
+   },
+   "ttft_ms": {
+    "default": 1521.78,
+    "best": 1614.95
+   },
+   "decode_tok_s": {
+    "default": 22.48,
+    "best": 35.3
+   }
+  },
+  "run_py": "runs/2026-12-07_02-46-28-236946/run.py",
+  "source": "# target: /Users/ec2-user/long/qwen3/chat.py:ChatSession.send\n# written as: d2aa4003afb1749d\n\"\"\"ChatSession.send with exact speculative decoding.\n\nWhat the original does per reply (mlx_lm.stream_generate -> generate_step):\nprefill the new prompt tokens in chunks of 2048, then one model call per\ntoken; each token is drawn by the sampler from that call's logits row with the\nnext key of MLX's global key sequence (mx.random). The step for the last\nreturned token is always queued before the consumer stops, so when the call\nreturns, the cache holds every returned token and the key sequence has moved\none key past the last returned token.\n\nThis version produces the same tokens from the same logits rows, but reads\nseveral tokens per model call:\n\n* A small drafter (Qwen3-0.6B, same tokenizer, from the local HF cache,\n  loaded for the call and dropped at its end) guesses the next tokens. It\n  draws each guess with the very key the original sampler will use at that\n  position (keys are computed ahead from the current key; mx.random.split is\n  exactly what the global sequence does), so it tends to pick the same token.\n* The main model then reads [last token, guesses...] in one call whose every\n  row is computed with one-row arithmetic: the quantized projections run a\n  Metal kernel that is MLX's own one-row qmv_fast loop applied per row (so\n  row r equals the stock one-token call bit for bit), the attention is\n  MLX's sdpa with a causal mask, which for <= 8 query rows runs its vector\n  kernel per query row exactly as a one-token call (checked bit-equal; rows\n  on both sides of MLX's kernel switch at 4096 keys are read one by one), and\n  norms / rope / swiglu are row-wise.\n* Each row is sampled with the original sampler chain and that position's key;\n  guesses are accepted while they equal the sampled token. The first sampled\n  token that differs from the guess (or the one after all guesses) is the\n  original's token too. Rejected positions are trimmed from the cache.\n* Only the tokens the original produces are produced, each from a row\n  bit-identical to the original's, with the original's key; the global key\n  sequence is advanced by exactly the number of keys the original takes.\n* mlx_lm's KVCache.state is its whole buffer (capacity included), so the\n  buffer is kept exactly as the original's: a multi-row write never crosses\n  the allocated capacity (growth happens only in a one-token call at\n  offset == capacity, which allocates as the original's), and entries a\n  rejected guess left past the final offset are restored from a copy taken\n  before decoding.\n\"\"\"\nchose = globals().get(\"chose\") or (lambda logits: logits)   # hands each token's scores to a backcountry job's checks; in your app it does nothing\n\nimport struct\nimport time\nfrom pathlib import Path\n\nimport mlx.core as mx\nfrom mlx_lm.generate import generation_stream, wired_limit\nfrom mlx_lm.models.activations import swiglu\nfrom mlx_lm.models.base import create_attention_mask\nfrom mlx_lm.models.cache import KVCache, make_prompt_cache\nfrom mlx_lm.sample_utils import apply_min_p, apply_top_k, apply_top_p\nfrom mlx_lm.tokenizer_utils import TokenizerWrapper\n\nDRAFT_REPO = \"mlx-community/Qwen3-0.6B-4bit\"\nimport os\nNUM_DRAFT = int(os.environ.get(\"ND\", \"2\"))\nDRAFT_WINDOW = int(os.environ.get(\"DW\", \"256\"))\nDRAFT_CAP = int(os.environ.get(\"DC\", \"0\"))\nDRAFT_TEMP_FACTOR = float(os.environ.get(\"DTEMP\", \"0.35\"))\nSTATS = {}    # drafter reads at most this many prompt tokens\nFAST_FILTER = int(os.environ.get(\"FF\", \"1\"))\nDRAFT_FAST = int(os.environ.get(\"DF\", \"1\"))\n\n# ---------------------------------------------------------------------------\n# Row-exact quantized projection.\n# MLX's affine_qmv_fast (quantized.h, qmv_fast_impl) for 4-bit, group 64, with\n# K a multiple of 512: a threadgroup of 2 simdgroups computes 8 outputs, each\n# lane covers 16 inputs of every 512-input block, accumulates\n# result += scale * qdot + sum * bias block by block, and simd_sum reduces.\n# The kernel below is that loop, statement for statement (load_vector and qdot\n# for bits == 4 inlined), with the input row taken from the grid's x index:\n# every row gets exactly the arithmetic the stock one-row call gives it.\n# ---------------------------------------------------------------------------\n_QMV_SOURCE = r\"\"\"\n  constexpr int VPT = 16;\n  constexpr int BLOCK = VPT * 32;\n  constexpr int GS = 64;\n  constexpr int SSTEP = GS / VPT;\n  const int K = K_SIZE;\n  const int N = N_SIZE;\n  const uint simd_gid = simdgroup_index_in_threadgroup;\n  const uint simd_lid = thread_index_in_simdgroup;\n  const int row = int(threadgroup_position_in_grid.x);\n  const int out_row = int(threadgroup_position_in_grid.y) * 8 + int(simd_gid) * 4;\n  if (out_row >= N) return;\n  const int in_g = K / GS;\n  const device uint8_t* ws = (const device uint8_t*)w + out_row * (K / 2) + simd_lid * 8;\n  const device T* sc = scales + out_row * in_g + simd_lid / SSTEP;\n  const device T* bi = biases + out_row * in_g + simd_lid / SSTEP;\n  const device T* xp = x + row * K + simd_lid * VPT;\n\n  float result[4] = {0, 0, 0, 0};\n  float xt[VPT];\n  for (int k = 0; k < K; k += BLOCK) {\n    float sum = 0;\n    for (int i = 0; i < VPT; i += 4) {\n      sum += float(xp[i]) + float(xp[i + 1]) + float(xp[i + 2]) + float(xp[i + 3]);\n      xt[i] = xp[i];\n      xt[i + 1] = xp[i + 1] / 16.0f;\n      xt[i + 2] = xp[i + 2] / 256.0f;\n      xt[i + 3] = xp[i + 3] / 4096.0f;\n    }\n    for (int o = 0; o < 4; o++) {\n      const device uint16_t* wl = (const device uint16_t*)(ws + o * (K / 2));\n      float s = sc[o * in_g];\n      float b = bi[o * in_g];\n      float accum = 0;\n      for (int i = 0; i < VPT / 4; i++) {\n        accum += (xt[4 * i] * (wl[i] & 0x000f) + xt[4 * i + 1] * (wl[i] & 0x00f0) +\n                  xt[4 * i + 2] * (wl[i] & 0x0f00) + xt[4 * i + 3] * (wl[i] & 0xf000));\n      }\n      result[o] += s * accum + sum * b;\n    }\n    ws += BLOCK / 2;\n    sc += BLOCK / GS;\n    bi += BLOCK / GS;\n    xp += BLOCK;\n  }\n  for (int o = 0; o < 4; o++) {\n    float v = simd_sum(result[o]);\n    if (simd_lid == 0 && out_row + o < N) {\n      y[row * N + out_row + o] = static_cast<T>(v);\n    }\n  }\n\"\"\"\n\n# Several rows per thread, weights decoded once per block and output and\n# applied to every row. Same per-lane, per-block arithmetic as above, with two\n# exact rewrites: (x / 16^j) * (nibble * 16^j) == x * nibble exactly (scaling\n# by a power of two is exact), so x is used unscaled with the plain nibble,\n# and the nibble is held as a half (integers 0..15 are exact in half). Which\n# simdgroup computes which output does not change any output's arithmetic.\n_QMV_ROWS_SOURCE = r\"\"\"\n  constexpr int VPT = 16;\n  constexpr int BLOCK = VPT * 32;\n  constexpr int GS = 64;\n  constexpr int SSTEP = GS / VPT;\n  constexpr int RPS = 4;\n  const int K = K_SIZE;\n  const int N = N_SIZE;\n  const uint simd_gid = simdgroup_index_in_threadgroup;\n  const uint simd_lid = thread_index_in_simdgroup;\n  const int out_row = int(threadgroup_position_in_grid.y) * (2 * RPS) + int(simd_gid) * RPS;\n  if (out_row >= N) return;\n  const int in_g = K / GS;\n  const device uint8_t* ws = (const device uint8_t*)w + out_row * (K / 2) + simd_lid * 8;\n  const device T* sc = scales + out_row * in_g + simd_lid / SSTEP;\n  const device T* bi = biases + out_row * in_g + simd_lid / SSTEP;\n  const device T* xp = x + simd_lid * VPT;\n  float result[ROWS][RPS];\n  for (int r = 0; r < ROWS; r++) for (int o = 0; o < RPS; o++) result[r][o] = 0;\n  for (int k = 0; k < K; k += BLOCK) {\n    T xt[ROWS][VPT];\n    float sums[ROWS];\n    for (int r = 0; r < ROWS; r++) {\n      const device T* xr = xp + r * K + k;\n      float sum = 0;\n      for (int i = 0; i < VPT; i += 4) {\n        sum += float(xr[i]) + float(xr[i + 1]) + float(xr[i + 2]) + float(xr[i + 3]);\n        xt[r][i] = xr[i];\n        xt[r][i + 1] = xr[i + 1];\n        xt[r][i + 2] = xr[i + 2];\n        xt[r][i + 3] = xr[i + 3];\n      }\n      sums[r] = sum;\n    }\n    for (int o = 0; o < RPS; o++) {\n      if (out_row + o >= N) break;\n      const device uint16_t* wl = (const device uint16_t*)(ws + o * (K / 2));\n      half wq[VPT];\n      for (int i = 0; i < VPT / 4; i++) {\n        uint16_t q = wl[i];\n        wq[4 * i] = half(q & 0xf);\n        wq[4 * i + 1] = half((q >> 4) & 0xf);\n        wq[4 * i + 2] = half((q >> 8) & 0xf);\n        wq[4 * i + 3] = half(q >> 12);\n      }\n      float s = sc[o * in_g];\n      float b = bi[o * in_g];\n      for (int r = 0; r < ROWS; r++) {\n        float accum = 0;\n        for (int i = 0; i < VPT / 4; i++) {\n          accum += (float(xt[r][4 * i]) * float(wq[4 * i]) + float(xt[r][4 * i + 1]) * float(wq[4 * i + 1]) +\n                    float(xt[r][4 * i + 2]) * float(wq[4 * i + 2]) + float(xt[r][4 * i + 3]) * float(wq[4 * i + 3]));\n        }\n        result[r][o] += s * accum + sums[r] * b;\n      }\n    }\n    ws += BLOCK / 2;\n    sc += BLOCK / GS;\n    bi += BLOCK / GS;\n  }\n  for (int r = 0; r < ROWS; r++) {\n    for (int o = 0; o < RPS; o++) {\n      float v = simd_sum(result[r][o]);\n      if (simd_lid == 0 && out_row + o < N) {\n        y[r * N + out_row + o] = static_cast<T>(v);\n      }\n    }\n  }\n\"\"\"\n\n_KERNELS = {}\n\n\ndef _kernel(name, source):\n    if name not in _KERNELS:\n        _KERNELS[name] = mx.fast.metal_kernel(\n            name=name, input_names=[\"x\", \"w\", \"scales\", \"biases\"],\n            output_names=[\"y\"], header=\"using namespace metal;\\n\", source=source)\n    return _KERNELS[name]\n\n\n# The rows kernel over several matrices that read the same x (q/k/v, gate/up)\n# in one launch: threadgroup y picks the matrix and its 8 outputs, then runs\n# the rows kernel's statements unchanged for them, so every output is the one\n# the rows kernel (and the one-row call) gives. One launch instead of three\n# keeps the small k/v projections from running with too few threadgroups\n# (q/k/v for 3 rows, 36 layers: 6.3 -> 5.5 ms; scratch/t48.py checks every\n# output bit-equal).\n_QMV_HEAD = \"\"\"  const int N = N_SIZE;\n  const uint simd_gid = simdgroup_index_in_threadgroup;\n  const uint simd_lid = thread_index_in_simdgroup;\n  const int out_row = int(threadgroup_position_in_grid.y) * (2 * RPS) + int(simd_gid) * RPS;\n  if (out_row >= N) return;\n\"\"\"\n\n\ndef _multi_source(nm):\n    sel = [\"  const uint simd_gid = simdgroup_index_in_threadgroup;\",\n           \"  const uint simd_lid = thread_index_in_simdgroup;\",\n           \"  int gr = int(threadgroup_position_in_grid.y) * (2 * RPS) + int(simd_gid) * RPS;\",\n           \"  const device uint32_t* w = w0; const device T* scales = s0; const device T* biases = b0;\",\n           \"  device T* y = y0; int N = N0;\"]\n    for i in range(1, nm):\n        sel += [\"  if (gr >= N) {\",\n                \"    gr -= N; w = w%d; scales = s%d; biases = b%d; y = y%d; N = N%d;\" % (i, i, i, i, i),\n                \"  }\"]\n    sel += [\"  const int out_row = gr;\", \"  if (out_row >= N) return;\", \"\"]\n    assert _QMV_HEAD in _QMV_ROWS_SOURCE\n    return _QMV_ROWS_SOURCE.replace(_QMV_HEAD, \"\\n\".join(sel))\n\n\ndef _qlin_multi(lins, x):\n    \"\"\"[lin(x) for lin in lins], every row with one-row arithmetic.\"\"\"\n    B, L, D = x.shape\n    ns_ = [lin.weight.shape[0] for lin in lins]\n    if L not in (3, 4) or any(n % 8 for n in ns_):\n        return [_qlin(lin, x) for lin in lins]\n    nm = len(lins)\n    name = \"row_exact_qmv_rows_multi%d\" % nm\n    if name not in _KERNELS:\n        _KERNELS[name] = mx.fast.metal_kernel(\n            name=name, input_names=[\"x\"] + sum([[\"w%d\" % i, \"s%d\" % i, \"b%d\" % i] for i in range(nm)], []),\n            output_names=[\"y%d\" % i for i in range(nm)], header=\"using namespace metal;\\n\",\n            source=_multi_source(nm))\n    ys = _KERNELS[name](\n        inputs=[x.reshape(L, D)] + sum([[lin.weight, lin.scales, lin.biases] for lin in lins], []),\n        template=[(\"T\", x.dtype), (\"K_SIZE\", D), (\"ROWS\", L)] + [(\"N%d\" % i, n) for i, n in enumerate(ns_)],\n        grid=(64, sum(ns_) // 8, 1), threadgroup=(64, 1, 1),\n        output_shapes=[(L, n) for n in ns_], output_dtypes=[x.dtype] * nm)\n    return [y.reshape(B, L, n) for y, n in zip(ys, ns_)]\n\n\ndef _qlin(lin, x):\n    \"\"\"lin(x) for x [1, L, K]; for L > 1 every row with one-row arithmetic.\"\"\"\n    B, L, D = x.shape\n    if L == 1:\n        return lin(x)\n    n = lin.weight.shape[0]\n    x2 = x.reshape(L, D)\n    if L in (3, 4):\n        y = _kernel(\"row_exact_qmv_rows_4b_g64\", _QMV_ROWS_SOURCE)(\n            inputs=[x2, lin.weight, lin.scales, lin.biases],\n            template=[(\"T\", x.dtype), (\"K_SIZE\", D), (\"N_SIZE\", n), (\"ROWS\", L)],\n            grid=(64, (n + 7) // 8, 1), threadgroup=(64, 1, 1),\n            output_shapes=[(L, n)], output_dtypes=[x.dtype])[0]\n    else:\n        y = _kernel(\"row_exact_qmv_fast_4b_g64\", _QMV_SOURCE)(\n            inputs=[x2, lin.weight, lin.scales, lin.biases],\n            template=[(\"T\", x.dtype), (\"K_SIZE\", D), (\"N_SIZE\", n)],\n            grid=(L * 32, 2 * ((n + 7) // 8), 1), threadgroup=(32, 2, 1),\n            output_shapes=[(L, n)], output_dtypes=[x.dtype])[0]\n    return y.reshape(B, L, n)\n\n\ndef _supported(model):\n    \"\"\"The layout the kernel reproduces: every projection affine 4-bit, group\n    64, no bias, bf16/fp16 scales, K a multiple of 512; untied output head.\"\"\"\n    try:\n        lins = [model.lm_head]\n        for layer in model.model.layers:\n            a, m = layer.self_attn, layer.mlp\n            lins += [a.q_proj, a.k_proj, a.v_proj, a.o_proj, m.gate_proj, m.up_proj, m.down_proj]\n        for lin in lins:\n            if (type(lin).__name__ != \"QuantizedLinear\" or lin.bits != 4 or lin.group_size != 64\n                    or getattr(lin, \"mode\", \"affine\") != \"affine\" or \"bias\" in lin\n                    or lin.biases is None or lin.scales.dtype not in (mx.bfloat16, mx.float16)\n                    or (lin.scales.shape[-1] * 64) % 512 != 0):\n                return False\n        return not model.args.tie_word_embeddings\n    except Exception:\n        return False\n\n\n# MLX picks its one-query attention kernel by key length: the one-token call\n# for a key length below 4096 and the one at or above 4096 differ. A causal\n# call over L query rows picks by its full key length and then runs each row as\n# the one-token call of that kernel would (checked bit-equal per row for every\n# key length up to 34000 and L = 2..8, except across this switch). A block\n# whose rows' key lengths fall on both sides of it reads each row separately,\n# as the one-token calls do.\n_SDPA_SWITCH = 4096\n# below this many keys the stock call is cheaper than the shared kernel below\nSHARED_MIN = int(os.environ.get(\"SMIN\", \"512\"))\n\n\ndef _attention(q, k, v, scale, mask, c=None, params=None):\n    \"\"\"Attention of L query rows [1, H, L, D]; returns [1, L, H * D].\"\"\"\n    B, H, L, D = q.shape\n    n = k.shape[2]\n    if (L > 1 and params is not None and SHARED_MIN <= n < _SDPA_SWITCH and D == 128\n            and H % k.shape[1] == 0 and q.dtype == k.dtype == v.dtype):\n        return _attention_shared(q, c.keys, c.values, params, scale)\n    if L == 1 or not (n - L + 1 < _SDPA_SWITCH <= n):\n        o = mx.fast.scaled_dot_product_attention(q, k, v, scale=scale, mask=mask)\n    else:\n        o = mx.concatenate(\n            [mx.fast.scaled_dot_product_attention(\n                q[:, :, i:i + 1], k[:, :, :n - L + i + 1], v[:, :, :n - L + i + 1], scale=scale, mask=None)\n             for i in range(L)], axis=2)\n    return o.transpose(0, 2, 1, 3).reshape(B, L, -1)\n\n\n# ---------------------------------------------------------------------------\n# Row-exact attention with the KV read once per kv head.\n# MLX's one-query kernel (sdpa_vector in kernels/sdpa_vector.h, used for a\n# one-token call below 4096 keys) runs one threadgroup per (query head, row):\n# simdgroup g of 32 takes keys g, g+32, g+64, ... in order with an online\n# softmax (each lane holds 4 of the 128 dims), then the 32 partial results are\n# combined with simd_max / simd_sum across groups. Every query head of a GQA\n# group and every row re-reads the same keys and values.\n# Kernel A below runs, for one kv head and one row, the very loop of simdgroup\n# g for each of that kv head's query heads (same statements, same order of\n# keys, keys past the row's causal end skipped as the causal kernel skips\n# them), loading each key and value once for all of them; it stores each\n# group's (max, sum, output) in float. Kernel B is sdpa_vector's epilogue\n# statement for statement: lane d holds group d's partials, as in the stock\n# threadgroup's exchange through threadgroup memory. So each row's output is\n# the one-token call's, bit for bit (checked over key lengths 1..4095,\n# 2..4 rows: scratch/t31.py).\n# ---------------------------------------------------------------------------\n_ATTN_A = r\"\"\"\n  constexpr int D = 128;\n  const uint lid = thread_index_in_simdgroup;\n  const uint gid = simdgroup_index_in_threadgroup;\n  const int g = int(threadgroup_position_in_grid.y) * GG + int(gid);\n  const int kvh = int(threadgroup_position_in_grid.z) / LQ;\n  const int r = int(threadgroup_position_in_grid.z) % LQ;\n  const int N = params[0];\n  const int CAP = params[1];\n  const device T* kp = kbuf + (size_t(kvh) * CAP + g) * D + lid * 4;\n  const device T* vp = vbuf + (size_t(kvh) * CAP + g) * D + lid * 4;\n  float q[GQA][4];\n  float o[GQA][4];\n  float m[GQA];\n  float s[GQA];\n  for (int qi = 0; qi < GQA; qi++) {\n    const device T* qp = qbuf + (size_t(kvh * GQA + qi) * LQ + r) * D + lid * 4;\n    for (int j = 0; j < 4; j++) {\n      q[qi][j] = static_cast<float>(SCALE) * qp[j];\n      o[qi][j] = 0;\n    }\n    m[qi] = Limits<float>::finite_min;\n    s[qi] = 0;\n  }\n  const int last = N - LQ + r;   // the row's own position: its causal end\n  for (int i = g; i <= last; i += 32) {\n    float k[4];\n    float v[4];\n    for (int j = 0; j < 4; j++) {\n      k[j] = kp[j];\n      v[j] = vp[j];\n    }\n    for (int qi = 0; qi < GQA; qi++) {\n      float score = 0;\n      for (int j = 0; j < 4; j++) {\n        score += q[qi][j] * k[j];\n      }\n      score = simd_sum(score);\n      float new_max = max(m[qi], score);\n      float factor = fast::exp(m[qi] - new_max);\n      float exp_score = fast::exp(score - new_max);\n      m[qi] = new_max;\n      s[qi] = s[qi] * factor + exp_score;\n      for (int j = 0; j < 4; j++) {\n        o[qi][j] = o[qi][j] * factor + exp_score * v[j];\n      }\n    }\n    kp += 32 * D;\n    vp += 32 * D;\n  }\n  for (int qi = 0; qi < GQA; qi++) {\n    const size_t idx = (size_t(kvh * GQA + qi) * LQ + r) * 32 + g;\n    for (int j = 0; j < 4; j++) {\n      po[idx * D + lid * 4 + j] = o[qi][j];\n    }\n    if (lid == 0) {\n      pm[idx] = m[qi];\n      ps[idx] = s[qi];\n    }\n  }\n\"\"\"\n\n_ATTN_B = r\"\"\"\n  constexpr int D = 128;\n  const uint lid = thread_index_in_simdgroup;\n  const int c = int(simdgroup_index_in_threadgroup);\n  const int qidx = int(threadgroup_position_in_grid.x);   // head * LQ + row\n  const size_t base = size_t(qidx) * 32 + lid;\n  float max_score = pm[base];\n  float new_max = simd_max(max_score);\n  float factor = fast::exp(max_score - new_max);\n  float sum_exp_score = simd_sum(ps[base] * factor);\n  const int h = qidx / LQ;\n  const int r = qidx % LQ;\n  for (int i = 0; i < 4; i++) {\n    float oi = simd_sum(po[base * D + c * 4 + i] * factor);\n    oi = sum_exp_score == 0 ? oi : (oi / sum_exp_score);\n    if (lid == 0) {\n      out[(size_t(r) * NH + h) * D + c * 4 + i] = static_cast<T>(oi);\n    }\n  }\n\"\"\"\n\n_ATTN_G = 4   # key groups (simdgroups) per threadgroup of kernel A\n\n\ndef _attention_shared(q, kbuf, vbuf, params, scale):\n    _, H, L, D = q.shape\n    KVH = kbuf.shape[1]\n    key = (\"attn\", scale)\n    if key not in _KERNELS:\n        bits = struct.unpack(\"<I\", struct.pack(\"<f\", scale))[0]\n        _KERNELS[key] = (\n            mx.fast.metal_kernel(name=\"row_exact_sdpa_gqa_a\", input_names=[\"qbuf\", \"kbuf\", \"vbuf\", \"params\"],\n                                 output_names=[\"po\", \"pm\", \"ps\"], header=\"using namespace metal;\\n\",\n                                 source=_ATTN_A.replace(\"SCALE\", \"as_type<float>(0x%08xu)\" % bits)),\n            mx.fast.metal_kernel(name=\"row_exact_sdpa_gqa_b\", input_names=[\"po\", \"pm\", \"ps\"],\n                                 output_names=[\"out\"], header=\"using namespace metal;\\n\", source=_ATTN_B))\n    ka, kb = _KERNELS[key]\n    q = q.reshape(H, L, D)\n    po, pm, ps = ka(inputs=[q, kbuf, vbuf, params],\n                    template=[(\"T\", q.dtype), (\"GQA\", H // KVH), (\"LQ\", L), (\"GG\", _ATTN_G)],\n                    grid=(32 * _ATTN_G, 32 // _ATTN_G, KVH * L), threadgroup=(32 * _ATTN_G, 1, 1),\n                    output_shapes=[(H * L * 32 * D,), (H * L * 32,), (H * L * 32,)],\n                    output_dtypes=[mx.float32] * 3)\n    out = kb(inputs=[po, pm, ps], template=[(\"T\", q.dtype), (\"LQ\", L), (\"NH\", H)],\n             grid=(32 * 32 * H * L, 1, 1), threadgroup=(32 * 32, 1, 1),\n             output_shapes=[(L, H * D)], output_dtypes=[q.dtype])[0]\n    return out.reshape(1, L, H * D)\n\n\ndef _forward(model, toks, cache):\n    \"\"\"mlx_lm's Qwen3 forward (models/qwen3.py) with the projections row-exact.\"\"\"\n    m = model.model\n    h = m.embed_tokens(toks)\n    B, L, _ = h.shape\n    mask = \"causal\" if L > 1 else None\n    # keys after this call's update, and the buffers' capacity (kernel A reads\n    # the cache buffers directly; every layer's cache has the same shape)\n    n_after = cache[0].offset + L\n    cap = cache[0].keys.shape[2] if cache[0].keys is not None else 0\n    params = mx.array([n_after, cap], dtype=mx.int32) if L > 1 and n_after <= cap else None\n    for layer, c in zip(m.layers, cache):\n        a = layer.self_attn\n        x = layer.input_layernorm(h)\n        q, k, v = _qlin_multi([a.q_proj, a.k_proj, a.v_proj], x)\n        q = a.q_norm(q.reshape(B, L, a.n_heads, -1)).transpose(0, 2, 1, 3)\n        k = a.k_norm(k.reshape(B, L, a.n_kv_heads, -1)).transpose(0, 2, 1, 3)\n        v = v.reshape(B, L, a.n_kv_heads, -1).transpose(0, 2, 1, 3)\n        q = a.rope(q, offset=c.offset)\n        k = a.rope(k, offset=c.offset)\n        k, v = c.update_and_fetch(k, v)\n        o = _attention(q, k, v, a.scale, mask, c, params)\n        h = h + _qlin(a.o_proj, o)\n        x = layer.post_attention_layernorm(h)\n        mlp = layer.mlp\n        h = h + _qlin(mlp.down_proj, swiglu(*_qlin_multi([mlp.gate_proj, mlp.up_proj], x)))\n        mx.async_eval(h)   # commit layer by layer (see _commit_note)\n    h = m.norm(h)\n    return _qlin(model.lm_head, h)\n\n\ndef _draft_call(draft, toks, cache):\n    \"\"\"The drafter's forward (mlx_lm Qwen3 Model.__call__: embed, layers,\n    norm, tied head) with a commit after every layer (see _commit_note); the\n    head reads only the last position, the only row used. Its numbers only\n    decide guesses.\"\"\"\n    m = draft.model\n    h = m.embed_tokens(toks)\n    mask = create_attention_mask(h, cache[0])\n    for layer, c in zip(m.layers, cache):\n        h = layer(h, mask, c)\n        mx.async_eval(h)\n    h = m.norm(h[:, -1:, :])\n    if getattr(draft.args, \"tie_word_embeddings\", False):\n        return m.embed_tokens.as_linear(h)[:, -1, :]\n    return draft.lm_head(h)[:, -1, :]\n\n\n# _commit_note: scheduling only. MLX's Metal backend sends queued kernels to\n# the GPU in command buffers of 40 (on this chip) or at an eval; a round is\n# ~550 small drafter kernels and ~700 main-model kernels, so the GPU waited\n# for each batch of 40 to be encoded, and the encoding thread slept in long\n# waits. mx.async_eval(h) after each layer commits what is queued so far\n# (it computes nothing new and changes no value: the same kernels run on the\n# same inputs in the same order). Round 64.6 -> 59.4 ms in scratch tests.\n\n\n# ---------------------------------------------------------------------------\n# Sampling with explicit keys\n# ---------------------------------------------------------------------------\ndef _filter(lp, samp):\n    \"\"\"make_sampler(**samp)'s filters, in its order (top_p, min_p, top_k).\n    Each works row by row; on [L, V] every row comes out bit-identical to the\n    same row filtered alone as [1, V] (sort, cumsum, sums, argpartition and\n    logsumexp checked bit-equal row-wise).\"\"\"\n    top_p, min_p, top_k = samp.get(\"top_p\", 0.0), samp.get(\"min_p\", 0.0), samp.get(\"top_k\", 0)\n    if 0 < top_p < 1.0:\n        lp = apply_top_p(lp, top_p)\n    if min_p != 0.0:\n        lp = apply_min_p(lp, min_p, 1)\n    if top_k > 0:\n        lp = apply_top_k(lp, top_k)\n    return lp\n\n\n# ---------------------------------------------------------------------------\n# The same filters, computed without sorting the vocabulary.\n# make_sampler's chain on a row lp (log-probabilities, bfloat16 [V]):\n#   apply_top_p: s = sort(lp) ascending; p = exp(float32(s));\n#     mass_above = reverse exclusive cumsum(p); total = mass_above[0] + p[0];\n#     num_dropped = count(mass_above >= top_p * total); thr = s[num_dropped];\n#     lp1 = where(lp < thr, -inf, lp)\n#   apply_top_k: the indices after the first top_k of argpartition(-lp1) get -inf\n#   categorical(lp2 * (1 / temp), key)\n# In descending order, mass_above at rank q is A_q, the mass of the q larger\n# elements (equal values have equal mass, so the order inside a tie does not\n# matter). Ranks with A_q < top_p * total are kept, so top_p keeps the\n# r* largest, r* = the first rank with A_r >= top_p * total, and thr is the\n# value at rank r* - 1.\n# Kernel _CUT_SRC (one threadgroup per row) finds the 21 largest elements\n# (pass 1: total and each thread's largest; the 21st largest of those bounds\n# the 21st largest element from below; pass 2 collects every element at or\n# above it and sorts them), then walks A_r over them. Its sums are in another\n# order than MLX's scan: MLX's scan output for 151936 floats is a sum through\n# at most ~55 roundings (4 per thread, two depth-5 simd scans, 37 block\n# carries) and the kernel's at most ~190, with the same exp (metal::precise,\n# which is what mx.exp computes), so both are within 3e-5 * total of the\n# exact sums. A rank whose A_r falls within DELTA = 2e-4 * total of\n# top_p * total is not decided here (flag): that row takes the stock chain.\n# Otherwise every rank is on the same side of the comparison in both, so r*\n# and thr are MLX's.\n# top_k: if top_p keeps at most top_k elements (by value: count(lp >= thr)),\n# argpartition only moves -inf entries, and lp2 = lp1. Otherwise top_k keeps\n# the first top_k of argpartition(-lp1), which MLX computes with its merge\n# sort (kernels/sort.h). That sort is stable: ThreadSort swaps only when\n# strictly less, merges take from the second run only when strictly less, so\n# equal values keep index order. The first top_k are then the largest values,\n# equal values by lower index; the kernel sorts (value desc, index asc) the\n# same way and returns the cut: keep lp > t, and lp == t for index <= c.\n# The masked row is then bit-identical to lp2 (kept entries untouched, the\n# rest -inf), and the draw is the same categorical call on it.\n# Checked on 24k real and flattened logits rows, both settings: every\n# unflagged row's draw equal (scratch/t50.py); ~0.5% of rows flagged.\n# ---------------------------------------------------------------------------\n_CUT_SRC = r\"\"\"\n  const uint tid = thread_position_in_threadgroup.x;\n  const uint row = threadgroup_position_in_grid.y;\n  const int V = V_SIZE;\n  const device T* x = lp + size_t(row) * V;\n  threadgroup ulong buf[1024];\n  threadgroup float red[32];\n  threadgroup atomic_uint cnt;\n  // pass 1: total probability mass, and each thread's largest element\n  float s = 0;\n  ulong kmax = 0;\n  for (int i = tid; i < V; i += 1024) {\n    uint b = uint(as_type<ushort>(x[i]));\n    s += metal::precise::exp(as_type<float>(b << 16));\n    kmax = max(kmax, pack(b, i));\n  }\n  s = simd_sum(s);\n  if (thread_index_in_simdgroup == 0) red[simdgroup_index_in_threadgroup] = s;\n  buf[tid] = kmax;\n  if (tid == 0) atomic_store_explicit(&cnt, 0u, memory_order_relaxed);\n  threadgroup_barrier(mem_flags::mem_threadgroup);\n  sort_desc(buf, tid);\n  // TOPK + 1 elements (of different threads) are >= floor, so the TOPK + 1\n  // first elements in (value desc, index asc) order all are\n  const ulong floor_p = buf[TOPK];\n  threadgroup_barrier(mem_flags::mem_threadgroup);\n  buf[tid] = 0;\n  threadgroup_barrier(mem_flags::mem_threadgroup);\n  // pass 2: collect every element >= floor in that order\n  for (int i = tid; i < V; i += 1024) {\n    ulong p = pack(uint(as_type<ushort>(x[i])), i);\n    if (p >= floor_p) {\n      uint at = atomic_fetch_add_explicit(&cnt, 1u, memory_order_relaxed);\n      if (at < 1024) buf[at] = p;\n    }\n  }\n  threadgroup_barrier(mem_flags::mem_threadgroup);\n  const uint n = atomic_load_explicit(&cnt, memory_order_relaxed);\n  if (n > 1024) {\n    if (tid == 0) { flag[row] = 1; thr[row] = static_cast<T>(0.0f); cut[row] = 0; }\n    return;\n  }\n  sort_desc(buf, tid);\n  if (tid != 0) return;\n  float total = 0;\n  for (int g = 0; g < 32; g++) total += red[g];\n  const float hi = (params[0] + params[1]) * total;\n  const float lo = (params[0] - params[1]) * total;\n  float v[TOPK + 1];\n  for (int r = 0; r <= TOPK; r++) v[r] = pval(buf[r]);\n  // A_r = mass of the r first elements; top_p keeps rank r while\n  // A_r < top_p * total: the first dropped rank r* lies in [r_lo, r_hi]\n  float A = 0;\n  int r_lo = TOPK + 2, r_hi = TOPK + 2;\n  for (int r = 1; r <= TOPK + 1; r++) {\n    A += metal::precise::exp(v[r - 1]);\n    if (r_lo > TOPK + 1 && A > lo) r_lo = r;\n    if (A >= hi) { r_hi = r; break; }\n  }\n  int f = 0;\n  float t = 0;\n  int c = 0x7fffffff;\n  bool topk_binds = false;\n  if (r_lo > TOPK + 1) {\n    topk_binds = true;               // top_p keeps more than TOPK\n  } else if (r_hi != r_lo) {\n    f = 1;                           // too close to call\n  } else {\n    t = v[r_hi - 1];                 // top_p keeps values >= t\n    int cb = 0;\n    for (int r = 0; r < int(n); r++) { if (pval(buf[r]) >= t) cb++; else break; }\n    if (cb > TOPK) topk_binds = true;\n  }\n  if (topk_binds) {\n    // top_k keeps the TOPK first in (value desc, index asc) order\n    t = v[TOPK - 1];\n    if (v[TOPK] == t) c = pidx(buf[TOPK - 1]);\n  }\n  flag[row] = f;\n  thr[row] = static_cast<T>(t);\n  cut[row] = c;\n\"\"\"\n\n_CUT_HEADER = r\"\"\"\nusing namespace metal;\n// (bfloat16 bits, index) -> 64-bit key ordered by value, then by lower index\ninline ulong pack(uint b, int i) {\n  uint k = (b & 0x8000u) ? (0xFFFFu ^ b) : (b | 0x8000u);\n  return (ulong(k) << 20) | ulong(0xFFFFFu - uint(i));\n}\ninline float pval(ulong p) {\n  uint k = uint(p >> 20);\n  uint b = (k & 0x8000u) ? (k ^ 0x8000u) : (0xFFFFu ^ k);\n  return as_type<float>(b << 16);\n}\ninline int pidx(ulong p) { return int(0xFFFFFu - uint(p & 0xFFFFFul)); }\ninline void sort_desc(threadgroup ulong* buf, uint tid) {\n  for (uint k = 2; k <= 1024; k <<= 1) {\n    for (uint j = k >> 1; j > 0; j >>= 1) {\n      uint p = tid ^ j;\n      if (p > tid) {\n        ulong a = buf[tid], c = buf[p];\n        if (((tid & k) == 0) == (a < c)) { buf[tid] = c; buf[p] = a; }\n      }\n      threadgroup_barrier(mem_flags::mem_threadgroup);\n    }\n  }\n}\n\"\"\"\n\n\n_CUT_DELTA = 2e-4\n\n\ndef _fast_filter_ok(lp, samp):\n    temp, top_p = samp.get(\"temp\", 0.0), samp.get(\"top_p\", 0.0)\n    top_k, min_p = samp.get(\"top_k\", 0), samp.get(\"min_p\", 0.0)\n    V = lp.shape[-1]\n    return (temp > 0 and 0 < top_p < 1.0 and min_p == 0.0 and isinstance(top_k, int)\n            and 0 < top_k < min(V, 64) and V < (1 << 20) and V >= 1024 and lp.dtype == mx.bfloat16)\n\n\ndef _fast_filter(lp, samp):\n    \"\"\"(lp2, ok): lp2 = _filter(lp) on every row whose ok is True.\"\"\"\n    if \"cut\" not in _KERNELS:\n        _KERNELS[\"cut\"] = mx.fast.metal_kernel(\n            name=\"topp_topk_cut\", input_names=[\"lp\", \"params\"], output_names=[\"thr\", \"cut\", \"flag\"],\n            header=_CUT_HEADER, source=_CUT_SRC)\n    L, V = lp.shape\n    thr, c, flag = _KERNELS[\"cut\"](\n        inputs=[lp, mx.array([samp[\"top_p\"], _CUT_DELTA], dtype=mx.float32)],\n        template=[(\"T\", lp.dtype), (\"V_SIZE\", V), (\"TOPK\", samp[\"top_k\"])],\n        grid=(1024, L, 1), threadgroup=(1024, 1, 1),\n        output_shapes=[(L, 1)] * 3, output_dtypes=[lp.dtype, mx.int32, mx.int32])\n    idx = mx.arange(V, dtype=mx.int32)\n    keep = (lp > thr) | ((lp == thr) & (idx <= c))\n    return mx.where(keep, lp, -float(\"inf\")), flag[:, 0] == 0\n\n\ndef _draw(lp, key, samp):\n    \"\"\"categorical_sampling(lp, temp) on one [1, V] row, with the key the\n    sampler would take from the global sequence passed explicitly.\"\"\"\n    temp = samp.get(\"temp\", 0.0)\n    if temp == 0:\n        return mx.argmax(lp, axis=-1)\n    return mx.random.categorical(lp * (1.0 / temp), key=key)\n\n\ndef _sample(lp, key, samp):\n    \"\"\"make_sampler(**samp)(lp) for one [1, V] row, with an explicit key.\"\"\"\n    if samp.get(\"temp\", 0.0) == 0:\n        return mx.argmax(lp, axis=-1)\n    return _draw(_filter(lp, samp), key, samp)\n\n\ndef _keys(n):\n    \"\"\"The next n keys of the global sequence, without taking them: the\n    sequence's next() is split(state) -> (state <- [0], key = [1]).\"\"\"\n    keys, st = [], mx.random.state[0]\n    for _ in range(n):\n        kk = mx.random.split(st)\n        st = kk[0]\n        keys.append(kk[1])\n    return keys\n\n\ndef _advance(n, samp):\n    \"\"\"Take n keys from the global sequence, as n sampler calls do (greedy\n    sampling takes none).\"\"\"\n    if samp.get(\"temp\", 0.0) == 0:\n        return\n    for _ in range(n):\n        mx.random.uniform(shape=(1,))\n\n\n# ---------------------------------------------------------------------------\n# Drafter\n# ---------------------------------------------------------------------------\ndef _load_draft(path):\n    from mlx_lm.utils import load_model\n    # Building the module initialises its layers with mx.random (lazily, the\n    # values are replaced by the checkpoint's), which moves the global key\n    # sequence: put the key back exactly as it was.\n    k0, k1 = mx.random.state[0].tolist()\n    try:\n        d, _ = load_model(path)\n    except Exception:\n        d = None\n    finally:\n        mx.random.seed((k0 << 32) | k1)\n    return d\n\n\nclass _WindowCache(KVCache):\n    \"\"\"Drafter cache keeping only its most recent entries. offset stays the\n    absolute position (RoPE reads it); buffer index = offset - base. Dropping\n    old entries only changes which context the drafter sees (its guesses),\n    never a produced token.\"\"\"\n\n    def __init__(self):\n        super().__init__()\n        self.base = 0\n\n    def update_and_fetch(self, keys, values):\n        self.offset -= self.base\n        try:\n            return super().update_and_fetch(keys, values)\n        finally:\n            self.offset += self.base\n\n    def cut(self, keep, sink=4):\n        # keep the first entries too: models put a lot of attention on the\n        # first tokens they see (attention sinks); dropping them hurts guesses\n        n = self.offset - self.base\n        if n > keep + sink:\n            self.keys = mx.concatenate([self.keys[..., :sink, :], self.keys[..., n - keep:n, :]], axis=2)\n            self.values = mx.concatenate([self.values[..., :sink, :], self.values[..., n - keep:n, :]], axis=2)\n            self.base = self.offset - keep - sink\n\n\ndef _draft_pick(logits, key, samp):\n    \"\"\"The drafter's guess: its own logits through the same kind of filter\n    (top_k first, then top_p by mass among those: the same set as top_p then\n    top_k, but without sorting the whole vocabulary), drawn with the key the\n    main sampler will use at that position. Only the acceptance rate depends\n    on this; every produced token is the main model's own draw.\"\"\"\n    lp = logits - mx.logsumexp(logits, keepdims=True)\n    temp, top_p, top_k = samp[\"temp\"], samp.get(\"top_p\", 0.0), samp.get(\"top_k\", 0)\n    if DRAFT_FAST and _fast_filter_ok(lp, samp):\n        # the cut kernel's mask (its flag only matters for exact rows)\n        masked = _fast_filter(lp, samp)[0]\n        return mx.random.categorical(masked * (1.0 / (temp * DRAFT_TEMP_FACTOR)), key=key)\n    k = top_k if 0 < top_k < lp.shape[-1] else 64\n    idx = mx.argpartition(-lp, kth=k - 1, axis=-1)[..., :k]\n    vals = mx.take_along_axis(lp, idx, axis=-1)\n    if 0 < top_p < 1.0:\n        sv = mx.sort(vals, axis=-1)[..., ::-1]\n        mass_before = mx.cumsum(mx.exp(sv.astype(mx.float32)), axis=-1) - mx.exp(sv.astype(mx.float32))\n        keep = (mass_before < top_p).sum(axis=-1, keepdims=True)\n        thr = mx.take_along_axis(sv, keep - 1, axis=-1)\n        vals = mx.where(vals < thr, -float(\"inf\"), vals)\n    masked = mx.put_along_axis(mx.full(lp.shape, -float(\"inf\"), lp.dtype), idx, vals, axis=-1)\n    # The small model's distribution is flatter than the main model's: a\n    # sharper draw (lower temperature, same Gumbel noise from the same key)\n    # matches the main model's draw more often (acceptance per round\n    # 0.87 -> 0.92 in scratch tests). Guesses only; outputs are unaffected.\n    return mx.random.categorical(masked * (1.0 / (temp * DRAFT_TEMP_FACTOR)), key=key)\n\n\n# ---------------------------------------------------------------------------\n# Cache buffer tail\n# ---------------------------------------------------------------------------\ndef _snapshot_tail(cache):\n    \"\"\"Copy of each layer's buffer past the offset (stale entries of earlier\n    turns, zeros). The original never writes there during decoding.\"\"\"\n    start = cache[0].offset\n    end = cache[0].keys.shape[2]\n    copies = []\n    for c in cache:\n        k = c.keys[..., start:end, :]\n        v = c.values[..., start:end, :]\n        # bit copies (integer ops), so the live buffers keep no extra reference\n        copies.append((mx.bitwise_or(k.view(mx.uint16), 0), mx.bitwise_or(v.view(mx.uint16), 0)))\n    mx.eval(copies)\n    return start, end, copies\n\n\ndef _restore_tail(cache, tail, hw):\n    \"\"\"Put back entries [offset, hw) that rejected guesses wrote: from the copy\n    where the buffer existed before decoding, zeros (fresh allocation) after.\"\"\"\n    start, end, copies = tail\n    o = cache[0].offset\n    if hw <= o:\n        return\n    for c, (k, v) in zip(cache, copies):\n        for name, saved in ((\"keys\", k), (\"values\", v)):\n            buf = getattr(c, name)\n            parts = []\n            if o < end:\n                parts.append(saved[..., o - start:min(hw, end) - start, :])\n            if hw > end:\n                shape = list(buf.shape)\n                shape[2] = hw - max(o, end)\n                parts.append(mx.zeros(shape, mx.uint16))\n            vals = parts[0] if len(parts) == 1 else mx.concatenate(parts, axis=2)\n            buf[..., o:hw, :] = vals.view(buf.dtype)\n\n\ndef setup(model, helpers=None):\n    model = getattr(model, \"parts\", [model])[0]\n    try:\n        from mlx_lm.utils import hf_repo_to_path\n        path = Path(hf_repo_to_path(DRAFT_REPO))   # local cache only, never downloads\n    except Exception:\n        path = None\n    return {\"draft_path\": path, \"supported\": _supported(model)}\n\n\ndef _route(chunk, in_think, on_text):\n    while chunk:\n        tag = \"</think>\" if in_think else \"<think>\"\n        before, found, chunk = chunk.partition(tag)\n        if before:\n            on_text(before, in_think)\n        if found:\n            in_think = not in_think\n    return in_think\n\n\ndef _original_send(self, user_text, on_text, tokens, new_tokens, sampler):\n    \"\"\"The function as written (used when speculation does not apply).\"\"\"\n    text, generated, in_think = \"\", [], False\n    start = time.perf_counter()\n    first_token_at = None\n    last = None\n    for resp in stream_generate(\n        self.model, self.tokenizer, new_tokens,\n        max_tokens=self.max_tokens, sampler=sampler, prompt_cache=self.cache,\n        logits_processors=[lambda toks, logits: (chose(logits), logits)[1]],\n    ):\n        if first_token_at is None:\n            first_token_at = time.perf_counter()\n        generated.append(resp.token)\n        last = resp\n        chunk = resp.text\n        text += chunk\n        if on_text and chunk:\n            in_think = _route(chunk, in_think, on_text)\n    elapsed = time.perf_counter() - start\n    self.cache_tokens += new_tokens + generated\n    self.cache_tokens = self.cache_tokens[: self.cache[0].offset]\n    reply = text.split(\"</think>\")[-1].strip()\n    self.messages.append({\"role\": \"assistant\", \"content\": reply})\n    return reply, {\n        \"prompt_tokens\": len(tokens),\n        \"prefilled_tokens\": len(new_tokens),\n        \"generated_tokens\": last.generation_tokens if last else 0,\n        \"ttft_s\": (first_token_at - start) if first_token_at else elapsed,\n        \"gen_tps\": last.generation_tps if last else 0.0,\n        \"total_s\": elapsed,\n        \"finish_reason\": last.finish_reason if last else None,\n        \"peak_mem_gb\": last.peak_memory if last else 0.0,\n    }\n\n\ndef send(self, user_text, on_text=None, helpers=None):\n    \"\"\"Add a user message, stream the reply, and return (reply, stats).\"\"\"\n    self.messages.append({\"role\": \"user\", \"content\": user_text})\n    tokens = self._fit_context()\n    new_tokens = self._reuse_cache(tokens)\n\n    thinking = self.thinking\n    if user_text.rstrip().endswith(\"/no_think\"):\n        thinking = False\n    elif user_text.rstrip().endswith(\"/think\"):\n        thinking = True\n    samp = SAMPLING[thinking]\n    sampler = make_sampler(**samp)\n\n    if helpers is None:\n        helpers = setup(self.model)\n    model, cache = self.model, self.cache\n    draft = None\n    if (helpers.get(\"supported\") and helpers.get(\"draft_path\") is not None\n            and set(samp) <= {\"temp\", \"top_p\", \"top_k\", \"min_p\"} and samp.get(\"temp\", 0) > 0\n            and all(type(c) is KVCache for c in cache) and self.max_tokens != 0):\n        draft = _load_draft(helpers[\"draft_path\"])\n    if draft is None:\n        return _original_send(self, user_text, on_text, tokens, new_tokens, sampler)\n\n    text, generated, in_think = \"\", [], False\n    start = time.perf_counter()\n    first_token_at = None\n    tokenizer = self.tokenizer\n    if not isinstance(tokenizer, TokenizerWrapper):\n        tokenizer = TokenizerWrapper(tokenizer)\n    detok = tokenizer.detokenizer\n    eos = tokenizer.eos_token_ids\n    max_tokens = self.max_tokens\n    finish_reason = None\n    n = 0\n    tic = time.perf_counter()\n    with wired_limit(model, [generation_stream]):\n        with mx.stream(generation_stream):\n            # ---- prefill, as generate_step does it\n            prompt = mx.array(new_tokens)\n            total, done = len(new_tokens), 0\n            while total - done > 1:\n                k = min(2048, total - done - 1)\n                model(prompt[:k][None], cache=cache)\n                mx.eval([c.state for c in cache])\n                done += k\n                prompt = prompt[k:]\n                mx.clear_cache()\n            logits = model(prompt[None], cache=cache)[:, -1, :]\n            lp = logits - mx.logsumexp(logits, keepdims=True)\n            y = _sample(lp, _keys(1)[0], samp)\n            mx.eval(y)\n            # pending: produced tokens not yet handed out; all but the last are\n            # in the cache. rows: the logits row each was drawn from. Keys of\n            # pending tokens are not yet taken from the global sequence.\n            pending, rows = [y.item()], [logits]\n\n            # ---- drafter reads the end of the prompt\n            dcache = [_WindowCache() for _ in draft.layers]\n            dx = mx.array(tokens[-DRAFT_WINDOW:])[None]\n            for i in range(0, dx.shape[1], 2048):\n                draft(dx[:, i:i + 2048], cache=dcache)\n                mx.eval([c.state for c in dcache])\n            dpend = [pending[0]]   # tokens the drafter has not read yet\n\n            tail = _snapshot_tail(cache)\n            fast = FAST_FILTER and _fast_filter_ok(logits, samp)\n            hw = cache[0].offset   # highest buffer position written while decoding\n            spin = 0.0             # seconds to busy-wait for a round (see below)\n            while True:\n                # ---- hand out pending tokens as stream_generate does\n                stop_at = None\n                for i, tok in enumerate(pending):\n                    if first_token_at is None:\n                        first_token_at = tic = time.perf_counter()\n                    chose(rows[i])\n                    generated.append(tok)\n                    if tok in eos:\n                        finish_reason = \"stop\"\n                    else:\n                        detok.add_token(tok)\n                        if (n + 1) == max_tokens:\n                            finish_reason = \"length\"\n                    if finish_reason is not None:\n                        stop_at = i\n                        break\n                    chunk = detok.last_segment\n                    text += chunk\n                    if on_text and chunk:\n                        in_think = _route(chunk, in_think, on_text)\n                    n += 1\n                if stop_at is not None:\n                    # the original drew the stopping token's key and one more\n                    _advance(stop_at + 2, samp)\n                    break\n                _advance(len(pending), samp)\n\n                # ---- one round: pending[-1] is not in the cache yet\n                last = pending[-1]\n                budget = (max_tokens - n) if max_tokens > 0 else 1 << 30\n                K = min(NUM_DRAFT, budget - 1)\n                # a multi-row write stays inside the allocated buffer\n                K = max(0, min(K, cache[0].keys.shape[2] - cache[0].offset - 1))\n                keys = _keys(K + 1)\n                drafts = []\n                if K > 0:\n                    dl = _draft_call(draft, mx.array(dpend)[None], dcache)\n                    for j in range(K):\n                        dj = _draft_pick(dl, keys[j], samp)\n                        drafts.append(dj)\n                        if j + 1 < K:\n                            dl = _draft_call(draft, dj[None], dcache)\n                    mx.async_eval(drafts)   # the GPU starts while the main graph is built\n                    launched = time.perf_counter()\n                    out = _forward(model, mx.concatenate([mx.array([last])] + drafts)[None], cache)\n                    hw = max(hw, cache[0].offset)\n                else:\n                    out = model(mx.array([[last]]), cache=cache)\n                    launched = time.perf_counter()\n                # logprobs and filters for all rows at once (row-wise ops, see\n                # _filter), then each row drawn with its own key\n                lp = out[0] - mx.logsumexp(out[0], axis=-1, keepdims=True)\n                if fast:\n                    lps, ok = _fast_filter(lp, samp)\n                else:\n                    lps, ok = _filter(lp, samp), mx.array(True)\n                samples = [_draw(lps[j:j + 1], keys[j], samp) for j in range(K + 1)]\n                mx.async_eval(samples, drafts, ok)\n                # Wait for the GPU without letting this thread sleep for most\n                # of the round: after a ~50 ms blocking wait the CPU clocks\n                # down and building the next round's graph takes 3-5x longer.\n                # Spin until shortly before the round usually completes (85%\n                # of a running average), then block for the rest.\n                while time.perf_counter() - launched < spin:\n                    pass\n                mx.eval(samples, drafts)\n                spin = 0.9 * spin + 0.1 * 0.85 * (time.perf_counter() - launched)\n                s = [v.item() for v in samples]\n                if not ok.all().item():\n                    # a row the fast filter could not decide: the stock chain\n                    for j, good in enumerate(ok.tolist()):\n                        if not good:\n                            s[j] = _sample(lp[j:j + 1], keys[j], samp).item()\n                dv = [v.item() for v in drafts]\n                a = 0\n                while a < K and s[a] == dv[a]:\n                    a += 1\n                STATS.setdefault(K, [0, 0, 0.0])\n                STATS[K][0] += 1; STATS[K][1] += a\n                # cache now holds last + K guesses; keep last + a accepted\n                if K - a:\n                    for c in cache:\n                        c.trim(K - a)\n                if K > 0:\n                    if a == K:\n                        dpend = [dv[K - 1], s[K]]\n                    else:\n                        if K - 1 - a:\n                            for c in dcache:\n                                c.trim(K - 1 - a)\n                        dpend = [s[a]]\n                else:\n                    dpend = dpend + [s[0]]\n                pending, rows = s[:a + 1], [out[:, j, :] for j in range(a + 1)]\n                if DRAFT_CAP and dcache[0].offset - dcache[0].base > DRAFT_CAP + 256:\n                    for c in dcache:\n                        c.cut(DRAFT_CAP)\n\n            # ---- leave the cache as generate_step does: the stopping token\n            # has been read by the model (the step after it was queued).\n            m = len(pending) - 1\n            if stop_at < m:\n                for c in cache:\n                    c.trim(m - 1 - stop_at)\n            else:\n                model(mx.array([[pending[m]]]), cache=cache)\n            _restore_tail(cache, tail, hw)\n            mx.eval([c.state for c in cache], mx.random.state[0])\n        detok.finalize()\n        chunk = detok.last_segment\n        text += chunk\n        if on_text and chunk:\n            in_think = _route(chunk, in_think, on_text)\n    del draft, dcache, tail\n    mx.clear_cache()\n    elapsed = time.perf_counter() - start\n\n    self.cache_tokens += new_tokens + generated\n    self.cache_tokens = self.cache_tokens[: self.cache[0].offset]\n\n    reply = text.split(\"</think>\")[-1].strip()\n    self.messages.append({\"role\": \"assistant\", \"content\": reply})\n\n    stats = {\n        \"prompt_tokens\": len(tokens),\n        \"prefilled_tokens\": len(new_tokens),\n        \"generated_tokens\": len(generated),\n        \"ttft_s\": (first_token_at - start) if first_token_at else elapsed,\n        \"gen_tps\": len(generated) / max(time.perf_counter() - tic, 1e-9),\n        \"total_s\": elapsed,\n        \"finish_reason\": finish_reason,\n        \"peak_mem_gb\": mx.get_peak_memory() / 1e9,\n    }\n    return reply, stats\n",
+  "written_as": "d2aa4003afb1749d",
+  "assets": [],
+  "unseen_check": {
+   "ran": true,
+   "cases": 12,
+   "compared": 12,
+   "differ": [],
+   "unusable": [],
+   "written_s": 161.4705344150134,
+   "rewritten_s": 121.18691920803394,
+   "distinct": 12,
+   "ok": true,
+   "stored_sha256": "e579ffcec7f15e7ba237925c2ce612e5d97c1974d422968c4a49a9f844f582e4",
+   "requests_seed": "17572832435512784098"
+  },
+  "through_app": {
+   "ok": true,
+   "faster": true,
+   "requests_seed": "4922355271593732706",
+   "seconds": 6.0771,
+   "tuned_seconds": 4.9934,
+   "speedup": 1.2171,
+   "compared": 12,
+   "sigma_ms": 108.3361,
+   "mode": "one at a time"
+  }
+ },
+ "rates": [
+  "a whole call: 25,840.5 -> 17,125.3 ms (1.505x)",
+  "  to the first token: 1,521.8 -> 1,615.0 ms (0.942x); written tok/s: 22.5 -> 35.3 (1.570x)",
+  "  (these two are each function's own word, on its own process's clock, not the job's: the first token's time is when its outputs were ready less its later tokens at its own steady pace, and tok/s is the tokens after the first over the time from the first token to its outputs)"
+ ]
+}

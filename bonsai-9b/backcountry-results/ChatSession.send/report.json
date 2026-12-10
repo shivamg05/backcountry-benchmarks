@@ -1,0 +1,526 @@
+{
+ "legend": {
+  "model_level": "the inference-loop search (identical: output): every attempt at a new inference loop with its verdict (failed, not_faster, slower, rejected_by_review, accepted), the models listed beside the model (assets), the exact-rows probe, and the final check of the best loop against the job's default (identical tokens at several conversation and reply lengths, then the speedup on held-out inputs)",
+  "check_optimizations_for": "per scope and kernel, the range of the named dim it also runs at (checked at every size there), why others do not, and whole-model timings at the recorded serve sizes",
+  "target_workload": "the workload nominated before timing; its whole-model win must repeat before installation",
+  "timing_case": "the captured input case behind this hypothesis's local kernel timings",
+  "timing_workload": "the workload behind a region's recorded shipped-kernel speedup",
+  "model_ratios": "per-workload products of incremental model ratios; diagnostic estimates, not final measurements",
+  "p": "share of one step this region costs, all copies together, per workload",
+  "T_orig_ms": "library time for all copies, per workload, from pricing",
+  "T_rep_ms": "library time for one copy, per workload, from pricing",
+  "roofline_ms": "estimated ideal cost of one copy from boundary traffic and arithmetic",
+  "s_max": "optimistic headroom estimate: library time divided by estimated ideal cost",
+  "bound": "estimated limiting resource: memory, known compute, or launch; custom arithmetic may be unknown",
+  "s": "speedup shipped: the library's time over the shipped kernel's, both from the kernel's own ship clock",
+  "region_ms": "the kernel's time for one pass of one copy, from the ship clock",
+  "library_ms": "the library's time for the same pass, measured beside it",
+  "win_ms": "library_ms minus region_ms; positive means the kernel is faster",
+  "sigma_ms": "uncertainty of win_ms; a ship needs a win past three of these",
+  "stranded": "regions dropped before the search, grouped by reason",
+  "steps_per_sample": "dependent model steps in one timed sample of the step clock; more than one when a step is too short to bring the GPU clock up on its own",
+  "min_win_ms": "the least a region win had to save per step on this workload: 1% of the step, at most constants.min_win_ms; the three-sigma rule decides the rest",
+  "speedup_vs_plain": "under the compiled baseline: the finished model against plain eager MLX, paired in one window at the end of the job; compile's own gain is included, since the model runs compiled",
+  "speedup_vs_compiled": "under the plain baseline: the finished model (eager plus its kernels) against the untouched model under mx.compile, measured the same way; under 1 means compile alone is faster",
+  "plain_win_confirmed": "whether that comparison resolved a win past three sigma (compiled_win_confirmed likewise)",
+  "plain_loss_confirmed": "whether it resolved a loss (compiled_loss_confirmed likewise)",
+  "measured_compute_gflops": "the plain-matmul rate per dtype clocked in the region's own pricing window; the compute term of its estimated limit divides the region's flops by it",
+  "close_rule": "why a region's search ended: its budget or the job's is spent, the operator asked to finish, or no discernible headroom (launch-bound, head unmoved by the last two attempts, the last three kernels each within one sigma of the launch floor clocked beside them)",
+  "constants.openers_per_region": "how many attempts a region's widening round holds at most, each an opener written against the scaffold from a different agent-generated direction; limited by the remaining attempt budget",
+  "delivery": "how a kernel installs at the region's scope, per workload: direct, graph (the scope compiled with the cut inserted) or replay",
+  "library_arm": "what the region's clocks ran the library as, per workload: plain ops, or one compiled graph where graph delivery compiles the scope",
+  "baseline.clocks_ms.compiled": "under library inference: the model with its outermost compilable scopes compiled and empty, the baseline unless the manifest asks for plain",
+  "final.delivery": "under a plain baseline: the untouched model against the installed scopes compiled with no kernel, and that against the patched model"
+ },
+ "written_at": "2026-12-07T18:44:10+0000",
+ "machine": {
+  "chip": "Apple M4",
+  "memory_bytes": 25769803776,
+  "os": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.16",
+  "mlx": "0.32.5"
+ },
+ "env": {
+  "MLX_MAX_OPS_PER_BUFFER": null,
+  "MLX_MAX_MB_PER_BUFFER": null,
+  "MTL_SHADER_VALIDATION": null,
+  "MTL_SHADER_VALIDATION_REPORT_TO_STDERR": null,
+  "MTL_CAPTURE_ENABLED": null
+ },
+ "manifest": "/Users/ec2-user/free5/bonsai/runs/2026-12-06_20-59-19-456773/manifest.yaml",
+ "constants": {
+  "min_win_ms": 0.03,
+  "min_win_share": 0.01,
+  "budget_per_region": 12,
+  "budget_total": 36,
+  "seed": 1806660528,
+  "openers_per_region": 4,
+  "clock_pairs": 32,
+  "price_pairs": 8,
+  "ship_pairs": 20,
+  "model_min_gain_pct": 0.0,
+  "model_confidence_sigma": 2.0,
+  "model_regression_sigma": 3.0,
+  "model_confirmation_comparisons": 1,
+  "final_benchmark": {
+   "steps": 1,
+   "pairs": 4,
+   "warmup_steps": 3
+  },
+  "numeric_policy": "exact_preserving_baseline_tolerance_changing",
+  "tolerances": null,
+  "tolerance_defaults": {
+   "float64": [
+    1e-05,
+    1e-06
+   ],
+   "float32": [
+    1e-05,
+    1e-06
+   ],
+   "float16": [
+    0.01,
+    0.02
+   ],
+   "bfloat16": [
+    0.02,
+    0.04
+   ]
+  },
+  "duty_idle_factor": 2.0,
+  "pacing": {
+   "policy": "no rest without pressure",
+   "full_speed_ms": [
+    96.801,
+    96.931
+   ],
+   "peak_die_c": 84.4,
+   "tripped": null,
+   "cooldown_s": null
+  },
+  "gpu_evaluation_timeout_s": 10.0,
+  "single_group_element_limit": 1048576,
+  "single_group_scaffold_work_limit": 16777216,
+  "defaulted": [
+   "use_library_inference",
+   "range",
+   "tolerances",
+   "baseline"
+  ],
+  "inputs": "random",
+  "use_library_inference": false,
+  "app_run": true,
+  "measurement": {
+   "kind": "app_run",
+   "generated_tokens": null,
+   "baseline": "compiled"
+  },
+  "checkpoint_pins": [],
+  "state_left_out": [
+   "arguments[*][*][*].stats.gen_tps",
+   "arguments[*][*][*].stats.total",
+   "arguments[*][*][*].stats.ttft"
+  ],
+  "numbers_compared": [
+   "arguments[*][*][*]._cache[*].offset",
+   "arguments[*][*][*].stats.cached_tokens",
+   "arguments[*][*][*].stats.generated_tokens",
+   "arguments[*][*][*].stats.prompt_tokens",
+   "arguments[*][*][*].tokenizer._detokenizer.offset",
+   "SAMPLING[False]['max_tokens']",
+   "SAMPLING[False]['presence_penalty']",
+   "SAMPLING[False]['temp']",
+   "SAMPLING[False]['top_k']",
+   "SAMPLING[False]['top_p']",
+   "SAMPLING[True]['max_tokens']",
+   "SAMPLING[True]['presence_penalty']",
+   "SAMPLING[True]['temp']",
+   "SAMPLING[True]['top_k']",
+   "SAMPLING[True]['top_p']"
+  ],
+  "output_repeats": true
+ },
+ "baseline": {
+  "requested": "compiled",
+  "choice": "plain",
+  "compiled_available": false,
+  "clocks_ms": {},
+  "reason": "a marked function runs as the app calls it, with no compile around the whole call"
+ },
+ "peaks": {},
+ "session": {
+  "status": "complete",
+  "stage": "timing the app with and without the stored result, loaded as your app loads it",
+  "idled_s": 0.0,
+  "stored_sha256": "85badc945b6cb255bc6fafa773f0bffebbbc2ffcad8ee5a4fa8ec49dc06ac3ed",
+  "artifact": "/Users/ec2-user/free5/bonsai/runs/2026-12-06_20-59-19-456773/artifact"
+ },
+ "step_ms": {},
+ "regions": [],
+ "hypotheses": [],
+ "accepted": [],
+ "pricing": [],
+ "stranded": [],
+ "coverage": {},
+ "final": {},
+ "model_level": {
+  "budget": 1,
+  "attempts": 1,
+  "accepted": [
+   0
+  ],
+  "assets_listed": [
+   {
+    "repo": "mlx-community/Qwen3.5-0.8B-4bit",
+    "revision": "da28692b5f139cb0ec58a356b437486b7dac7462",
+    "path": "/Users/ec2-user/.cache/huggingface/hub/models--mlx-community--Qwen3.5-0.8B-4bit/snapshots/da28692b5f139cb0ec58a356b437486b7dac7462",
+    "model_type": "qwen3_5",
+    "architecture": "Qwen3_5ForConditionalGeneration",
+    "drafter": null,
+    "gb": 0.63
+   },
+   {
+    "repo": "mlx-community/Qwen3.5-9B-MTP-4bit",
+    "revision": "222dfd2c23fc9518d7b817e4f8e0cb0571787489",
+    "path": "/Users/ec2-user/.cache/huggingface/hub/models--mlx-community--Qwen3.5-9B-MTP-4bit/snapshots/222dfd2c23fc9518d7b817e4f8e0cb0571787489",
+    "model_type": "qwen3_5_mtp",
+    "architecture": null,
+    "drafter": "mlx_vlm.speculative.drafters.qwen3_5_mtp",
+    "gb": 0.14
+   }
+  ],
+  "steps": 1,
+  "probe": null,
+  "profile": {
+   "run_ms": 60567.37,
+   "outside_model_calls_ms": 46656.47,
+   "calls": [
+    {
+     "call": "model",
+     "inputs": "[1, 2048] int32",
+     "rows": 2048,
+     "count": 1,
+     "offsets": [
+      1384,
+      1384
+     ],
+     "ms_each": 12137.873,
+     "share_of_run": 0.2
+    },
+    {
+     "call": "model",
+     "inputs": "[1, 266] int32",
+     "rows": 266,
+     "count": 1,
+     "offsets": [
+      3432,
+      3432
+     ],
+     "ms_each": 1697.687,
+     "share_of_run": 0.028
+    },
+    {
+     "call": "model",
+     "inputs": "[1, 6] int32",
+     "rows": 6,
+     "count": 1,
+     "offsets": [
+      3698,
+      3698
+     ],
+     "ms_each": 75.34,
+     "share_of_run": 0.001
+    }
+   ],
+   "parts": [
+    "model"
+   ],
+   "note": "each call timed with a wait after it; overlap is not shown"
+  },
+  "default_profile": {
+   "run_ms": 79362.79,
+   "outside_model_calls_ms": 3089.33,
+   "calls": [
+    {
+     "call": "model",
+     "inputs": "[1, 1] uint32",
+     "rows": 1,
+     "count": 1654,
+     "offsets": [
+      702,
+      2355
+     ],
+     "ms_each": 44.05,
+     "share_of_run": 0.918
+    },
+    {
+     "call": "model",
+     "inputs": "[1, 567] int32",
+     "rows": 567,
+     "count": 1,
+     "offsets": [
+      128,
+      128
+     ],
+     "ms_each": 3311.498,
+     "share_of_run": 0.042
+    },
+    {
+     "call": "model",
+     "inputs": "[1, 6] int32",
+     "rows": 6,
+     "count": 1,
+     "offsets": [
+      695,
+      695
+     ],
+     "ms_each": 61.671,
+     "share_of_run": 0.001
+    },
+    {
+     "call": "model",
+     "inputs": "[1, 1] int32",
+     "rows": 1,
+     "count": 1,
+     "offsets": [
+      701,
+      701
+     ],
+     "ms_each": 41.19,
+     "share_of_run": 0.001
+    }
+   ],
+   "parts": [],
+   "note": "each call timed with a wait after it; overlap is not shown"
+  },
+  "conversation": false,
+  "text": false,
+  "tokenizer": {
+   "repo": "prism-ml/Ternary-Bonsai-2-9B-mlx-2bit",
+   "revision": "f4e28a59531731c41b6dfac88cf271bd58f0a287",
+   "loader": "mlx_lm"
+  },
+  "history": [
+   {
+    "attempt": 0,
+    "change": "submitted candidate",
+    "hypothesis": "written outside the job and submitted with BACKCOUNTRY_CANDIDATE: /Users/ec2-user/free5/bonsai/runs/2026-12-06_20-59-19-456773/submitted.py",
+    "source_key": "4bc4c1cef9f29670",
+    "memory_outside": {
+     "written_now_gb": 8.121,
+     "written_peak_gb": 13.355,
+     "rewrite_now_gb": 6.087,
+     "rewrite_peak_gb": 11.084
+    },
+    "speedup_vs_best": 1.3001066667763783,
+    "best_ms": 26953.659843755304,
+    "candidate_ms": 22072.32883349934,
+    "separate": {
+     "mode": "both loaded",
+     "kinds": {
+      "web": {
+       "requests": 4,
+       "speedup": 1.3161,
+       "a_ms": 10806.09,
+       "b_ms": 8883.46
+      },
+      "own": {
+       "requests": 4,
+       "speedup": 1.5094,
+       "a_ms": 64927.83,
+       "b_ms": 43468.06
+      },
+      "book": {
+       "requests": 4,
+       "speedup": 0.9458,
+       "a_ms": 18956.91,
+       "b_ms": 19006.7
+      },
+      "chat": {
+       "requests": 4,
+       "speedup": 1.3649,
+       "a_ms": 21360.21,
+       "b_ms": 15479.85
+      },
+      "code": {
+       "requests": 4,
+       "speedup": 1.3243,
+       "a_ms": 16726.87,
+       "b_ms": 12394.87
+      },
+      "math": {
+       "requests": 4,
+       "speedup": 1.2441,
+       "a_ms": 15666.32,
+       "b_ms": 13066.32
+      }
+     },
+     "compared": 24,
+     "requests": 48,
+     "loads": 2,
+     "reloads": 0,
+     "load_s": 106.6,
+     "reload_s": 0.0,
+     "seconds": 1323.2,
+     "sigma_ms": 2059.146948116826,
+     "n": 12,
+     "memory": {
+      "one_child_peak_gb": 9.63,
+      "room_gb": 15.27,
+      "needed_for_both_gb": 14.18,
+      "forced": null,
+      "a_now_gb": 8.121,
+      "a_peak_gb": 13.355,
+      "b_now_gb": 6.087,
+      "b_peak_gb": 11.084
+     }
+    },
+    "verdict": "accepted",
+    "review": "The rewrite does its work on every call. It uses fused Metal kernels that are argued to match MLX bit for bit, plus an inlined generate loop and a top-p/top-k sampler that reuses the sort. Nothing is cached across calls by input, and setup only checks the model layout and warms up kernels, which does not depend on future inputs. I cannot name a concrete input on which the outputs would differ."
+   }
+  ],
+  "reply_tokens": 1697,
+  "final": {
+   "ok": true,
+   "speedup": 1.3937805625121076,
+   "default_ms": 30279.413176998787,
+   "best_ms": 21629.872823010373,
+   "sigma_ms": 2018.7069166459419,
+   "n": 12,
+   "cases": [
+    {
+     "context": null,
+     "steps": 1,
+     "sets": 6,
+     "ok": true
+    }
+   ],
+   "inputs": 24,
+   "kinds_of_text": [
+    "book",
+    "chat",
+    "code",
+    "math",
+    "web",
+    "own"
+   ],
+   "inputs_note": "real text of each kind in the tool's pool, and the app's own recorded text",
+   "tolerance": "exact",
+   "scores_compared": true,
+   "context": null,
+   "steps": 1,
+   "check_calls": [
+    {},
+    {}
+   ],
+   "made_for": "833689b43cd10845151058b7c5c588c27a50260476433d57a4a0b46983ed72a5",
+   "run_py_sha256": "e3b60fda114091cd2e8ae57de7450f01fe6f4be76b5d2c81e5f45abb5a67a21a",
+   "separate": {
+    "mode": "one at a time",
+    "kinds": {
+     "own": {
+      "requests": 4,
+      "speedup": 1.4304,
+      "a_ms": 59162.41,
+      "b_ms": 41200.33
+     },
+     "math": {
+      "requests": 4,
+      "speedup": 1.2403,
+      "a_ms": 7318.03,
+      "b_ms": 5828.62
+     },
+     "book": {
+      "requests": 4,
+      "speedup": 1.3242,
+      "a_ms": 44667.42,
+      "b_ms": 34252.61
+     },
+     "web": {
+      "requests": 4,
+      "speedup": 1.2843,
+      "a_ms": 11794.46,
+      "b_ms": 9216.11
+     },
+     "chat": {
+      "requests": 4,
+      "speedup": 1.3967,
+      "a_ms": 25625.9,
+      "b_ms": 19683.27
+     },
+     "code": {
+      "requests": 4,
+      "speedup": 1.3428,
+      "a_ms": 27560.82,
+      "b_ms": 20495.72
+     }
+    },
+    "compared": 24,
+    "requests": 48,
+    "loads": 7,
+    "reloads": 5,
+    "load_s": 580.1,
+    "reload_s": 414.4,
+    "seconds": 1918.9,
+    "memory": {
+     "one_child_peak_gb": 11.56,
+     "room_gb": 16.33,
+     "needed_for_both_gb": 16.6,
+     "forced": null,
+     "b_now_gb": 10.861,
+     "b_peak_gb": 12.28,
+     "a_now_gb": 8.053,
+     "a_peak_gb": 16.551
+    },
+    "rate_requests": 24
+   },
+   "memory_outside": {
+    "written_now_gb": 8.053,
+    "written_peak_gb": 16.551,
+    "rewrite_now_gb": 10.861,
+    "rewrite_peak_gb": 12.28
+   },
+   "ttft_ms": {
+    "default": 3338.84,
+    "best": 3314.35
+   },
+   "decode_tok_s": {
+    "default": 27.12,
+    "best": 39.52
+   }
+  },
+  "run_py": "runs/2026-12-06_20-59-19-456773/run.py",
+  "source": "# target: /Users/ec2-user/free5/bonsai/chat.py:ChatSession.send\n# written as: 9ab6c38f89a04e61\n\"\"\"Faster ChatSession.send: same tokens, same logits rows, same state left behind.\n\nWhat changes, and why every result is the original's bit for bit:\n\n1. Single-token decode steps (every generated token) run through `_decode_step`\n   below instead of `self.model(...)`.  It computes the same values as\n   `qwen3_5.TextModel.__call__` for one token, with fewer, fused GPU kernels.\n   Prompt prefill (several tokens per call) still goes through `self.model`.\n\n   Each fused kernel reproduces the arithmetic of the MLX kernels it replaces,\n   operation for operation and in the same order (each kernel's comment says\n   which), so its float32 results are identical:\n   - 2-bit projections (`bonsai.Packed`): MLX's affine_qmv_fast (T=float,\n     bits=2, group 128), same thread layout, same per-lane accumulation order,\n     same simd_sum.  `mx.quantized_matmul` casts the float16 scales/biases to\n     float32 before that kernel; we read them as half and widen in registers,\n     which gives the same float32 values.  In this model every float16 bias\n     is exactly the negated float16 scale of its group (checked bit for bit in\n     `setup`), so the kernel uses -scale instead of loading the bias: the\n     same float32 value, one memory stream fewer.  Several projections of the same\n     input (q/k/v, qkv/z, gate/up) run in one launch; each output row is still\n     computed exactly as above.\n   - RMSNorm: MLX's rms_single_row (sum of squares per thread, simd_sum, second\n     simd_sum over SIMD-groups, precise::rsqrt, w * (x * inv)).\n   - The Hadamard rotation of `bonsai._hadamard`: x * signs, then butterflies\n     over strides 1, 2, ..., 2048 in ascending order (exactly the pairs and\n     operations of MLX's hadamard_n, whatever its radix), then * 1/64.\n   - Elementwise ops (sigmoid, silu, swiglu, softplus via logaddexp, exp) use\n     the formulas of MLX's unary_ops.h / binary_ops.h, in the order the\n     original Python applies them; the depthwise conv1d sums its 4 taps in\n     order, as MLX does.\n   - Single-query attention: MLX's sdpa_vector (keys < 4096) and\n     sdpa_vector_2pass (blocks = 64, keys >= 4096) compute per-head\n     online-softmax partials over fixed key subsets and then combine them; we\n     compute the same partials with the same operations, but one SIMD-group\n     handles all 4 query heads that share a key/value head, so each cached\n     key/value row is read once instead of 4 times (see `_sdpa1`).\n   The recurrent delta-rule step itself is mlx_lm's own `gated_delta_kernel`,\n   and the rest of attention uses the original's own ops (q/k norm, RoPE, KV\n   cache update).\n\n   These equalities were checked bit for bit, kernel by kernel and on whole\n   generations (every logits row identical).  The fast path is only taken for\n   the exact model layout it was written for (checked once in `setup`), and\n   for plain decode steps (no masks); anything else calls `self.model`.\n\n2. The generation loop is MLX-LM's `stream_generate`/`generate_step` written\n   out inline (same prefill split, same logits processors over the same token\n   history, same log-softmax, same sampler objects, same detokenizer, same\n   async pipelining including the one never-used step after the last token),\n   so the random keys are drawn in the same order and `mx.random.state` ends\n   where it would.  The sampler's top-k step reuses the sort its top-p step\n   already made instead of a second full sort (`_top_p_top_k_categorical`\n   explains why the row it hands to the original categorical sampler is\n   identical).\n\n3. Nothing is kept between calls except what `setup` prepares (a few float\n   constants and references to the model's own arrays); no weight is copied.\n   `setup` also runs the model once on a throwaway cache so that the GPU\n   kernels are compiled before the first call (`_warm_up`); it only reads\n   the model and draws no random numbers.\n\"\"\"\nchose = globals().get(\"chose\") or (lambda logits: logits)   # hands each token's scores to a backcountry job's checks; in your app it does nothing\n\nimport math\n\nimport mlx.nn as nn\nfrom mlx_lm.generate import generation_stream, wired_limit\nfrom mlx_lm.models.base import create_attention_mask, create_ssm_mask\nfrom mlx_lm.models.cache import ArraysCache, KVCache\nfrom mlx_lm.models.gated_delta import gated_delta_kernel as _gated_delta_kernel\nfrom mlx_lm.sample_utils import categorical_sampling as _categorical_sampling\n\n# ----------------------------------------------------------------------------\n# Metal kernels.  Each one reproduces, operation for operation, MLX kernels\n# whose results it replaces (see the comment above each), so its outputs are\n# bit-identical to the original sequence of MLX operations.\n# ----------------------------------------------------------------------------\n\n_COMMON = r\"\"\"\n// ---- 2-bit affine dot product, exactly MLX's load_vector<float,float,16,2> +\n// qdot<float,16,2> (quantized.h).  One lane handles 16 consecutive values of a\n// 512-wide block: x is pre-divided by 1, 4, 16, 64 so that the masked (not\n// shifted) 2-bit fields of each weight byte can be multiplied directly.\ninline float bq_loadx(const device float* x, thread float* xt) {\n  float sum = 0;\n  for (int i = 0; i < 16; i += 4) {\n    sum += float(x[i]) + float(x[i + 1]) + float(x[i + 2]) + float(x[i + 3]);\n    xt[i] = x[i];\n    xt[i + 1] = x[i + 1] / 4.0f;\n    xt[i + 2] = x[i + 2] / 16.0f;\n    xt[i + 3] = x[i + 3] / 64.0f;\n  }\n  return sum;\n}\n// qdot's final line is `scale * accum + sum * bias`.  In this model every\n// group's float16 bias is bit for bit the negated float16 scale (setup checks\n// this for every packed matrix, as uint16 bit patterns, before the fast path is\n// allowed), so bias == -scale exactly and is not loaded: float(-h) == -float(h).\ninline float bq_qdot(const device uint8_t* w, thread const float* xt, float s, float sum) {\n  float accum = 0;\n  for (int i = 0; i < 4; i++) {\n    accum += (xt[4 * i] * (w[i] & 0x03) + xt[4 * i + 1] * (w[i] & 0x0c) +\n              xt[4 * i + 2] * (w[i] & 0x30) + xt[4 * i + 3] * (w[i] & 0xc0));\n  }\n  float b = -s;\n  return s * accum + sum * b;\n}\n\n// ---- MLX unary ops (unary_ops.h)\ninline float bq_sigmoid(float x) {\n  float y = 1 / (1 + metal::precise::exp(metal::abs(x)));\n  return (x < 0) ? y : 1 - y;\n}\n\n// ---- Walsh-Hadamard transform of 4096 floats by 1024 threads, thread lid\n// holding elements 4*lid .. 4*lid+3 in v; writes out[e] = result[e] * scale.\n// Butterfly stages (a = lower index, b = upper) -> (a + b, a - b) over strides\n// 1, 2, 4, ..., 2048 in ascending order: exactly the pairs and operations of\n// MLX's hadamard_n for N=4096 (whatever radix it groups them in), hence the\n// same values.  Strides 1, 2 are inside the thread, 4 .. 64 between lanes of\n// the SIMD-group (shuffle_xor: the lower lane computes own + partner, the\n// upper partner - own), 128 .. 2048 through threadgroup memory.\ninline void bq_fwht4096(thread float* v, threadgroup float* buf, uint lid,\n                        device float* out, float scale) {\n  uint lane = lid & 31;\n  float a0 = v[0] + v[1], a1 = v[0] - v[1], a2 = v[2] + v[3], a3 = v[2] - v[3];\n  v[0] = a0 + a2; v[2] = a0 - a2; v[1] = a1 + a3; v[3] = a1 - a3;\n  for (uint m = 1; m < 32; m <<= 1) {\n    bool upper = (lane & m) != 0;\n    for (int i = 0; i < 4; i++) {\n      float p = simd_shuffle_xor(v[i], (ushort)m);\n      v[i] = upper ? (p - v[i]) : (v[i] + p);\n    }\n  }\n  for (int i = 0; i < 4; i++) buf[lid * 4 + i] = v[i];\n  threadgroup_barrier(mem_flags::mem_threadgroup);\n  for (int h = 128; h <= 512; h <<= 2) {\n    int k = lid & (h - 1);\n    int j = ((lid - k) << 2) + k;\n    float x0 = buf[j], x1 = buf[j + h], x2 = buf[j + 2 * h], x3 = buf[j + 3 * h];\n    float b0 = x0 + x1, b1 = x0 - x1, b2 = x2 + x3, b3 = x2 - x3;   // stride h\n    buf[j] = b0 + b2; buf[j + 2 * h] = b0 - b2;                    // stride 2h\n    buf[j + h] = b1 + b3; buf[j + 3 * h] = b1 - b3;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n  }\n  for (int r = 0; r < 2; r++) {                                     // stride 2048\n    int e = lid + r * 1024;\n    float x0 = buf[e], x1 = buf[e + 2048];\n    out[e] = (x0 + x1) * scale;\n    out[e + 2048] = (x0 - x1) * scale;\n  }\n}\n\"\"\"\n\n# ---- qmv over up to three packed matrices sharing one input row --------------\n# Every output row is computed exactly as MLX's affine_qmv_fast (T=float,\n# bits=2, group 128) computes it: 2 SIMD-groups of 4 rows per threadgroup, each\n# lane 16 values of every 512-wide block, blocks accumulated in order, then\n# simd_sum.  Scales are read as half and widened: the same float32 values the\n# cast that mx.quantized_matmul applies for float32 activations produces.  The\n# matrices are only stacked in one launch (each 8-row tile lies in one matrix).\n_MQMV_SRC = r\"\"\"\n  uint simd_gid = simdgroup_index_in_threadgroup;\n  uint lane = thread_index_in_simdgroup;\n  int row0 = threadgroup_position_in_grid.y * 8 + simd_gid * 4;  // 2 simdgroups x 4 rows\n  const device uint32_t* w; const device half* s; int r;\n  if (row0 < N0) { w = w0; s = s0; r = row0; }\n  else if (row0 < N0 + N1) { w = w1; s = s1; r = row0 - N0; }\n  else { w = w2; s = s2; r = row0 - N0 - N1; }\n  const int in_w = K / 4, in_g = K / 128;\n  float res[4];\n  float xt[16];\n  for (int q = 0; q < 4; q++) res[q] = 0;\n  const device uint8_t* ws = (const device uint8_t*)w + r * in_w + lane * 4;\n  const device half* sc = s + r * in_g + lane / 8;\n  const device float* xp = x + lane * 16;\n  for (int k = 0; k < K; k += 512) {\n    float sum = bq_loadx(xp, xt);\n    for (int q = 0; q < 4; q++) {\n      res[q] += bq_qdot(ws + q * in_w, xt, float(sc[q * in_g]), sum);\n    }\n    ws += 128; sc += 4; xp += 512;\n  }\n  for (int q = 0; q < 4; q++) {\n    float v = simd_sum(res[q]);\n    if (lane == 0) y[row0 + q] = v;\n  }\n\"\"\"\n\n# ---- gate/up projections + swiglu --------------------------------------------\n# gate row and up row computed as above (each exactly affine_qmv_fast), then\n# mlx_lm's compiled swiglu: silu(g) * u = (g * sigmoid(g)) * u.\n_GU_SRC = r\"\"\"\n  uint simd_gid = simdgroup_index_in_threadgroup;\n  uint lane = thread_index_in_simdgroup;\n  int row0 = threadgroup_position_in_grid.y * 8 + simd_gid * 4;\n  const int in_w = K / 4, in_g = K / 128;\n  float rg[4], ru[4];\n  float xt[16];\n  for (int q = 0; q < 4; q++) { rg[q] = 0; ru[q] = 0; }\n  const device uint8_t* wg = (const device uint8_t*)gw + row0 * in_w + lane * 4;\n  const device half* sg = gs + row0 * in_g + lane / 8;\n  const device uint8_t* wu = (const device uint8_t*)uw + row0 * in_w + lane * 4;\n  const device half* su = us + row0 * in_g + lane / 8;\n  const device float* xp = x + lane * 16;\n  for (int k = 0; k < K; k += 512) {\n    float sum = bq_loadx(xp, xt);\n    for (int q = 0; q < 4; q++) {\n      rg[q] += bq_qdot(wg + q * in_w, xt, float(sg[q * in_g]), sum);\n      ru[q] += bq_qdot(wu + q * in_w, xt, float(su[q * in_g]), sum);\n    }\n    wg += 128; sg += 4; wu += 128; su += 4; xp += 512;\n  }\n  for (int q = 0; q < 4; q++) {\n    float g = simd_sum(rg[q]);\n    float u = simd_sum(ru[q]);\n    if (lane == 0) {\n      float t1 = g * bq_sigmoid(g);\n      y[row0 + q] = t1 * u;\n    }\n  }\n\"\"\"\n\n# ---- [residual add] + RMSNorm + rotation -------------------------------------\n# h_out = h + r (the residual add, float32), then mx.fast.rms_norm(h_out, w, eps)\n# reproduced exactly (MLX rms_single_row: 1024 threads x 4 values, per-thread\n# sequential sum of squares, simd_sum, sum of the 32 SIMD-group partials by a\n# second simd_sum, precise::rsqrt(acc / D + eps), out = w * (x * inv)), then\n# bonsai._hadamard: (x * signs), Hadamard transform, * 1/sqrt(4096).\ndef _norm_rot_src(has_res, write_xn):\n    return (r\"\"\"\n  uint lid = thread_position_in_threadgroup.x;\n  uint lane = thread_index_in_simdgroup;\n  uint sg = simdgroup_index_in_threadgroup;\n  threadgroup float buf[4096];\n  threadgroup float local_sums[32];\n  threadgroup float local_inv[1];\n  float v[4];\n  for (int i = 0; i < 4; i++) {\n    int e = lid * 4 + i;\n\"\"\" + (\"    v[i] = h[e] + r[e];\\n    h_out[e] = v[i];\\n\" if has_res else \"    v[i] = h[e];\\n\") + r\"\"\"\n  }\n  float acc = 0;\n  for (int i = 0; i < 4; i++) acc += v[i] * v[i];\n  acc = simd_sum(acc);\n  if (sg == 0) local_sums[lane] = 0;\n  threadgroup_barrier(mem_flags::mem_threadgroup);\n  if (lane == 0) local_sums[sg] = acc;\n  threadgroup_barrier(mem_flags::mem_threadgroup);\n  if (sg == 0) {\n    acc = simd_sum(local_sums[lane]);\n    if (lane == 0) local_inv[0] = metal::precise::rsqrt(acc / 4096 + eps);\n  }\n  threadgroup_barrier(mem_flags::mem_threadgroup);\n  float inv = local_inv[0];\n  for (int i = 0; i < 4; i++) {\n    int e = lid * 4 + i;\n    float xn_i = w[e] * static_cast<float>(v[i] * inv);\n\"\"\" + (\"    xn[e] = xn_i;\\n\" if write_xn else \"\") + r\"\"\"\n    v[i] = xn_i * signs[e];\n  }\n  bq_fwht4096(v, buf, lid, xr, scale);\n\"\"\")\n\n# ---- rotation only, for inputs that are several 4096 blocks (down_proj) -------\n_ROT_SRC = r\"\"\"\n  uint lid = thread_position_in_threadgroup.x;\n  uint blk = threadgroup_position_in_grid.y;\n  threadgroup float buf[4096];\n  float v[4];\n  for (int i = 0; i < 4; i++) {\n    int e = blk * 4096 + lid * 4 + i;\n    v[i] = x[e] * signs[e];\n  }\n  bq_fwht4096(v, buf, lid, xr + blk * 4096, scale);\n\"\"\"\n\n# ---- GatedDeltaNet front: conv1d + silu + q/k normalization + beta, g ---------\n# conv_input = [conv_state (3 rows); qkv]; depthwise conv1d (kernel 4) at the\n# single output position: acc += x_t * w[c, t] for t = 0..3 (MLX's order);\n# silu(x) = x * sigmoid(x) (two MLX ops).  q and k heads (128 channels = one\n# SIMD-group of 4 channels per lane) then go through normalize_qk: rms_norm\n# without weight (the 32-thread rms_single_row: a simd_sum, then a second\n# simd_sum of that value and 31 zeros, which is the value itself), times the\n# float32 constants qscale = inv_scale**2, kscale = inv_scale.\n# beta = sigmoid(b); g = compute_g: exp(-exp(A_log) * logaddexp(a + dt_bias, 0)).\n# The new conv state is conv_input[:, 1:4].\n_GDN_A_SRC = r\"\"\"\n  uint t = thread_position_in_grid.x;        // 0 .. C/4 - 1\n  uint lane = thread_index_in_simdgroup;\n  int c0 = t * 4;\n  float yv[4];\n  for (int i = 0; i < 4; i++) {\n    int c = c0 + i;\n    float x0 = st[c], x1 = st[C + c], x2 = st[2 * C + c], x3 = qkv[c];\n    float acc = 0.0f;\n    acc += x0 * cw[c * 4 + 0];\n    acc += x1 * cw[c * 4 + 1];\n    acc += x2 * cw[c * 4 + 2];\n    acc += x3 * cw[c * 4 + 3];\n    float sgm = bq_sigmoid(acc);\n    yv[i] = acc * sgm;\n    st_out[c] = x1; st_out[C + c] = x2; st_out[2 * C + c] = x3;\n  }\n  if (c0 < 2 * KD) {\n    float acc = 0;\n    for (int i = 0; i < 4; i++) acc += yv[i] * yv[i];\n    acc = simd_sum(acc);\n    float inv = metal::precise::rsqrt(acc / 128 + qk_eps);\n    if (c0 < KD) {\n      for (int i = 0; i < 4; i++) q[c0 + i] = qscale * (1.0f * static_cast<float>(yv[i] * inv));\n    } else {\n      for (int i = 0; i < 4; i++) k[c0 - KD + i] = kscale * (1.0f * static_cast<float>(yv[i] * inv));\n    }\n  } else {\n    for (int i = 0; i < 4; i++) v[c0 - 2 * KD + i] = yv[i];\n  }\n  if (t < HV) {\n    float t0 = a[t] + dt_bias[t];\n    float t1;\n    if (metal::isnan(t0)) {\n      t1 = NAN;\n    } else {\n      float maxval = metal::max(t0, 0.0f);\n      float minval = metal::min(t0, 0.0f);\n      t1 = (minval == -INFINITY || maxval == INFINITY) ? maxval\n           : (maxval + log1p(metal::exp(minval - maxval)));\n    }\n    float t2 = metal::precise::exp(A_log[t]);\n    g[t] = metal::precise::exp((-t2) * t1);\n    beta[t] = bq_sigmoid(b[t]);\n  }\n\"\"\"\n\n# ---- GatedDeltaNet back: RMSNormGated + rotation for out_proj -----------------\n# Per head (128 = one SIMD-group): rms_norm(y, w, eps) as the 32-thread\n# rms_single_row; precise_swiglu: (z * sigmoid(z)) * normed; then rotation.\n_GDN_C_SRC = r\"\"\"\n  uint lid = thread_position_in_threadgroup.x;\n  uint lane = thread_index_in_simdgroup;\n  threadgroup float buf[4096];\n  float yv[4];\n  float acc = 0;\n  for (int i = 0; i < 4; i++) { yv[i] = y[lid * 4 + i]; acc += yv[i] * yv[i]; }\n  acc = simd_sum(acc);\n  float inv = metal::precise::rsqrt(acc / 128 + eps);\n  for (int i = 0; i < 4; i++) {\n    int e = lid * 4 + i;\n    float nv = nw[lane * 4 + i] * static_cast<float>(yv[i] * inv);\n    float zz = z[ZOFF + e];          // z sits after the qkv outputs in the same buffer\n    float t1 = zz * bq_sigmoid(zz);\n    yv[i] = (t1 * nv) * signs[e];\n  }\n  bq_fwht4096(yv, buf, lid, xr, scale);\n\"\"\"\n\n# ---- attention back: output * sigmoid(gate), then rotation for o_proj ---------\n_ATT_O_SRC = r\"\"\"\n  uint lid = thread_position_in_threadgroup.x;\n  threadgroup float buf[4096];\n  float v[4];\n  for (int i = 0; i < 4; i++) {\n    int e = lid * 4 + i;\n    int hh = e / HD, d = e % HD;\n    float gg = qp[hh * 2 * HD + HD + d];\n    v[i] = (o[e] * bq_sigmoid(gg)) * signs[e];\n  }\n  bq_fwht4096(v, buf, lid, xr, scale);\n\"\"\"\n\n# ---- single-query attention (mx.fast.scaled_dot_product_attention, L == 1) ----\n# For one query token, no mask, D = V = 256, float32, MLX runs sdpa_vector\n# (key length N < 4096) or sdpa_vector_2pass_1 + _2 with blocks = 64\n# (N >= 4096).  (Established by bit-for-bit comparison against\n# mx.fast.scaled_dot_product_attention over N = 1 .. 40000.)  Both kernels\n# compute, for each query head, independent online-softmax partials over fixed\n# key subsets (sdpa_vector: SIMD-group s takes keys s, s+32, s+64, ...;\n# 2pass_1: block b takes keys b, b+64, b+128, ...), each in key order with the\n# same float operations, then combine the partials.  MLX gives every query head\n# its own SIMD-group(s) and so reads each key/value row once per query head\n# (4x here); our pass 1 lets one SIMD-group compute the same partials for all\n# query heads that share the key/value head, reading each row once.  The\n# per-head arithmetic (score accumulation, simd_sum, fast::exp updates) is\n# MLX's line for line, so the partials are identical, and the combining\n# kernels are MLX's own code with the partials loaded into the same lanes.\n_SDPA_1P_A_SRC = r\"\"\"\n  // partials of sdpa_vector: one SIMD-group per (kv head, stream s = MLX's simdgroup)\n  constexpr int QK = D / 32;\n  uint lane = thread_index_in_simdgroup;\n  uint sg = simdgroup_index_in_threadgroup;\n  int gid = threadgroup_position_in_grid.x * SGS + sg;   // 0 .. KVH*32-1\n  int kvh = gid / 32;\n  int s = gid % 32;\n  float q[G][QK];\n  float o[G][QK];\n  float mx_[G], se[G];\n  for (int h = 0; h < G; h++) {\n    const device float* qp = queries + (kvh * G + h) * D + lane * QK;\n    for (int j = 0; j < QK; j++) { q[h][j] = static_cast<float>(scale) * qp[j]; o[h][j] = 0; }\n    mx_[h] = -FLT_MAX; se[h] = 0;                 // Limits<float>::finite_min, 0\n  }\n  const device float* kp = keys + kvh * hs + s * D + lane * QK;\n  const device float* vp = values + kvh * hs + s * D + lane * QK;\n  for (int i = s; i < N; i += 32) {\n    float k[QK], v[QK];\n    for (int j = 0; j < QK; j++) k[j] = kp[j];\n    for (int j = 0; j < QK; j++) v[j] = vp[j];\n    for (int h = 0; h < G; h++) {\n      float score = 0;\n      for (int j = 0; j < QK; j++) score += q[h][j] * k[j];\n      score = simd_sum(score);\n      float new_max = max(mx_[h], score);\n      float factor = fast::exp(mx_[h] - new_max);\n      float exp_score = fast::exp(score - new_max);\n      mx_[h] = new_max;\n      se[h] = se[h] * factor + exp_score;\n      for (int j = 0; j < QK; j++) o[h][j] = o[h][j] * factor + exp_score * v[j];\n    }\n    kp += 32 * D; vp += 32 * D;\n  }\n  for (int h = 0; h < G; h++) {\n    int qh = kvh * G + h;\n    if (lane == 0) { pmax[qh * 32 + s] = mx_[h]; psum[qh * 32 + s] = se[h]; }\n    for (int j = 0; j < QK; j++) po[(qh * 32 + s) * D + lane * QK + j] = o[h][j];\n  }\n\"\"\"\n_SDPA_1P_B_SRC = r\"\"\"\n  // sdpa_vector's final combination; one threadgroup of 32 SIMD-groups per\n  // query head, SIMD-group g / lane l as in MLX (lane l = stream l).\n  constexpr int QK = D / 32;\n  uint lane = thread_index_in_simdgroup;\n  uint g = simdgroup_index_in_threadgroup;\n  int qh = threadgroup_position_in_grid.x;\n  float max_score = pmax[qh * 32 + lane];\n  float new_max = simd_max(max_score);\n  float factor = fast::exp(max_score - new_max);\n  float sum_exp_score = simd_sum(psum[qh * 32 + lane] * factor);\n  for (int i = 0; i < QK; i++) {\n    float val = po[(qh * 32 + lane) * D + g * QK + i];\n    float oi = simd_sum(val * factor);\n    oi = sum_exp_score == 0 ? oi : (oi / sum_exp_score);\n    if (lane == 0) out[qh * D + g * QK + i] = oi;\n  }\n\"\"\"\n_SDPA_2P_1_SRC = r\"\"\"\n  // partials of sdpa_vector_2pass_1 (blocks = BLOCKS): one SIMD-group per\n  // (kv head, block); block b takes keys b, b + BLOCKS, ... in order.  (MLX's\n  // TK = 4 prefetch only groups the loads; the keys are processed in the same\n  // order with the same operations.)\n  constexpr int QK = D / 32;\n  uint lane = thread_index_in_simdgroup;\n  uint sg = simdgroup_index_in_threadgroup;\n  int gid = threadgroup_position_in_grid.x * SGS + sg;\n  int kvh = gid / BLOCKS;\n  int block_idx = gid % BLOCKS;\n  float q[G][QK]; float o[G][QK]; float mxs[G]; float se[G];\n  for (int h = 0; h < G; h++) {\n    const device float* qp = queries + (kvh * G + h) * D + lane * QK;\n    for (int j = 0; j < QK; j++) { q[h][j] = static_cast<float>(scale) * qp[j]; o[h][j] = 0; }\n    mxs[h] = -FLT_MAX; se[h] = 0;\n  }\n  const device float* kp = keys + kvh * hs + block_idx * D + lane * QK;\n  const device float* vp = values + kvh * hs + block_idx * D + lane * QK;\n  for (int i = block_idx; i < N; i += BLOCKS) {\n    float k[QK], v[QK];\n    for (int j = 0; j < QK; j++) k[j] = kp[j];\n    for (int j = 0; j < QK; j++) v[j] = vp[j];\n    for (int h = 0; h < G; h++) {\n      float score = 0;\n      for (int j = 0; j < QK; j++) score += q[h][j] * k[j];\n      score = simd_sum(score);\n      float new_max = max(mxs[h], score);\n      float factor = fast::exp(mxs[h] - new_max);\n      float exp_score = fast::exp(score - new_max);\n      mxs[h] = new_max;\n      se[h] = se[h] * factor + exp_score;\n      for (int j = 0; j < QK; j++) o[h][j] = o[h][j] * factor + exp_score * v[j];\n    }\n    kp += BLOCKS * D; vp += BLOCKS * D;\n  }\n  for (int h = 0; h < G; h++) {\n    int qh = kvh * G + h;\n    if (lane == 0) { sums[qh * BLOCKS + block_idx] = se[h]; maxs[qh * BLOCKS + block_idx] = mxs[h]; }\n    for (int j = 0; j < QK; j++) part[(qh * BLOCKS + block_idx) * D + lane * QK + j] = o[h][j];\n  }\n\"\"\"\n_SDPA_2P_2_SRC = r\"\"\"\n  // sdpa_vector_2pass_2, MLX's code (one threadgroup of 32 SIMD-groups per head)\n  constexpr int BN = 32; constexpr int BD = 32; constexpr int E = D / BD;\n  uint simd_lid = thread_index_in_simdgroup; uint simd_gid = simdgroup_index_in_threadgroup;\n  int head_idx = threadgroup_position_in_grid.x;\n  float o[E]; for (int i = 0; i < E; i++) o[i] = 0;\n  threadgroup float outputs[BN * BD];\n  const device float* partials = part + head_idx * BLOCKS * D + simd_gid * D + simd_lid * E;\n  const device float* sm = sums + head_idx * BLOCKS;\n  const device float* mm = maxs + head_idx * BLOCKS;\n  device float* op = out + head_idx * D + simd_gid * E;\n  float sum_exp_score = 0.0; float max_score = -FLT_MAX;\n  for (int b = 0; b < BLOCKS / BN; ++b) max_score = max(max_score, mm[simd_lid + BN * b]);\n  max_score = simd_max(max_score);\n  for (int b = 0; b < BLOCKS / BN; ++b) {\n    float factor = fast::exp(mm[simd_lid + BN * b] - max_score);\n    sum_exp_score += factor * sm[simd_lid + BN * b];\n  }\n  sum_exp_score = simd_sum(sum_exp_score);\n  for (int b = 0; b < BLOCKS / BN; ++b) {\n    float factor = fast::exp(mm[simd_gid] - max_score);\n    for (int i = 0; i < E; i++) o[i] += factor * static_cast<float>(partials[i]);\n    mm += BN; sm += BN; partials += BN * D;\n  }\n  for (int i = 0; i < E; i++) {\n    outputs[simd_lid * BD + simd_gid] = o[i];\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    o[i] = simd_sum(outputs[simd_gid * BD + simd_lid]);\n    o[i] = sum_exp_score == 0 ? o[i] : (o[i] / sum_exp_score);\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n  }\n  if (simd_lid == 0) for (int i = 0; i < E; i++) op[i] = o[i];\n\"\"\"\n\n_K = {}\n\n\ndef _kernel(name, inputs, outputs, src):\n    if name not in _K:\n        _K[name] = mx.fast.metal_kernel(\n            name=\"bonsai_\" + name, input_names=inputs, output_names=outputs,\n            source=src, header=_COMMON,\n        )\n    return _K[name]\n\n\ndef _mqmv(mods, x):\n    \"\"\"Stacked outputs of Packed-projection matmuls of the rotated row x\n    (shape (4096,) or (K,)) for 1 to 3 packed modules: [y_0 | y_1 | y_2].\"\"\"\n    K = x.shape[-1]\n    Ns = [m.weight.shape[0] for m in mods]\n    full = list(mods) + [mods[0]] * (3 - len(mods))\n    Ns3 = Ns + [0] * (3 - len(Ns))\n    k = _kernel(\"mqmv\", [\"w0\", \"s0\", \"w1\", \"s1\", \"w2\", \"s2\",\n                         \"x\", \"K\", \"N0\", \"N1\"], [\"y\"], _MQMV_SRC)\n    ins = []\n    for m in full:\n        ins += [m.weight, m.scales]   # biases == -scales (checked in setup)\n    total = sum(Ns)\n    return k(inputs=ins + [x, K, Ns3[0], Ns3[1]], grid=(64, total // 8, 1),\n             threadgroup=(64, 1, 1), output_shapes=[(total,)],\n             output_dtypes=[mx.float32])[0]\n\n\ndef _gu(mg, mu, x):\n    \"\"\"swiglu(gate_proj(x), up_proj(x)) for the rotated row x.\"\"\"\n    N = mg.weight.shape[0]\n    k = _kernel(\"gu\", [\"gw\", \"gs\", \"uw\", \"us\", \"x\", \"K\"], [\"y\"], _GU_SRC)\n    return k(inputs=[mg.weight, mg.scales, mu.weight, mu.scales, x, x.shape[-1]],\n             grid=(64, N // 8, 1), threadgroup=(64, 1, 1),\n             output_shapes=[(N,)], output_dtypes=[mx.float32])[0]\n\n\n_SCALE4096 = None\n\n\ndef _norm_rot(h, r, w, eps, signs, write_xn):\n    \"\"\"[h + r], rms_norm(., w, eps), and its rotation by signs (block 4096).\"\"\"\n    has_res = r is not None\n    name = f\"normrot_{int(has_res)}{int(write_xn)}\"\n    ins = [\"h\"] + ([\"r\"] if has_res else []) + [\"w\", \"signs\", \"eps\", \"scale\"]\n    outs = ([\"h_out\"] if has_res else []) + ([\"xn\"] if write_xn else []) + [\"xr\"]\n    k = _kernel(name, ins, outs, _norm_rot_src(has_res, write_xn))\n    args = [h] + ([r] if has_res else []) + [w, signs, eps, _SCALE4096]\n    res = k(inputs=args, grid=(1024, 1, 1), threadgroup=(1024, 1, 1),\n            output_shapes=[(4096,)] * len(outs), output_dtypes=[mx.float32] * len(outs))\n    res = list(res)\n    h_out = res.pop(0) if has_res else h\n    xn = res.pop(0) if write_xn else None\n    return h_out, xn, res[0]\n\n\ndef _rot(x, signs):\n    \"\"\"bonsai._hadamard(x, signs, 4096) for x of n*4096 float32 values.\"\"\"\n    n = x.shape[-1] // 4096\n    k = _kernel(\"rot\", [\"x\", \"signs\", \"scale\"], [\"xr\"], _ROT_SRC)\n    return k(inputs=[x, signs, _SCALE4096], grid=(1024, n, 1), threadgroup=(1024, 1, 1),\n             output_shapes=[(n * 4096,)], output_dtypes=[mx.float32])[0]\n\n\ndef _gdn_layer(la, P, xn, xr, cache):\n    \"\"\"qwen3_5.GatedDeltaNet.__call__ (S == 1, no mask) from the normalized\n    input xn and its rotation xr; returns the layer output (4096,).\"\"\"\n    buf = _mqmv([la.in_proj_qkv, la.in_proj_z], xr)   # [qkv (8192) | z (4096)]\n    x3 = xn.reshape(1, 1, -1)\n    b = la.in_proj_b(x3)\n    a = la.in_proj_a(x3)\n    C = la.conv_dim\n    if cache[0] is not None:\n        conv_state = cache[0]\n    else:\n        conv_state = mx.zeros((1, la.conv_kernel_size - 1, C), dtype=mx.float32)\n    k = _kernel(\"gdn_a\", [\"st\", \"qkv\", \"cw\", \"a\", \"b\", \"dt_bias\", \"A_log\",\n                          \"qscale\", \"kscale\", \"qk_eps\", \"C\", \"KD\", \"HV\"],\n                [\"q\", \"k\", \"v\", \"g\", \"beta\", \"st_out\"], _GDN_A_SRC)\n    KD, HV = la.key_dim, la.num_v_heads\n    q, kk, v, g, beta, st_new = k(\n        inputs=[conv_state, buf, P[\"conv_w\"], a, b, la.dt_bias, la.A_log,\n                P[\"qscale\"], P[\"kscale\"], P[\"qk_eps\"], C, KD, HV],\n        grid=(C // 4, 1, 1), threadgroup=(256, 1, 1),\n        output_shapes=[(1, 1, la.num_k_heads, la.head_k_dim),\n                       (1, 1, la.num_k_heads, la.head_k_dim),\n                       (1, 1, HV, la.head_v_dim), (1, 1, HV), (1, 1, HV),\n                       (1, la.conv_kernel_size - 1, C)],\n        output_dtypes=[mx.float32] * 6)\n    cache[0] = st_new\n    state = cache[1] if cache else None\n    if state is None:\n        state = mx.zeros((1, HV, la.head_v_dim, la.head_k_dim), dtype=mx.float32)\n    out, state = _gated_delta_kernel(q, kk, v, g, beta, state, None)\n    cache[1] = state\n    cache.advance(1)\n    kc = _kernel(\"gdn_c\", [\"y\", \"z\", \"nw\", \"signs\", \"eps\", \"scale\"], [\"xr\"], _GDN_C_SRC)\n    xo = kc(inputs=[out, buf, la.norm.weight, la.out_proj.signs, P[\"norm_eps\"], _SCALE4096],\n            template=[(\"ZOFF\", C)],   # buf = [qkv (C values) | z]\n            grid=(1024, 1, 1), threadgroup=(1024, 1, 1),\n            output_shapes=[(4096,)], output_dtypes=[mx.float32])[0]\n    return _mqmv([la.out_proj], xo)\n\n\n_SDPA_MAX_N = 40000   # key lengths checked against MLX (1-pass below 4096, 2-pass blocks=64 above)\n\n\ndef _sdpa1(queries, keys, values, cache, scale):\n    \"\"\"mx.fast.scaled_dot_product_attention(queries, keys, values, scale=scale,\n    mask=None) for one query token; keys/values are the cache's views\n    cache.keys[..., :N, :], whose full buffers the kernels read directly.\"\"\"\n    B, H, L, D = queries.shape\n    kb, vb = cache.keys, cache.values\n    N = cache.offset\n    ok = (B == 1 and L == 1 and D == 256 and queries.dtype == mx.float32\n          and kb is not None and kb.dtype == mx.float32 and vb.dtype == mx.float32\n          and kb.shape == vb.shape and kb.ndim == 4 and kb.shape[0] == 1\n          and kb.shape[3] == D and H % kb.shape[1] == 0 and 0 < N <= kb.shape[2]\n          and N <= _SDPA_MAX_N and keys.shape[2] == N and values.shape[2] == N\n          and H // kb.shape[1] == 4)\n    if not ok:\n        return mx.fast.scaled_dot_product_attention(queries, keys, values, scale=scale, mask=None)\n    KVH, cap = kb.shape[1], kb.shape[2]\n    G = H // KVH\n    hs = cap * D\n    if N < 4096:\n        sgs = 4\n        ka = _kernel(\"sdpa1p_a\", [\"queries\", \"keys\", \"values\", \"scale\", \"N\", \"hs\"],\n                     [\"pmax\", \"psum\", \"po\"], _SDPA_1P_A_SRC)\n        pmax, psum, po = ka(\n            inputs=[queries, kb, vb, scale, N, hs],\n            template=[(\"G\", G), (\"D\", D), (\"SGS\", sgs)],\n            grid=(32 * sgs * (KVH * 32 // sgs), 1, 1), threadgroup=(32 * sgs, 1, 1),\n            output_shapes=[(H * 32,), (H * 32,), (H * 32 * D,)],\n            output_dtypes=[mx.float32] * 3)\n        kb2 = _kernel(\"sdpa1p_b\", [\"pmax\", \"psum\", \"po\"], [\"out\"], _SDPA_1P_B_SRC)\n        return kb2(inputs=[pmax, psum, po], template=[(\"D\", D)],\n                   grid=(1024 * H, 1, 1), threadgroup=(1024, 1, 1),\n                   output_shapes=[(1, H, 1, D)], output_dtypes=[mx.float32])[0]\n    blocks, sgs = 64, 2\n    k1 = _kernel(\"sdpa2p_1\", [\"queries\", \"keys\", \"values\", \"scale\", \"N\", \"hs\"],\n                 [\"part\", \"sums\", \"maxs\"], _SDPA_2P_1_SRC)\n    part, sums, maxs = k1(\n        inputs=[queries, kb, vb, scale, N, hs],\n        template=[(\"G\", G), (\"D\", D), (\"BLOCKS\", blocks), (\"SGS\", sgs)],\n        grid=(32 * sgs * (KVH * blocks // sgs), 1, 1), threadgroup=(32 * sgs, 1, 1),\n        output_shapes=[(H * blocks * D,), (H * blocks,), (H * blocks,)],\n        output_dtypes=[mx.float32] * 3)\n    k2 = _kernel(\"sdpa2p_2\", [\"part\", \"sums\", \"maxs\"], [\"out\"], _SDPA_2P_2_SRC)\n    return k2(inputs=[part, sums, maxs], template=[(\"D\", D), (\"BLOCKS\", blocks)],\n              grid=(1024 * H, 1, 1), threadgroup=(1024, 1, 1),\n              output_shapes=[(1, H, 1, D)], output_dtypes=[mx.float32])[0]\n\n\ndef _attn_layer(at, P, xr, cache):\n    \"\"\"qwen3_next.Qwen3NextAttention.__call__ (L == 1, no mask) from the\n    rotated normalized input xr; returns the layer output (4096,).\"\"\"\n    B, L = 1, 1\n    nq = at.q_proj.weight.shape[0]\n    nk = at.k_proj.weight.shape[0]\n    buf = _mqmv([at.q_proj, at.k_proj, at.v_proj], xr)  # [q_proj | k_proj | v_proj]\n    q_proj_output = buf[:nq].reshape(B, L, nq)\n    queries, gate = mx.split(\n        q_proj_output.reshape(B, L, at.num_attention_heads, -1), 2, axis=-1)\n    keys = buf[nq:nq + nk].reshape(B, L, nk)\n    values = buf[nq + nk:].reshape(B, L, nk)\n    queries = at.q_norm(queries).transpose(0, 2, 1, 3)\n    keys = at.k_norm(keys.reshape(B, L, at.num_key_value_heads, -1)).transpose(0, 2, 1, 3)\n    values = values.reshape(B, L, at.num_key_value_heads, -1).transpose(0, 2, 1, 3)\n    queries = at.rope(queries, offset=cache.offset)\n    keys = at.rope(keys, offset=cache.offset)\n    keys, values = cache.update_and_fetch(keys, values)\n    output = _sdpa1(queries, keys, values, cache, at.scale)\n    output = output.transpose(0, 2, 1, 3).reshape(-1)\n    k = _kernel(\"att_o\", [\"o\", \"qp\", \"signs\", \"scale\", \"HD\"], [\"xr\"], _ATT_O_SRC)\n    xo = k(inputs=[output, buf, at.o_proj.signs, _SCALE4096, at.head_dim],\n           grid=(1024, 1, 1), threadgroup=(1024, 1, 1),\n           output_shapes=[(4096,)], output_dtypes=[mx.float32])[0]\n    return _mqmv([at.o_proj], xo)\n\n\ndef _decode_step(H, tokens, cache):\n    \"\"\"H[\"model\"](tokens[None], cache=cache) for one token, same result.\"\"\"\n    model = H[\"model\"]\n    inner = model.model\n    inputs = tokens[None]\n    if not H[\"fast\"]:\n        return model(inputs, cache=cache)\n    h = inner.embed_tokens(inputs)\n    fa_mask = create_attention_mask(h, cache[inner.fa_idx])\n    ssm_mask = create_ssm_mask(h, cache[inner.ssm_idx])\n    if fa_mask is not None or ssm_mask is not None or h.dtype not in (mx.float16, mx.float32):\n        return model(inputs, cache=cache)  # not a plain decode step\n    for c, layer in zip(cache, inner.layers):\n        if layer.is_linear:\n            plain = type(c) is ArraysCache and c.lengths is None and c.left_padding is None\n        else:\n            plain = type(c) is KVCache\n        if not plain:   # batched/quantized caches: not what the kernels were written for\n            return model(inputs, cache=cache)\n    # f16 -> f32 is exact; the original promotes the embedding the same way in\n    # the first rms_norm and the first residual add.\n    h = h.astype(mx.float32).reshape(-1)\n    r = None\n    for layer, c, P in zip(inner.layers, cache, H[\"layers\"]):\n        ln = layer.input_layernorm\n        if layer.is_linear:\n            la = layer.linear_attn\n            h, xn, xr = _norm_rot(h, r, ln.weight, P[\"in_eps\"], la.in_proj_qkv.signs, True)\n            r = _gdn_layer(la, P, xn, xr, c)\n        else:\n            at = layer.self_attn\n            h, _, xr = _norm_rot(h, r, ln.weight, P[\"in_eps\"], at.q_proj.signs, False)\n            r = _attn_layer(at, P, xr, c)\n        mlp = layer.mlp\n        h, _, xr = _norm_rot(h, r, layer.post_attention_layernorm.weight, P[\"post_eps\"],\n                             mlp.gate_proj.signs, False)\n        act = _gu(mlp.gate_proj, mlp.up_proj, xr)\n        r = _mqmv([mlp.down_proj], _rot(act, mlp.down_proj.signs))\n    _, _, xr = _norm_rot(h, r, inner.norm.weight, H[\"final_eps\"], model.lm_head.signs, False)\n    return _mqmv([model.lm_head], xr).reshape(1, 1, -1)\n\n\ndef _check_fast(model):\n    \"\"\"Is the model the one the fused kernels were written for?\"\"\"\n    inner = model.model\n    packed = [m for _, m in model.named_modules() if isinstance(m, bonsai.Packed)]\n    for m in packed:\n        if m.embedding:\n            continue\n        if not (m.weight.dtype == mx.uint32 and m.scales.dtype == mx.float16\n                and m.biases.dtype == mx.float16 and m.block == 4096\n                and m.signs is not None and m.signs.dtype == mx.float32\n                and m.weight.shape[0] % 8 == 0 and (m.weight.shape[1] * 16) % 4096 == 0\n                and m.scales.shape[1] * 128 == m.weight.shape[1] * 16\n                and m.biases.shape == m.scales.shape):\n            return False\n        # The kernels use bias = -scale instead of loading the biases: require\n        # it bit for bit (uint16 patterns, so +0/-0 or NaN payloads can't slip by).\n        neg = (-m.scales).view(mx.uint16)\n        if not mx.array_equal(neg, m.biases.view(mx.uint16)).item():\n            return False\n    if not isinstance(model.lm_head, bonsai.Packed) or model.lm_head.weight.shape[1] * 16 != 4096:\n        return False\n    for norm in [inner.norm] + [l.input_layernorm for l in inner.layers] + \\\n            [l.post_attention_layernorm for l in inner.layers]:\n        if not (isinstance(norm, nn.RMSNorm) and norm.weight.shape == (4096,)\n                and norm.weight.dtype == mx.float32):\n            return False\n    for l in inner.layers:\n        mlp = l.mlp\n        if not all(isinstance(getattr(mlp, n, None), bonsai.Packed)\n                   for n in (\"gate_proj\", \"up_proj\", \"down_proj\")):\n            return False\n        if not (mx.array_equal(mlp.gate_proj.signs, mlp.up_proj.signs).item()\n                and mlp.down_proj.weight.shape[0] == 4096\n                and mlp.gate_proj.weight.shape[1] * 16 == 4096):\n            return False\n        if l.is_linear:\n            la = l.linear_attn\n            if not (isinstance(la.in_proj_qkv, bonsai.Packed) and isinstance(la.in_proj_z, bonsai.Packed)\n                    and isinstance(la.out_proj, bonsai.Packed)\n                    and mx.array_equal(la.in_proj_qkv.signs, la.in_proj_z.signs).item()\n                    and la.head_k_dim == 128 and la.head_v_dim == 128\n                    and la.key_dim * 2 + la.value_dim == la.conv_dim\n                    and la.in_proj_qkv.weight.shape[0] == la.conv_dim == 8192\n                    and la.in_proj_z.weight.shape[0] == la.value_dim == 4096\n                    and la.conv_kernel_size == 4\n                    and la.conv1d.weight.shape == (la.conv_dim, 4, 1)\n                    and la.conv1d.weight.dtype == mx.float32\n                    and la.norm.weight.shape == (128,) and la.norm.weight.dtype == mx.float32\n                    and la.A_log.dtype == mx.float32 and la.dt_bias.dtype == mx.float32\n                    and la.in_proj_a.weight.dtype == mx.float32\n                    and la.in_proj_b.weight.dtype == mx.float32\n                    and la.num_v_heads % la.num_k_heads == 0\n                    and la.num_v_heads <= la.conv_dim // 4\n                    and not la.training and la.sharding_group is None):\n                return False\n        else:\n            at = l.self_attn\n            if not (all(isinstance(getattr(at, n), bonsai.Packed)\n                        for n in (\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\"))\n                    and mx.array_equal(at.q_proj.signs, at.k_proj.signs).item()\n                    and mx.array_equal(at.q_proj.signs, at.v_proj.signs).item()\n                    and at.num_attention_heads * at.head_dim == 4096\n                    and at.q_proj.weight.shape[0] == 2 * 4096):\n                return False\n    return (inner.pipeline_size == 1 and getattr(model, \"sharding_group\", None) is None\n            and not model.args.tie_word_embeddings)\n\n\ndef setup(model, helpers=None):\n    global _SCALE4096\n    model = getattr(model, \"parts\", [model])[0]\n    _SCALE4096 = 1 / math.sqrt(4096)  # bonsai's scale (1/64; float32 in the kernel, as in MLX)\n    H = {\"model\": model, \"fast\": False}\n    try:\n        H[\"fast\"] = bool(_check_fast(model))\n    except Exception:\n        H[\"fast\"] = False\n    if not H[\"fast\"]:\n        return H\n    layers = []\n    for l in model.model.layers:\n        P = {\"in_eps\": float(l.input_layernorm.eps), \"post_eps\": float(l.post_attention_layernorm.eps)}\n        if l.is_linear:\n            la = l.linear_attn\n            inv_scale = la.head_k_dim ** -0.5          # as normalize_qk computes it\n            P[\"qscale\"] = float(inv_scale ** 2)\n            P[\"kscale\"] = float(inv_scale)\n            P[\"qk_eps\"] = float(1e-6 * inv_scale ** 2)\n            P[\"norm_eps\"] = float(la.norm.eps)\n            P[\"conv_w\"] = la.conv1d.weight              # (C, 4, 1): w[c, t] at c * 4 + t\n        layers.append(P)\n    H[\"layers\"] = layers\n    H[\"final_eps\"] = float(model.model.norm.eps)\n    mx.eval([v for P in layers for v in P.values() if isinstance(v, mx.array)])\n    _warm_up(H)\n    return H\n\n\ndef _warm_up(H):\n    \"\"\"Compile, once, the GPU kernels a call will use (our Metal kernels and\n    MLX's own) by running the model on a throwaway cache: two short prompt\n    prefills and two decode steps, plus the long-context attention kernels on\n    zeros.  Nothing observable changes: the model is only read, the caches\n    are discarded, and no random numbers are drawn (the sampler is left out).\"\"\"\n    model = H[\"model\"]\n    try:\n        with mx.stream(generation_stream):\n            for n in (64, 7):   # aligned and unaligned prefill matmul variants\n                cache = make_prompt_cache(model)\n                model(mx.arange(n)[None], cache=cache)\n                mx.eval([c.state for c in cache])\n            for t in (7, 8):\n                mx.eval(_decode_step(H, mx.array([t]), cache))\n            # the long-context attention kernels (key length >= 4096)\n            at = next(l.self_attn for l in model.model.layers if not l.is_linear)\n            kv = KVCache()\n            z = mx.zeros((1, at.num_key_value_heads, 4096, at.head_dim), dtype=mx.float32)\n            ks, vs = kv.update_and_fetch(z, z)\n            q = mx.zeros((1, at.num_attention_heads, 1, at.head_dim), dtype=mx.float32)\n            mx.eval(_sdpa1(q, ks, vs, kv, at.scale))\n            del cache, kv, z, ks, vs, q\n    except Exception:\n        pass   # only a warm-up: the kernels compile on first use instead\n    mx.clear_cache()\n# ----------------------------------------------------------------------------\n# send\n# ----------------------------------------------------------------------------\n\n\ndef send(self, user_text, helpers=None):\n    \"\"\"Stream the reply as (kind, text) chunks, kind is \"think\" or \"answer\".\n\n    The assistant message is added to the history when the generator finishes\n    or is closed early (e.g. Ctrl-C), so a partial reply is kept.\n    \"\"\"\n    start = time.perf_counter()\n    self.stats = stats = TurnStats()\n    self.messages.append({\"role\": \"user\", \"content\": user_text})\n\n    history = self._render(add_generation_prompt=False)\n    prompt = self._render(add_generation_prompt=True)\n    assert prompt[: len(history)] == history\n\n    n = len(self._cached_tokens)\n    if self._cache is not None and history[:n] == self._cached_tokens:\n        cache = self._cache\n    else:\n        cache, n = make_prompt_cache(self.model), 0\n    self._prefill(history[n:], cache)\n    self._cache, self._cached_tokens = copy.deepcopy(cache), history\n    stats.cached_tokens, stats.prompt_tokens = n, len(prompt) - n\n\n    cfg = SAMPLING[self.think]\n    sampler = make_sampler(temp=cfg[\"temp\"], top_p=cfg[\"top_p\"], top_k=cfg[\"top_k\"])\n    sampler = _faster_sampler(sampler, cfg[\"temp\"], cfg[\"top_p\"], cfg[\"top_k\"])\n    processors = make_logits_processors(presence_penalty=cfg[\"presence_penalty\"])\n\n    H = helpers\n    if H is None or H.get(\"model\") is not self.model:\n        H = setup(self.model)\n\n    thinking = self.think  # the prompt already opened <think>\n    reasoning, answer = [], []\n    try:\n        for r in _stream_generate(\n            H, self.model, self.tokenizer, prompt[len(history):],\n            max_tokens=cfg[\"max_tokens\"], sampler=sampler,\n            logits_processors=processors, prompt_cache=cache,\n        ):\n            if r.generation_tokens == 1:\n                stats.ttft = time.perf_counter() - start\n            stats.generated_tokens, stats.gen_tps = r.generation_tokens, r.generation_tps\n            stats.finish_reason = r.finish_reason or \"\"\n            text = r.text\n            if thinking and \"</think>\" in text:\n                head, text = text.split(\"</think>\", 1)\n                if head:\n                    reasoning.append(head)\n                    yield \"think\", head\n                thinking = False\n                text = text.lstrip(\"\\n\")\n            if not text:\n                continue\n            (reasoning if thinking else answer).append(text)\n            yield (\"think\" if thinking else \"answer\"), text\n    finally:\n        stats.total = time.perf_counter() - start\n        self.messages.append({\"role\": \"assistant\", \"content\": \"\".join(answer).strip()})\n\n\nclass _Resp:\n    __slots__ = (\"text\", \"generation_tokens\", \"generation_tps\", \"finish_reason\")\n\n    def __init__(self, text, generation_tokens, generation_tps, finish_reason):\n        self.text = text\n        self.generation_tokens = generation_tokens\n        self.generation_tps = generation_tps\n        self.finish_reason = finish_reason\n\n\ndef _top_p_top_k_categorical(logprobs, temp, top_p, top_k):\n    \"\"\"make_sampler(temp, top_p, top_k)(logprobs): apply_top_p, then apply_top_k,\n    then categorical_sampling, with the same results and the same random draw.\n\n    apply_top_p below is mlx_lm's, op for op (the compiled original fuses the\n    elementwise ops, which does not change their float32 results).  It sorts the\n    row; we reuse that sorted row for top-k instead of apply_top_k's\n    argpartition.  apply_top_k keeps the first top_k entries of a stable\n    ascending argsort of -lp1 (MLX's argpartition on the GPU is its merge\n    argsort, which keeps equal keys in index order), i.e. every entry larger\n    than the top_k-th largest value vk, plus, among entries equal to vk, those\n    with the lowest indices until top_k are kept; everything else becomes -inf.\n    vk is the top_k-th largest of lp1: the top_k-th largest of the row if it\n    survives top-p, else -inf (then every finite entry is kept, as in the\n    original, where only -inf entries are dropped).  The kept values are\n    untouched, the others are the same -inf, so the row handed to the\n    original compiled categorical_sampling is identical, and so is its key.\n    \"\"\"\n    sorted_logprobs = mx.sort(logprobs, axis=-1)\n    sorted_probs = mx.exp(sorted_logprobs.astype(mx.float32))\n    mass_above = mx.cumsum(sorted_probs, axis=-1, reverse=True, inclusive=False)\n    total_mass = mass_above[..., :1] + sorted_probs[..., :1]\n    num_dropped = (mass_above >= top_p * total_mass).sum(axis=-1, keepdims=True)\n    threshold = mx.take_along_axis(sorted_logprobs, num_dropped, axis=-1)\n    lp1 = mx.where(logprobs < threshold, -float(\"inf\"), logprobs)\n\n    n = logprobs.shape[-1]\n    vk = sorted_logprobs[..., n - top_k:n - top_k + 1]\n    vk = mx.where(vk >= threshold, vk, -float(\"inf\"))\n    gt = lp1 > vk\n    eq = lp1 == vk\n    need = top_k - gt.sum(axis=-1, keepdims=True)\n    keep = gt | (eq & (mx.cumsum(eq.astype(mx.int32), axis=-1) <= need))\n    lp2 = mx.where(keep, lp1, mx.array(-float(\"inf\"), logprobs.dtype))\n    return _categorical_sampling(lp2, temp)\n\n\ndef _faster_sampler(sampler, temp, top_p, top_k):\n    \"\"\"The sampler make_sampler(temp=..., top_p=..., top_k=...) built, for the\n    settings _top_p_top_k_categorical covers (the chain [top_p, top_k] then\n    categorical); anything else keeps the original sampler.\"\"\"\n    if not (isinstance(temp, (int, float)) and temp > 0\n            and isinstance(top_p, (int, float)) and 0 < top_p < 1.0\n            and isinstance(top_k, int) and top_k > 0):\n        return sampler\n\n    def fast(logprobs):\n        n = logprobs.shape[-1]\n        if not (top_k < n and logprobs.ndim == 2 and logprobs.dtype == mx.float32):\n            return sampler(logprobs)\n        return _top_p_top_k_categorical(logprobs, temp, top_p, top_k)\n\n    return fast\n\n\ndef _stream_generate(H, model, tokenizer, prompt, max_tokens, sampler,\n                     logits_processors, prompt_cache):\n    \"\"\"mlx_lm.stream_generate + generate_step (no draft model, no kv quantization,\n    prefill_step_size 2048), yielding the fields send() reads.\"\"\"\n    stream = generation_stream\n    prompt = mx.array(prompt)\n    detokenizer = tokenizer.detokenizer\n    eos = tokenizer.eos_token_ids\n    tokens = None\n\n    def _step(input_tokens):\n        nonlocal tokens\n        with mx.stream(stream):\n            if input_tokens.shape[0] == 1:\n                logits = _decode_step(H, input_tokens, prompt_cache)\n            else:\n                logits = model(input_tokens[None], cache=prompt_cache)\n            # Two separate array objects viewing the same row: the presence\n            # penalty processor assigns into its argument in place\n            # (`logits[:, tokens] -= penalty` rebinds that object's value), so\n            # the row handed to chose() must be a different object.\n            raw = logits[:, -1, :]\n            logits = logits[:, -1, :]\n            if logits_processors and len(input_tokens) > 0:\n                tokens = (\n                    mx.concat([tokens, input_tokens]) if tokens is not None else input_tokens\n                )\n                for processor in logits_processors:\n                    logits = processor(tokens, logits)\n            logprobs = logits - mx.logsumexp(logits, keepdims=True)\n            sampled = sampler(logprobs)\n            return sampled, logprobs.squeeze(0), raw\n\n    with wired_limit(model, [stream]):\n        tic = time.perf_counter()\n        with mx.stream(stream):\n            total_prompt_tokens = len(prompt)\n            processed_n = 0\n            while total_prompt_tokens - processed_n > 1:\n                remaining = (total_prompt_tokens - processed_n) - 1\n                n_to_process = min(2048, remaining)\n                processed = prompt[:n_to_process]\n                model(processed[None], cache=prompt_cache)\n                mx.eval([c.state for c in prompt_cache])\n                if logits_processors and len(processed) > 0:\n                    tokens = mx.concat([tokens, processed]) if tokens is not None else processed\n                processed_n += n_to_process\n                prompt = prompt[n_to_process:]\n                mx.clear_cache()\n\n            y, logprobs, raw = _step(prompt)\n            mx.async_eval(y, logprobs)\n\n        n = 0\n        while True:\n            if n != max_tokens:\n                next_y, next_logprobs, next_raw = _step(y)\n                mx.async_eval(next_y, next_logprobs)\n            if n == 0:\n                mx.eval(y)\n                tic = time.perf_counter()\n            if n == max_tokens:\n                break\n            token = y.item()\n            chose(raw)  # the logits row this token was sampled from\n            if token in eos:\n                break\n            detokenizer.add_token(token)\n            if (n + 1) == max_tokens:\n                break\n            yield _Resp(detokenizer.last_segment, n + 1,\n                        (n + 1) / (time.perf_counter() - tic), None)\n            if n % 256 == 0:\n                mx.clear_cache()\n            y, logprobs, raw = next_y, next_logprobs, next_raw\n            n += 1\n\n        detokenizer.finalize()\n        yield _Resp(detokenizer.last_segment, n + 1,\n                    (n + 1) / (time.perf_counter() - tic),\n                    \"stop\" if token in eos else \"length\")\n",
+  "written_as": "9ab6c38f89a04e61",
+  "assets": [],
+  "unseen_check": {
+   "ran": true,
+   "cases": 12,
+   "compared": 12,
+   "differ": [],
+   "unusable": [],
+   "written_s": 439.26744816606515,
+   "rewritten_s": 318.24573475000216,
+   "distinct": 12,
+   "ok": true,
+   "stored_sha256": "85badc945b6cb255bc6fafa773f0bffebbbc2ffcad8ee5a4fa8ec49dc06ac3ed",
+   "requests_seed": "7827483301429179278"
+  },
+  "through_app": {
+   "ok": true,
+   "faster": true,
+   "requests_seed": "10230354799699334807",
+   "seconds": 75.4922,
+   "tuned_seconds": 48.2686,
+   "speedup": 1.4982,
+   "compared": 12,
+   "sigma_ms": 8203.9729,
+   "mode": "one at a time"
+  }
+ },
+ "rates": [
+  "a whole call: 30,279.4 -> 21,629.9 ms (1.394x)",
+  "  to the first token: 3,338.8 -> 3,314.3 ms (1.007x); written tok/s: 27.1 -> 39.5 (1.457x)",
+  "  (these two are each function's own word, on its own process's clock, not the job's: the first token's time is when its outputs were ready less its later tokens at its own steady pace, and tok/s is the tokens after the first over the time from the first token to its outputs)"
+ ]
+}

@@ -1,0 +1,26 @@
+# Written by backcountry from the examples() in backcountry_model.py: the full manifest this run uses.
+model: /Users/ec2-user/free5/gemma/runs/2026-12-06_17-39-22-905734/backcountry_model.py
+model_type: other
+identical: output                # a faster loop in Chat.send first (same outputs), then kernels
+function: "/Users/ec2-user/free5/gemma/chat.py:Chat.send"
+workloads:                       # the inputs of run(), as its examples pass them
+  - name: backcountry_model
+    inputs:
+      - {shape: [user_text], dtype: float32}
+  - name: backcountry_model_2
+    inputs:
+      - {shape: [32], dtype: float32}
+  - name: backcountry_model_3
+    inputs:
+      - {shape: [91], dtype: float32}
+  - name: backcountry_model_4
+    inputs:
+      - {shape: [724], dtype: float32}
+  - name: backcountry_model_5
+    inputs:
+      - {shape: [2048], dtype: float32}
+primary: {"user_text": 256}   # the sizes the search starts from (init's first: a range's middle)
+sweep: {"user_text": [256]}
+budget: {per_region: 12, total: 36, model: 6}   # attempts per region and in all
+final_benchmark: {steps: 1, pairs: 4, warmup_steps: 3}   # run() is one whole use
+seed: 589802990   # this job's random draws

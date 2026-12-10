@@ -1,0 +1,8 @@
+# The versions this result was measured with, on Apple Silicon.
+av==19.0.2
+backcountry-loader==0.2.1
+huggingface_hub==2.6.0
+mlx==0.32.5
+mlx-metal==0.32.5
+mlx-whisper==0.4.3
+numpy==2.5.5

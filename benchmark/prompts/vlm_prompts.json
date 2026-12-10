@@ -1,0 +1,543 @@
+{
+  "schema": "vlm_prompts/v1",
+  "description": "Two-turn image conversations for LFM3-VL (VisionChat.send). Per prompt the harness calls chat.reset(), sends turn1 (image A at full resolution, a short question, max_tokens capped by --vlm-turn1-tokens), then turn2 (a different image B at 512x512, a long-form question) with max_tokens equal to the bucket key. Turn 2 is the timed request; turn 1 is recorded for transparency. Turn 2 adds an image to an existing conversation, which is exactly where Backcountry's prefix-reusing prefill and conversation-lookup speculative decoding run; the full-resolution first image gives turn 1 a long prefix for turn 2 to reuse (the bundle reuses rows that the previous turn prefilled inside chunks of at least 1,025 rows).",
+  "image_dir": "../../lfm3-vl/images",
+  "buckets": {
+    "256": [
+      {
+        "id": "v256-01",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "Where do you think this photo was taken? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Now look at this new photo. Describe the mountain landscape in detail: the peaks, the valley, the vegetation, and the lighting, and contrast its mood with the first photo. Write several paragraphs."
+        }
+      },
+      {
+        "id": "v256-02",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "What kind of landscape is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Here is another photo. Write a detailed care guide for this plant covering light, watering, soil, humidity, and support, based on what you can see."
+        }
+      },
+      {
+        "id": "v256-03",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "What plant is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Now this one. Discuss the nutrition of the dish in this photo in several paragraphs: macronutrients, likely calories, and how you could make a lighter version."
+        }
+      },
+      {
+        "id": "v256-04",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "What food is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Now this one. Write a vivid, multi-paragraph travel-guide description of visiting this place: what a first-time visitor sees and hears, and what they should watch out for."
+        }
+      },
+      {
+        "id": "v256-05",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "Describe this scene briefly, in two or three sentences."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Now look at this photo. Describe the plant in detail: leaf shape, the holes and splits, color, texture, and how it is growing, and contrast it with the first image. Write several paragraphs."
+        }
+      },
+      {
+        "id": "v256-06",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "Describe the weather and light in this photo in two or three sentences."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Here is another photo. Write a step-by-step recipe to recreate the dish in this photo at home, with an ingredient list and detailed cooking instructions."
+        }
+      },
+      {
+        "id": "v256-07",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "Does this plant look healthy? Answer briefly."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Here is a different photo. Explain in several paragraphs what makes this place visually overwhelming, referring to specific details of the signage and architecture."
+        }
+      },
+      {
+        "id": "v256-08",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "Describe how this dish is plated, in two or three sentences."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Now this one. Plan a one-day hike through the area in this photo: where you would start, what you would see along the way, and what to pack. Write a detailed answer of several paragraphs."
+        }
+      },
+      {
+        "id": "v256-09",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "What time of day does this look like, and what gives it away? Keep it to two or three sentences."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Now look at this photo. Describe the food in detail: each visible ingredient, the textures, colors, and presentation, and contrast it with the first image. Write several paragraphs."
+        }
+      },
+      {
+        "id": "v256-10",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "Which part of the world could this be? Answer briefly."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Now look at this photo. Describe everything you can see in detail: the buildings, signs, people, vehicles, and lighting, and contrast it with the first image. Write several paragraphs."
+        }
+      },
+      {
+        "id": "v256-11",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "Describe the leaves in this photo in two or three sentences."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Here is another photo. Explain in several paragraphs how the landforms visible here were shaped by glaciers, pointing to specific features you can see."
+        }
+      },
+      {
+        "id": "v256-12",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "Roughly how many calories might this be? Answer briefly."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Now this one. Explain in several paragraphs why the leaves of this plant have holes and splits, and what that tells you about its natural habitat."
+        }
+      }
+    ],
+    "512": [
+      {
+        "id": "v512-01",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "Describe this scene briefly, in two or three sentences."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Now look at this photo. Write a thorough, multi-section analysis of this landscape with headings for geology, glaciation, vegetation zones, weather and light, and human presence, pointing to specific details you can see. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-02",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "Describe the weather and light in this photo in two or three sentences."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Here is another photo. Write a detailed, multi-section care manual for the plant shown here, with sections on light, watering, soil and potting, humidity, feeding, pests, and propagation. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-03",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "Does this plant look healthy? Answer briefly."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Now this one. Write a thorough food photographer's analysis of this image with sections on lighting, the dark background, composition, styling tricks, and how to reproduce the look. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-04",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "Describe how this dish is plated, in two or three sentences."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Now this one. Write a thorough photographer's breakdown of this image with sections on composition, exposure and dynamic range, color, the HDR look, and how you would reshoot it. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-05",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "What time of day does this look like, and what gives it away? Keep it to two or three sentences."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Now look at this photo. Write a thorough, multi-section botanical description of this plant with headings for leaf morphology, fenestration, stem and growth habit, color and health, and native ecology. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-06",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "Which part of the world could this be? Answer briefly."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Here is another photo. Write a detailed, multi-section recipe guide to recreating the dish in this photo, with sections on ingredients, the patty, the bun, toppings and sauces, cooking technique, and assembly. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-07",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "Describe the leaves in this photo in two or three sentences."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Here is a different photo. Write a detailed, multi-section essay on how advertising shapes the public space shown here, covering the visible billboards, their design, the economics of the location, and the effect on visitors. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-08",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "Roughly how many calories might this be? Answer briefly."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Now this one. Write a thorough plan for a three-day trek through the area in this photo, with sections for the route, the daily schedule, gear, safety and weather, food, and photography opportunities. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-09",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "Where do you think this photo was taken? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Now look at this photo. Write a thorough, multi-section analysis of this dish with headings for each visible component, cooking techniques, flavor and texture, presentation, and the history of the dish. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-10",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "What kind of landscape is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Now look at this photo. Write a thorough, multi-section analysis of this urban scene with headings for architecture, signage and advertising, people and traffic, lighting and color, and what the scene says about city life. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-11",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "What plant is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Here is another photo. Write a detailed, multi-section field guide to the alpine environment shown here, with sections on the rock formations, snow and ice, the plants and animals likely to live here, and how the area changes through the seasons. Aim for at least 700 words."
+        }
+      },
+      {
+        "id": "v512-12",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "What food is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Now this one. Write a thorough interior-design guide built around the plant in this photo, with sections on placement, pots and stands, lighting, companion plants, and styling in different kinds of rooms. Aim for at least 700 words."
+        }
+      }
+    ],
+    "1024": [
+      {
+        "id": "v1024-01",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "What time of day does this look like, and what gives it away? Keep it to two or three sentences."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Now look at this photo. Write a comprehensive article of at least 1,200 words about the landscape shown, with at least seven sections: an overview of the scene, the geology of the peaks, glacial history, the valley and lake, vegetation zones by altitude, alpine wildlife, and how climate change is affecting regions like this. Refer to specific details you can see and develop every section fully."
+        }
+      },
+      {
+        "id": "v1024-02",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "Which part of the world could this be? Answer briefly."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Here is another photo. Write an exhaustive care and propagation manual of at least 1,200 words for the plant in this image, with sections on light, watering schedules, soil mixes, repotting, fertilizing, humidity, supports and training, pests and diseases, and propagation by cuttings and air layering."
+        }
+      },
+      {
+        "id": "v1024-03",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "Describe the leaves in this photo in two or three sentences."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Now this one. Write an in-depth food-styling and photography guide of at least 1,200 words using this image as the example, with sections on the lighting setup, the black background, lens and angle choices, styling tricks that keep food looking fresh, color and contrast, and editing."
+        }
+      },
+      {
+        "id": "v1024-04",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "Roughly how many calories might this be? Answer briefly."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Now this one. Write a comprehensive photography tutorial of at least 1,200 words that uses this image as its case study, with sections on HDR technique, bracketing, tripod work in crowds, composition with leading lines, color grading, handling mixed light sources, and post-processing steps."
+        }
+      },
+      {
+        "id": "v1024-05",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "Where do you think this photo was taken? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Now look at this photo. Write a comprehensive botanical article of at least 1,200 words about the plant shown, with at least seven sections: identification, leaf anatomy and fenestration, growth habit and aerial roots, native habitat, cultivation history, care requirements, and common problems with their fixes. Refer to specific details in the photo."
+        }
+      },
+      {
+        "id": "v1024-06",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "What kind of landscape is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Here is another photo. Write an exhaustive restaurant-style recipe of at least 1,200 words for recreating this dish, with sections on sourcing and grinding the meat, forming patties, baking the buns, preparing every topping and sauce, comparing cooking methods, assembly, and plating for a photo like this one."
+        }
+      },
+      {
+        "id": "v1024-07",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "What plant is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Here is a different photo. Write an in-depth urban-planning analysis of at least 1,200 words of the space in this image, with sections on street layout, pedestrian flows, vehicle traffic, safety, signage regulation, noise and light pollution, and how you would redesign it. Ground every section in visible details."
+        }
+      },
+      {
+        "id": "v1024-08",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "What food is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Now this one. Write an in-depth essay of at least 1,200 words on how people have lived in and used mountain landscapes like this one over the centuries, with sections on farming and grazing, settlements, trade routes, tourism, conservation, and the future, pointing to details in the photo wherever you can."
+        }
+      },
+      {
+        "id": "v1024-09",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "Describe this scene briefly, in two or three sentences."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Now look at this photo. Write a comprehensive article of at least 1,200 words about the dish shown, with at least seven sections: a detailed visual description, each component, the cooking science behind the patty, the bun, sauces and toppings, nutrition, and the cultural history of the dish. Refer to specific details you can see."
+        }
+      },
+      {
+        "id": "v1024-10",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "Describe the weather and light in this photo in two or three sentences."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Now look at this photo. Write a comprehensive article of at least 1,200 words about the place shown, with at least seven sections: a detailed description of the scene, the architecture, the history of the location, the economics of its advertising, the crowds and traffic, the experience at night, and its role in popular culture. Refer to specific details you can see."
+        }
+      },
+      {
+        "id": "v1024-11",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "Does this plant look healthy? Answer briefly."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Here is another photo. Write a comprehensive guidebook chapter of at least 1,200 words for visitors to an area like the one shown, with sections on getting there, the main viewpoints, hiking routes of different difficulty, mountain huts, seasons and weather, safety, local culture, and photography tips. Ground it in what is visible in the photo."
+        }
+      },
+      {
+        "id": "v1024-12",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "Describe how this dish is plated, in two or three sentences."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Now this one. Write an in-depth essay of at least 1,200 words on why plants like the one shown became icons of modern interior design, with sections on botany, the history of houseplant fashions, social media, the plant trade, sustainability, and how to style it. Use details from the photo throughout."
+        }
+      }
+    ],
+    "2048": [
+      {
+        "id": "v2048-01",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "Where do you think this photo was taken? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Now look at this photo. Write an exhaustive, book-chapter-length piece of at least 2,500 words about the landscape shown, with at least ten titled sections covering the visible scene in detail, plate tectonics and mountain building, rock types, glaciation, rivers and lakes, soils, vegetation zones, wildlife, weather and microclimates, human history, tourism, and climate change. Refer to specific details in the photo and keep writing until every section is fully developed."
+        }
+      },
+      {
+        "id": "v2048-02",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "What kind of landscape is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Here is another photo. Write an exhaustive houseplant course of at least 2,500 words built around the plant in this image, with at least ten sections covering the science of light, watering, soil chemistry, pots and drainage, fertilizer, humidity, temperature, pruning and training, propagation methods, troubleshooting yellow or brown leaves, and building a collection."
+        }
+      },
+      {
+        "id": "v2048-03",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "What plant is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Now this one. Write a long, richly detailed short story of at least 2,500 words about a late-night diner cook who becomes famous for the burger shown in this photo, told in at least eight titled parts, with vivid sensory details drawn from the image and a satisfying ending."
+        }
+      },
+      {
+        "id": "v2048-04",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "What food is this? Answer in two or three sentences."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Now this one. Write a long, richly detailed short story of at least 2,500 words set in the place shown in this photo, told in at least eight titled parts. Follow a street musician over one night as the crowds change around them, use vivid details from the image, and give the story a satisfying ending."
+        }
+      },
+      {
+        "id": "v2048-05",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "Describe this scene briefly, in two or three sentences."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Now look at this photo. Write an exhaustive, textbook-style chapter of at least 2,500 words about the plant shown, with at least ten titled sections: identification, taxonomy, leaf development and fenestration, roots and stems, flowering and fruit, native rainforest ecology, cultivation history, care, propagation, pests and diseases, and its cultural role. Refer to details in the photo and develop every section fully."
+        }
+      },
+      {
+        "id": "v2048-06",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "Describe the weather and light in this photo in two or three sentences."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Here is another photo. Write an exhaustive culinary course module of at least 2,500 words that teaches how to open a small burger restaurant whose signature item looks like the one in this photo, with at least ten sections: concept, menu design, sourcing, recipes, kitchen equipment, line workflow, food safety, pricing, staffing, marketing, and food photography."
+        }
+      },
+      {
+        "id": "v2048-07",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "Does this plant look healthy? Answer briefly."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Here is a different photo. Write an exhaustive urban-design study of at least 2,500 words of the space in this image, with at least ten sections: site description, history of the street grid, pedestrian plazas, traffic engineering, signage law, lighting and energy use, noise, public safety, economic impact, comparisons with other world squares, and a redesign proposal. Ground each section in visible details."
+        }
+      },
+      {
+        "id": "v2048-08",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "Describe how this dish is plated, in two or three sentences."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Now this one. Write a long, richly detailed short story of at least 2,500 words set in the landscape shown in this photo, told in at least eight titled parts. Follow a mountain guide and a stranger caught by a sudden change in the weather, use vivid descriptions drawn from the image, and give the story a satisfying ending."
+        }
+      },
+      {
+        "id": "v2048-09",
+        "turn1": {
+          "image": "times_square.jpg",
+          "question": "What time of day does this look like, and what gives it away? Keep it to two or three sentences."
+        },
+        "turn2": {
+          "image": "burger_512.jpg",
+          "question": "Now look at this photo. Write an exhaustive, book-chapter-length piece of at least 2,500 words about the dish shown, with at least ten titled sections: a detailed visual description, the history of the hamburger, beef and grinding, the science of searing, buns and baking, cheese, sauces, vegetables and toppings, regional styles around the world, nutrition, and the economics of burger restaurants. Refer to details you can see."
+        }
+      },
+      {
+        "id": "v2048-10",
+        "turn1": {
+          "image": "alps_panorama.jpg",
+          "question": "Which part of the world could this be? Answer briefly."
+        },
+        "turn2": {
+          "image": "times_square_512.jpg",
+          "question": "Now look at this photo. Write an exhaustive, book-chapter-length piece of at least 2,500 words about the place shown, with at least ten titled sections covering the scene in detail, the architecture, the history of the square, theater and entertainment, advertising and its economics, the crowds, crime and safety over the decades, the experience at night, its role in film and culture, and its future. Refer to specific details you can see."
+        }
+      },
+      {
+        "id": "v2048-11",
+        "turn1": {
+          "image": "monstera.jpg",
+          "question": "Describe the leaves in this photo in two or three sentences."
+        },
+        "turn2": {
+          "image": "alps_panorama_512.jpg",
+          "question": "Here is another photo. Write an exhaustive, multi-chapter travel guide of at least 2,500 words for a region like the one in this photo, with at least ten sections: geography, getting there, where to stay, day hikes, multi-day treks, mountain huts, winter sports, food and local culture, safety and mountain rescue, photography, responsible travel, and a sample itinerary. Develop every section fully."
+        }
+      },
+      {
+        "id": "v2048-12",
+        "turn1": {
+          "image": "burger.jpg",
+          "question": "Roughly how many calories might this be? Answer briefly."
+        },
+        "turn2": {
+          "image": "monstera_512.jpg",
+          "question": "Now this one. Write a long, richly detailed short story of at least 2,500 words in which the plant shown in this photo is the silent witness to the lives of a family across thirty years, told in at least eight dated parts, with vivid sensory detail drawn from the image and a satisfying ending."
+        }
+      }
+    ]
+  }
+}

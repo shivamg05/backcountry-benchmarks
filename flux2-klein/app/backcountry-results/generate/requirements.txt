@@ -1,0 +1,6 @@
+# The versions this result was measured with, on Apple Silicon.
+backcountry-loader==0.2.1
+mflux==0.24.0
+mlx==0.32.5
+mlx-metal==0.32.5
+pillow==13.0.0

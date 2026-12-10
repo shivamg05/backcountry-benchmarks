@@ -1,0 +1,10 @@
+# Written by `backcountry init`. Edit any line, then: backcountry check backcountry.yaml
+model: .backcountry/backcountry_model.py
+tolerance:      exact             # exact (bit-identical) | default (rounding within each type's limit)
+hours:          12                # hours the AI agent works on it (backcountry start --hours overrides)
+state_retained: false             # true if your function tends to be run several times back to back with state kept between the calls (a chat that keeps its conversation, a cache that grows): it is then tested as sessions of calls with that state carried, not as separate calls
+sizes:                          # one call made at each (re-run init after changing how the app calls it)
+  - {size: 1024}
+  - {size: 512}
+request:        {prompt: "A cozy cabin in a snowy pine forest at dusk, warm light in the windows, photorealistic", size: "1024", seed: "42"}  # the one request the search makes: typed at init, or the one your app's server got
+seed:           381149534         # this job's random draws (sizes between yours, unseen sizes, inputs); keep it to repeat the job

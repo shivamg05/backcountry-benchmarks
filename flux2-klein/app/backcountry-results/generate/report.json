@@ -1,0 +1,618 @@
+{
+ "legend": {
+  "model_level": "the inference-loop search (identical: output): every attempt at a new inference loop with its verdict (failed, not_faster, slower, rejected_by_review, accepted), the models listed beside the model (assets), the exact-rows probe, and the final check of the best loop against the job's default (identical tokens at several conversation and reply lengths, then the speedup on held-out inputs)",
+  "check_optimizations_for": "per scope and kernel, the range of the named dim it also runs at (checked at every size there), why others do not, and whole-model timings at the recorded serve sizes",
+  "target_workload": "the workload nominated before timing; its whole-model win must repeat before installation",
+  "timing_case": "the captured input case behind this hypothesis's local kernel timings",
+  "timing_workload": "the workload behind a region's recorded shipped-kernel speedup",
+  "model_ratios": "per-workload products of incremental model ratios; diagnostic estimates, not final measurements",
+  "p": "share of one step this region costs, all copies together, per workload",
+  "T_orig_ms": "library time for all copies, per workload, from pricing",
+  "T_rep_ms": "library time for one copy, per workload, from pricing",
+  "roofline_ms": "estimated ideal cost of one copy from boundary traffic and arithmetic",
+  "s_max": "optimistic headroom estimate: library time divided by estimated ideal cost",
+  "bound": "estimated limiting resource: memory, known compute, or launch; custom arithmetic may be unknown",
+  "s": "speedup shipped: the library's time over the shipped kernel's, both from the kernel's own ship clock",
+  "region_ms": "the kernel's time for one pass of one copy, from the ship clock",
+  "library_ms": "the library's time for the same pass, measured beside it",
+  "win_ms": "library_ms minus region_ms; positive means the kernel is faster",
+  "sigma_ms": "uncertainty of win_ms; a ship needs a win past three of these",
+  "stranded": "regions dropped before the search, grouped by reason",
+  "steps_per_sample": "dependent model steps in one timed sample of the step clock; more than one when a step is too short to bring the GPU clock up on its own",
+  "min_win_ms": "the least a region win had to save per step on this workload: 1% of the step, at most constants.min_win_ms; the three-sigma rule decides the rest",
+  "speedup_vs_plain": "under the compiled baseline: the finished model against plain eager MLX, paired in one window at the end of the job; compile's own gain is included, since the model runs compiled",
+  "speedup_vs_compiled": "under the plain baseline: the finished model (eager plus its kernels) against the untouched model under mx.compile, measured the same way; under 1 means compile alone is faster",
+  "plain_win_confirmed": "whether that comparison resolved a win past two sigma (compiled_win_confirmed likewise)",
+  "plain_loss_confirmed": "whether it resolved a loss (compiled_loss_confirmed likewise)",
+  "measured_compute_gflops": "the plain-matmul rate per dtype clocked in the region's own pricing window; the compute term of its estimated limit divides the region's flops by it",
+  "close_rule": "why a region's search ended: its budget or the job's is spent, the operator asked to finish, or no discernible headroom (launch-bound, head unmoved by the last two attempts, the last three kernels each within one sigma of the launch floor clocked beside them)",
+  "constants.openers_per_region": "how many attempts a region's widening round holds at most, each an opener written against the scaffold from a different agent-generated direction; limited by the remaining attempt budget",
+  "delivery": "how a kernel installs at the region's scope, per workload: direct, graph (the scope compiled with the cut inserted) or replay",
+  "library_arm": "what the region's clocks ran the library as, per workload: plain ops, or one compiled graph where graph delivery compiles the scope",
+  "baseline.clocks_ms.compiled": "under library inference: the model with its outermost compilable scopes compiled and empty, the baseline unless the manifest asks for plain",
+  "final.delivery": "under a plain baseline: the untouched model against the installed scopes compiled with no kernel, and that against the patched model"
+ },
+ "written_at": "2026-12-08T06:55:58+0000",
+ "machine": {
+  "chip": "Apple M4",
+  "memory_bytes": 25769803776,
+  "os": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.16",
+  "mlx": "0.32.5"
+ },
+ "env": {
+  "MLX_MAX_OPS_PER_BUFFER": null,
+  "MLX_MAX_MB_PER_BUFFER": null,
+  "MTL_SHADER_VALIDATION": null,
+  "MTL_SHADER_VALIDATION_REPORT_TO_STDERR": null,
+  "MTL_CAPTURE_ENABLED": null
+ },
+ "manifest": "/Users/ec2-user/flux/app/runs/2026-12-08_01-58-49-199236/manifest.yaml",
+ "constants": {
+  "min_win_ms": 0.03,
+  "min_win_share": 0.01,
+  "budget_per_region": 12,
+  "budget_total": 36,
+  "seed": 381149534,
+  "openers_per_region": 4,
+  "clock_pairs": 32,
+  "price_pairs": 8,
+  "ship_pairs": 20,
+  "model_min_gain_pct": 0.0,
+  "model_confidence_sigma": 2.0,
+  "model_regression_sigma": 3.0,
+  "model_confirmation_comparisons": 1,
+  "final_benchmark": {
+   "steps": 1,
+   "pairs": 4,
+   "warmup_steps": 3
+  },
+  "numeric_policy": "exact_preserving_baseline_tolerance_changing",
+  "tolerances": null,
+  "tolerance_defaults": {
+   "float64": [
+    1e-05,
+    1e-06
+   ],
+   "float32": [
+    1e-05,
+    1e-06
+   ],
+   "float16": [
+    0.01,
+    0.02
+   ],
+   "bfloat16": [
+    0.02,
+    0.04
+   ]
+  },
+  "duty_idle_factor": 2.0,
+  "pacing": {
+   "policy": "no rest without pressure",
+   "full_speed_ms": [
+    96.917,
+    96.979
+   ],
+   "peak_die_c": 74.0,
+   "tripped": null,
+   "cooldown_s": null
+  },
+  "gpu_evaluation_timeout_s": 10.0,
+  "single_group_element_limit": 1048576,
+  "single_group_scaffold_work_limit": 16777216,
+  "defaulted": [
+   "use_library_inference",
+   "range",
+   "tolerances",
+   "baseline"
+  ],
+  "inputs": "random",
+  "use_library_inference": false,
+  "app_run": true,
+  "measurement": {
+   "kind": "app_run",
+   "generated_tokens": null,
+   "baseline": "compiled"
+  },
+  "checkpoint_pins": [],
+  "state_left_out": [],
+  "numbers_compared": [
+   "given[*][*]['seed']",
+   "given[*][*]['size']"
+  ],
+  "output_repeats": true,
+  "against_itself": {
+   "verdict": "not_faster",
+   "speedup": 0.9998273506963422,
+   "requests": 24,
+   "mode": "one at a time",
+   "seconds": 2761.4,
+   "left_out": []
+  },
+  "agent_helpers": {
+   "model": "",
+   "listed": [],
+   "note": "the model is not in the helper table: no helper model"
+  }
+ },
+ "baseline": {
+  "requested": "compiled",
+  "choice": "plain",
+  "compiled_available": false,
+  "clocks_ms": {},
+  "reason": "a marked function runs as the app calls it, with no compile around the whole call"
+ },
+ "peaks": {},
+ "session": {
+  "status": "complete",
+  "stage": "timing the app with and without the stored result, loaded as your app loads it",
+  "idled_s": 0.0,
+  "stored_sha256": "0d4fba74293bf36e2a5619efc09580ba107027805b9ac5f6027985f674abd35f",
+  "artifact": "/Users/ec2-user/flux/app/runs/2026-12-08_01-58-49-199236/artifact"
+ },
+ "step_ms": {},
+ "regions": [],
+ "hypotheses": [],
+ "accepted": [],
+ "pricing": [],
+ "stranded": [],
+ "coverage": {},
+ "final": {},
+ "model_level": {
+  "budget": 1,
+  "attempts": 1,
+  "accepted": [
+   0
+  ],
+  "assets_listed": [],
+  "steps": 1,
+  "probe": null,
+  "profile": {
+   "run_ms": 40809.92,
+   "outside_model_calls_ms": 40809.92,
+   "calls": [],
+   "parts": [
+    "model"
+   ],
+   "note": "each call timed with a wait after it; overlap is not shown"
+  },
+  "default_profile": {
+   "run_ms": 45823.16,
+   "outside_model_calls_ms": 44588.6,
+   "calls": [
+    {
+     "call": "text_encoder",
+     "inputs": "[1, 512] int64, [1, 512] int64",
+     "rows": 512,
+     "count": 1,
+     "offsets": null,
+     "ms_each": 1234.561,
+     "share_of_run": 0.027
+    }
+   ],
+   "parts": [],
+   "note": "each call timed with a wait after it; overlap is not shown; not timed, called inside a compiled function (its time is in outside_model_calls_ms): transformer"
+  },
+  "conversation": false,
+  "text": false,
+  "tokenizer": null,
+  "history": [
+   {
+    "attempt": 0,
+    "change": "submitted candidate",
+    "hypothesis": "written outside the job and submitted with BACKCOUNTRY_CANDIDATE: /Users/ec2-user/flux/recover/best.py",
+    "source_key": "15dbf9ffbed0bc53",
+    "memory_outside": {
+     "written_now_gb": 18.582,
+     "written_peak_gb": 18.963,
+     "rewrite_now_gb": 18.54,
+     "rewrite_peak_gb": 20.973
+    },
+    "speedup_vs_best": 1.1207723230412479,
+    "best_ms": 29687.514551995264,
+    "candidate_ms": 26560.291916255665,
+    "separate": {
+     "mode": "one at a time",
+     "kinds": {
+      "own": {
+       "requests": 24,
+       "speedup": 1.1204,
+       "a_ms": 29686.06,
+       "b_ms": 26555.09
+      }
+     },
+     "compared": 24,
+     "requests": 48,
+     "loads": 7,
+     "reloads": 5,
+     "load_s": 981.9,
+     "reload_s": 701.4,
+     "seconds": 2251.8,
+     "sigma_ms": 593.4647333925459,
+     "n": 12,
+     "memory": {
+      "one_child_peak_gb": 20.95,
+      "room_gb": 10.41,
+      "needed_for_both_gb": 28.34,
+      "forced": null,
+      "b_now_gb": 18.54,
+      "b_peak_gb": 20.973,
+      "a_now_gb": 18.582,
+      "a_peak_gb": 18.963
+     }
+    },
+    "verdict": "accepted",
+    "review": "The rewrite recomputes everything on each call. It uses fused kernels that mirror MLX's own GEMM and elementwise rounding, and it skips work only when that is exact: all-masked key blocks and text rows the model discards. Its only caches are compiled kernels keyed by shape, with no input-keyed result caching or benchmark detection, and I cannot name a concrete input where the outputs would differ."
+   }
+  ],
+  "reply_tokens": null,
+  "final": {
+   "ok": true,
+   "speedup": 1.126225352214875,
+   "default_ms": 13871.300718499697,
+   "best_ms": 12316.924895756529,
+   "sigma_ms": 6.975324419890695,
+   "n": 12,
+   "cases": [
+    {
+     "context": null,
+     "steps": 1,
+     "sets": 6,
+     "ok": true
+    }
+   ],
+   "inputs": 24,
+   "kinds_of_text": null,
+   "inputs_note": "no sized argument of the function is text: its inputs are the app's own values at each size; `prompt`, `seed` (which change the output, not the work) vary from request to request",
+   "tolerance": "exact",
+   "scores_compared": false,
+   "context": null,
+   "steps": 1,
+   "check_calls": [
+    {},
+    {}
+   ],
+   "made_for": "58fe139458f3b95876416b929a0740ebe7984657c9bf4f39d3b9f9d1dac41019",
+   "run_py_sha256": "598cb7f03dae9f57f0e597b7daba390fc4815d06ffa58fb978a5585959f24115",
+   "separate": {
+    "mode": "one at a time",
+    "kinds": {
+     "own": {
+      "requests": 24,
+      "speedup": 1.1264,
+      "a_ms": 13869.08,
+      "b_ms": 12311.73
+     }
+    },
+    "compared": 24,
+    "requests": 48,
+    "loads": 7,
+    "reloads": 5,
+    "load_s": 770.7,
+    "reload_s": 550.5,
+    "seconds": 1319.5,
+    "memory": {
+     "one_child_peak_gb": 18.95,
+     "room_gb": 9.41,
+     "needed_for_both_gb": 25.84,
+     "forced": null,
+     "b_now_gb": 18.554,
+     "b_peak_gb": 18.951,
+     "a_now_gb": 18.553,
+     "a_peak_gb": 18.801
+    },
+    "breakdown": {
+     "requests": 24,
+     "speedup": 1.1264,
+     "dimensions": [
+      {
+       "name": "size",
+       "unit": "",
+       "low": 512,
+       "high": 512
+      }
+     ]
+    }
+   },
+   "memory_outside": {
+    "written_now_gb": 18.553,
+    "written_peak_gb": 18.801,
+    "rewrite_now_gb": 18.554,
+    "rewrite_peak_gb": 18.951
+   },
+   "sigma_log": 0.000436,
+   "time_weighted": {
+    "speedup": 1.1263,
+    "log_gain": 0.118971,
+    "sigma_log": 0.00024,
+    "held": 2
+   }
+  },
+  "run_py": "runs/2026-12-08_01-58-49-199236/run.py",
+  "source": "# target: /Users/ec2-user/flux/app/runs/2026-12-08_01-58-49-199236/app/flux_app.py:generate\n# written as: 81ec6e38afa85426\n\"\"\"Faster generate for FLUX.2 Klein 4B.\n\nIt computes exactly what Flux2Klein.generate_image computes, op for op, and returns the same bits.\nWhat changes is how some of those ops are run on the GPU:\n\n1. Transformer, q/k path: the per-head RMSNorm (float32) + RoPE chain, which MLX runs as ~10 separate\n   memory-bound kernels per attention layer, is one Metal kernel doing the same float32 arithmetic.\n2. Transformer, matmuls with an elementwise neighbour: the matmul runs on MLX's own steel GEMM code\n   (MLX's headers, instantiated through mx.fast.metal_kernel) and the neighbouring elementwise ops are\n   applied to its output tile before it is stored, with the same bf16 roundings MLX applies:\n     - up-projection + SwiGLU          (silu(x1) * x2 of the two halves of the projection)\n     - attention output projection reading the attention result in its [B, H, L, D] layout\n       (no transpose / concatenate copy) and adding the gated residual  (res + gate * y)\n     - feed-forward down-projection + gated residual\n     - q, k, v projections of one input as one launch (three weights, three outputs); the text\n       encoder's q/k/v and gate/up projections (+ silu * up) use the same kernels\n   Used only where the original matmul runs MLX's regular steel GEMM (not its split-K kernel for small\n   outputs) and the rows fill whole tiles; see _tiles.\n   The last single block computes its per-row work (q, attention rows, MLP, output projection) only for\n   the image rows, the only rows the transformer returns (see _single_block).\n3. The text encoder's forward pass and the transformer step are mx.compile'd once (setup) instead of\n   being traced again on every call; the text-conditioning projection (context_embedder), which does\n   not depend on the step, is computed once per call instead of once per step.\n4. VAE decode: the same strip decoder ops, without the ~360 intermediate mx.eval round trips, each\n   layer mx.compile'd; GroupNorm statistics, GroupNorm apply + SiLU + conv padding, and the upsampler's\n   nearest-neighbour + padding copies each run as one Metal kernel doing the same float32/bf16 ops in the\n   same order; the per-strip bias (+ residual) adds write directly into the joined layer output instead\n   of into per-strip arrays that are then concatenated.\n5. Text encoder: attention skips the trailing key blocks that are entirely padding (all -inf in the\n   mask), which contribute exactly nothing to MLX's online softmax.\n\nAnything outside the default configuration (quantized / LoRA / other decoders, shapes the fused kernels\ndo not tile) runs mflux's / MLX's own code path.\n\"\"\"\n\nimport os\nimport re\n\nimport mlx.core as mx\nimport numpy as np\nfrom mlx import nn\nfrom mflux.models.common.config.config import Config\nfrom mflux.models.common.config.model_config import ModelConfig\nfrom mflux.models.common.vae.block_decoder import VAEBlockDecoder\nfrom mflux.models.flux2.model.flux2_text_encoder.prompt_encoder import Flux2PromptEncoder\nfrom mflux.models.flux2.model.flux2_text_encoder.qwen3_text_encoder import Qwen3TextEncoder\nfrom mflux.models.flux2.model.flux2_transformer.feed_forward import Flux2FeedForward, Flux2SwiGLU\nfrom mflux.models.flux2.model.flux2_vae.vae import Flux2VAE\nfrom mflux.utils.image_util import ImageUtil\n\n_BF16 = mx.bfloat16\n\n# ---------------------------------------------------------------------------------------------\n# 1. Fused q/k RMSNorm + RoPE (+ V gather) kernel.\n#\n# The original, per attention layer (AttentionUtils.process_qkv + apply_rope_bshd):\n#     q = norm_q(q.astype(float32)).astype(bf16)            # nn.RMSNorm -> mx.fast.rms_norm, axis 128\n#     (same for k), [double blocks: concatenate txt|img along the sequence]\n#     q_f = q.astype(float32); out0 = re*cos + (-im)*sin; out1 = im*cos + re*sin; -> bf16\n#\n# mx.fast.rms_norm on a 128-wide float32 row runs one simdgroup per row: lane i owns elements\n# 4i..4i+3, accumulates x*x sequentially in float, reduces with simd_sum, takes\n# metal::precise::rsqrt(sum/128 + eps), and writes w * (x * inv) (weight promoted to float32).\n# The kernel below does exactly that, rounds to bf16 (the .astype(bf16)), widens back to float\n# (the rope's .astype(float32)), applies the rope products and sums with FMA contraction disabled\n# (MLX's elementwise kernels evaluate a*b + c*d as two rounded products and a rounded sum), and\n# rounds to bf16. V is only copied (bit-for-bit) into the [B, H, L, D] layout, which is what\n# the original's transpose/concatenate produce. Checked bit-for-bit against the original ops.\n# ---------------------------------------------------------------------------------------------\n\n_QK_HEADER = \"\"\"\n#include <metal_simdgroup>\n#pragma METAL fp contract(off)\n\"\"\"\n\n_QK_SOURCE = \"\"\"\n    uint gid = thread_position_in_grid.x;\n    uint lane = gid & 31;\n    uint row = gid >> 5;\n    const uint HL = NH * LT;\n    if (row >= 3 * HL) return;\n    uint which = row / HL;            // 0 = q, 1 = k, 2 = v\n    uint rem = row - which * HL;\n    uint h = rem / LT;                // head\n    uint l = rem - h * LT;            // token in the joint (txt | img) sequence\n    bool is_txt = l < LTXT;\n    const device bfloat16_t* src;\n    uint off;\n    if (which == 0) { src = is_txt ? qt : qi; off = is_txt ? OFF_QT : OFF_QI; }\n    else if (which == 1) { src = is_txt ? kt : ki; off = is_txt ? OFF_KT : OFF_KI; }\n    else { src = is_txt ? vt : vi; off = is_txt ? OFF_VT : OFF_VI; }\n    uint srow = is_txt ? l : l - LTXT;\n    uint stride = is_txt ? STRIDE_T : STRIDE_I;\n    uint d = lane * 4;\n    const device bfloat16_t* p = src + (size_t)srow * stride + off + h * 128 + d;\n    size_t oidx = ((size_t)(h * LT + l)) * 128 + d;\n    if (which == 2) {\n        vo[oidx + 0] = p[0]; vo[oidx + 1] = p[1]; vo[oidx + 2] = p[2]; vo[oidx + 3] = p[3];\n        return;\n    }\n    float x0 = float(p[0]), x1 = float(p[1]), x2 = float(p[2]), x3 = float(p[3]);\n    float acc = 0.0f;\n    acc += x0 * x0; acc += x1 * x1; acc += x2 * x2; acc += x3 * x3;\n    acc = simd_sum(acc);\n    float inv = metal::precise::rsqrt(acc / 128.0f + EPS);\n    const device float* w = (which == 0) ? (is_txt ? wq_t : wq_i) : (is_txt ? wk_t : wk_i);\n    float n0 = float(bfloat16_t(w[d + 0] * (x0 * inv)));\n    float n1 = float(bfloat16_t(w[d + 1] * (x1 * inv)));\n    float n2 = float(bfloat16_t(w[d + 2] * (x2 * inv)));\n    float n3 = float(bfloat16_t(w[d + 3] * (x3 * inv)));\n    uint ci = l * 64 + lane * 2;\n    float c0 = cosv[ci], s0 = sinv[ci], c1 = cosv[ci + 1], s1 = sinv[ci + 1];\n    float o0 = n0 * c0 + (-n1) * s0;\n    float o1 = n1 * c0 + n0 * s0;\n    float o2 = n2 * c1 + (-n3) * s1;\n    float o3 = n3 * c1 + n2 * s1;\n    device bfloat16_t* o = (which == 0) ? qo : ko;\n    o[oidx + 0] = bfloat16_t(o0); o[oidx + 1] = bfloat16_t(o1);\n    o[oidx + 2] = bfloat16_t(o2); o[oidx + 3] = bfloat16_t(o3);\n\"\"\"\n\n_QK_INPUTS = [\"qt\", \"kt\", \"vt\", \"qi\", \"ki\", \"vi\", \"wq_t\", \"wk_t\", \"wq_i\", \"wk_i\", \"cosv\", \"sinv\"]\n_kernels = {}\n\n\ndef _qkv_kernel(**consts):\n    key = (\"qkv\",) + tuple(sorted(consts.items()))\n    k = _kernels.get(key)\n    if k is None:\n        defs = \"\".join(f\"#define {name} {value}\\n\" for name, value in key[1:])\n        name = \"flux_qk_norm_rope_\" + \"_\".join(f\"{n}{v}\" for n, v in key[1:]).replace(\".\", \"p\").replace(\"-\", \"m\")\n        k = mx.fast.metal_kernel(name=name, input_names=_QK_INPUTS, output_names=[\"qo\", \"ko\", \"vo\"],\n                                 source=_QK_SOURCE, header=_QK_HEADER + defs)\n        _kernels[key] = k\n    return k\n\n\ndef _qkv_norm_rope(heads, srcs_txt, srcs_img, layout_t, layout_i, n_txt, n_img, norms_t, norms_i, cos, sin, eps):\n    \"\"\"q, k (normed + roped, bf16) and v as [1, heads, n_txt + n_img, 128].\n    layout_* = (row stride, q column offset, k column offset, v column offset) of the txt / img sources.\"\"\"\n    L = n_txt + n_img\n    # A zero-row source would be bound as a `constant` buffer (and fail to compile); the kernel never\n    # reads the txt sources when n_txt == 0 (or the img ones when n_img == 0), so pass the other set.\n    if n_txt == 0:\n        srcs_txt, layout_t, norms_t = srcs_img, layout_i, norms_i\n    elif n_img == 0:\n        srcs_img, layout_i, norms_i = srcs_txt, layout_t, norms_t\n    kern = _qkv_kernel(NH=heads, LT=L, LTXT=n_txt, STRIDE_T=layout_t[0], STRIDE_I=layout_i[0],\n                       OFF_QT=layout_t[1], OFF_KT=layout_t[2], OFF_VT=layout_t[3],\n                       OFF_QI=layout_i[1], OFF_KI=layout_i[2], OFF_VI=layout_i[3],\n                       EPS=repr(float(eps)) + \"f\")\n    f32 = mx.float32\n    inputs = [*srcs_txt, *srcs_img,\n              norms_t[0].weight.astype(f32), norms_t[1].weight.astype(f32),\n              norms_i[0].weight.astype(f32), norms_i[1].weight.astype(f32), cos, sin]\n    shape = (1, heads, L, 128)\n    return kern(inputs=inputs, grid=(3 * heads * L * 32, 1, 1), threadgroup=(256, 1, 1),\n                output_shapes=[shape] * 3, output_dtypes=[_BF16] * 3)\n\n\n# ---------------------------------------------------------------------------------------------\n# 2. Fused matmuls on MLX's steel GEMM.\n#\n# nn.Linear (no bias) is x @ W.T, which MLX runs with its steel GEMM kernel. Each output element of\n# that kernel is one float32 accumulator updated by 8x8 simdgroup multiply-accumulates over K in\n# ascending order, 8 at a time; the tile shape only decides which outputs a threadgroup owns and how\n# the K slices are staged through threadgroup memory, never the order of the K sum. So any tiling of\n# the same GEMMKernel gives the same float32 accumulators, and rounding them to bf16 gives exactly\n# x @ W.T. The kernels below are not a re-implementation: they instantiate MLX's own GEMMKernel /\n# BlockLoader / BlockMMA templates (steel/gemm/*.h of the installed MLX, read at import) and run the\n# loop of MLX's aligned-shape gemm kernel (load A and B tiles, mma, advance), with three changes that\n# do not touch the arithmetic of the dot products:\n#   - where A comes from: A may be the attention output in its [1, H, L, 128] layout (row l of the\n#     [L, H*128] matrix the original builds with transpose+reshape is O[:, :, l, :]); a K slice of 16\n#     never crosses a head, so the loader just reads 16 contiguous values of one head. For the single\n#     blocks the K range continues into a second matrix (the original concatenates [attn, mlp]).\n#   - which rows of W are staged: for the SwiGLU projections a 64-wide output tile is made of 32 rows of\n#     the gate half and the 32 matching rows of the up half of W (the original computes the full\n#     projection and splits it); each output element is still the dot product of one row of x with\n#     one row of W. The text encoder's MLP has separate gate / up weights: same tile, two pointers.\n#     For q/k/v projections that share an input (_mm3), each 64-column tile reads its rows from one of\n#     the three weights and stores into that weight's own output: three ordinary matmuls, one launch.\n#   - what is done with the accumulator: it is rounded to bf16 (as the original's matmul output) and then\n#     the original's next elementwise ops are applied with bf16 roundings at the same places:\n#       gated residual:  res + gate * y              (bf16 multiply, then bf16 add)\n#       SwiGLU:          (x1 * sigmoid(x1)) * x2     (nn.silu = x * sigmoid(x); sigmoid is MLX's\n#                                                     Sigmoid functor from unary_ops.h, copied below)\n# FMA contraction is disabled so that no multiply-add is fused where MLX rounds in between. Every\n# variant was checked bit-for-bit against the original op chain. They are used only when M and N are\n# multiples of 64 and K of 16 (the aligned tiles of MLX's kernel need no edge handling); other shapes\n# run the original ops.\n# ---------------------------------------------------------------------------------------------\n_STEEL_FILES = [\"defines.h\", \"utils/type_traits.h\", \"utils/integral_constant.h\", \"utils.h\",\n                \"gemm/transforms.h\", \"gemm/loader.h\", \"gemm/mma.h\", \"gemm/params.h\", \"gemm/gemm.h\"]\n\n\ndef _steel_header():\n    root = os.path.join(os.path.dirname(mx.__file__), \"include\", \"mlx\", \"backend\", \"metal\", \"kernels\", \"steel\")\n    out = [\"#include <metal_simdgroup>\", \"#include <metal_simdgroup_matrix>\", \"#include <metal_stdlib>\"]\n    for f in _STEEL_FILES:\n        with open(os.path.join(root, f)) as fh:\n            src = fh.read()\n        # the files include each other by MLX-internal paths; their contents are concatenated in order instead\n        src = re.sub(r'^\\s*#include.*$', '', src, flags=re.M)\n        out.append(re.sub(r'^\\s*#pragma once.*$', '', src, flags=re.M))\n    return \"\\n\".join(out) + \"\\nusing namespace mlx::steel;\\n\" + \"\"\"\n#pragma METAL fp contract(off)\n// MLX's Sigmoid (mlx/backend/metal/kernels/unary_ops.h)\nstruct FSigmoid {\n  template <typename T>\n  T operator()(T x) thread {\n    auto y = 1 / (1 + metal::precise::exp(metal::abs(x)));\n    return (x < 0) ? y : 1 - y;\n  }\n};\n\"\"\"\n\n\n_GEMM_BODY = \"\"\"\n  constexpr int BM = G_BM, BN = G_BN, BK = G_BK, WM = G_WM, WN = G_WN;\n  using gemm_kernel = GEMMKernel<bfloat16_t, bfloat16_t, BM, BN, BK, WM, WN, false, true, true, true, float>;\n  using loader_a_t = typename gemm_kernel::loader_a_t;\n  using loader_b_t = typename gemm_kernel::loader_b_t;\n  using mma_t = typename gemm_kernel::mma_t;\n  constexpr short PADB = 16 / sizeof(bfloat16_t);\n  using loader_bh_t = BlockLoader<bfloat16_t, BN / 2, BK, BK + PADB, 1, WM * WN * 32>;\n  uint3 tid = threadgroup_position_in_grid;\n  ushort sgid = simdgroup_index_in_threadgroup;\n  ushort slid = thread_index_in_simdgroup;\n  threadgroup bfloat16_t As[gemm_kernel::tgp_mem_size_a];\n  threadgroup bfloat16_t Bs[gemm_kernel::tgp_mem_size_b];\n  const int c_row = tid.y * BM;\n  const int c_col = tid.x * BN;\n  thread mma_t mma_op(sgid, slid);\n\n#if G_A_MODE == 0\n  thread loader_a_t loader_a(A + size_t(c_row) * G_K, G_K, As, sgid, slid);\n#else\n  // head-major attention output: element (row l, col h*128 + d) is O[h, ROFF + l, d]\n  thread loader_a_t loader_a(A + size_t(G_ROFF + c_row) * 128, 128, As, sgid, slid);\n#if G_KA < G_K\n  thread loader_a_t loader_a2(A2 + size_t(c_row) * (G_K - G_KA), G_K - G_KA, As, sgid, slid);\n#endif\n#endif\n\n#if G_B_MODE == 0\n  thread loader_b_t loader_b(B + size_t(G_WOFF + c_col) * G_K, G_K, Bs, sgid, slid);\n#elif G_B_MODE == 2\n  // three weights side by side ([W1; W2; W3] without building it): a 64-column tile lies in one of them\n  // and is stored to that weight's own output (D, D2, D3 of widths N1, N2, N - N1 - N2)\n  const bool in1 = c_col < G_N1, in2 = !in1 && c_col < G_N1 + G_N2;\n  const int wcol = in1 ? c_col : (in2 ? c_col - G_N1 : c_col - G_N1 - G_N2);\n  const device bfloat16_t* Bsel = in1 ? B : (in2 ? B2 : B3);\n  device bfloat16_t* Dsel = in1 ? D : (in2 ? D2 : D3);\n  const int ldd = in1 ? G_N1 : (in2 ? G_N2 : G_N - G_N1 - G_N2);\n  thread loader_b_t loader_b(Bsel + size_t(wcol) * G_K, G_K, Bs, sgid, slid);\n#elif G_B_MODE == 3\n  // SwiGLU with separate gate (B) and up (B2) weights: tile = 32 gate rows + the matching 32 up rows\n  thread loader_bh_t loader_b(B + size_t(c_col / 2) * G_K, G_K, Bs, sgid, slid);\n  thread loader_bh_t loader_b2(B2 + size_t(c_col / 2) * G_K, G_K, Bs + (BN / 2) * (BK + PADB), sgid, slid);\n#else\n  thread loader_bh_t loader_b(B + size_t(G_WOFF + c_col / 2) * G_K, G_K, Bs, sgid, slid);\n  thread loader_bh_t loader_b2(B + size_t(G_WOFF + G_HALF + c_col / 2) * G_K, G_K, Bs + (BN / 2) * (BK + PADB), sgid, slid);\n#endif\n\n  for (int k = 0; k < G_K / BK; k++) {\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n#if G_A_MODE == 0\n    loader_a.load_unsafe();\n#elif G_KA < G_K\n    if (k < G_KA / BK) {\n      loader_a.load_unsafe();\n    } else {\n      loader_a2.load_unsafe();\n    }\n#else\n    loader_a.load_unsafe();\n#endif\n    loader_b.load_unsafe();\n#if G_B_MODE == 1 || G_B_MODE == 3\n    loader_b2.load_unsafe();\n#endif\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    mma_op.mma(As, Bs);\n#if G_A_MODE == 0\n    loader_a.next();\n#else\n#if G_KA < G_K\n    if (k < G_KA / BK) {\n#endif\n      loader_a.next();\n      if (((k + 1) % (128 / BK)) == 0) loader_a.src += size_t(G_LO) * 128 - 128;   // next head\n#if G_KA < G_K\n    } else {\n      loader_a2.next();\n    }\n#endif\n#endif\n    loader_b.next();\n#if G_B_MODE == 1 || G_B_MODE == 3\n    loader_b2.next();\n#endif\n  }\n  threadgroup_barrier(mem_flags::mem_none);\n\n  constexpr short TM = BM / (8 * WM), TN = BN / (8 * WN);\n  const int r0 = c_row + mma_op.sm;\n#if G_EPI == 0 && G_B_MODE == 2\n  mma_op.store_result(Dsel + size_t(c_row) * ldd + wcol, ldd);\n#elif G_EPI == 0\n  mma_op.store_result(D + size_t(c_row) * G_N + c_col, G_N);\n#elif G_EPI == 1\n  // gated residual: D = res + gate * bf16(acc)\n  const int col0 = c_col + mma_op.sn;\n  for (short i = 0; i < TM; i++) {\n    for (short j = 0; j < TN; j++) {\n      thread auto& acc = mma_op.Ctile.frag_at(i, j);\n      const size_t r = size_t(r0 + i * 8 * WM);\n      const int c = col0 + j * 8 * WN;\n      for (short e = 0; e < 2; e++) {\n        bfloat16_t y = static_cast<bfloat16_t>(acc[e]);\n        bfloat16_t g = gate[c + e] * y;\n        D[r * G_N + c + e] = res[r * G_N + c + e] + g;\n      }\n    }\n  }\n#else\n  // SwiGLU: tile columns [0, BN/2) are gate-half outputs, [BN/2, BN) the matching up-half outputs\n  const int col0 = c_col / 2 + mma_op.sn;\n  for (short i = 0; i < TM; i++) {\n    for (short j = 0; j < TN / 2; j++) {\n      thread auto& a1 = mma_op.Ctile.frag_at(i, j);\n      thread auto& a2 = mma_op.Ctile.frag_at(i, j + TN / 2);\n      const size_t r = size_t(r0 + i * 8 * WM);\n      const int c = col0 + j * 8 * WN;\n      for (short e = 0; e < 2; e++) {\n        bfloat16_t x1 = static_cast<bfloat16_t>(a1[e]);\n        bfloat16_t x2 = static_cast<bfloat16_t>(a2[e]);\n        bfloat16_t s = x1 * FSigmoid()(x1);\n        D[r * G_NOUT + c + e] = s * x2;\n      }\n    }\n  }\n#endif\n\"\"\"\n\n_TILE = dict(BM=64, BN=64, BK=16, WM=2, WN=2)\n\n\ndef _gemm_launch(consts, names, arrays, M, n_out, n_tiles_cols, out_widths=None):\n    c = dict(_TILE, **consts)\n    out_widths = out_widths or [n_out]\n    out_names = [\"D\", \"D2\", \"D3\"][:len(out_widths)]\n    key = (\"gemm\",) + tuple(sorted(c.items())) + tuple(names) + tuple(out_names)\n    k = _kernels.get(key)\n    if k is None:\n        if \"steel\" not in _kernels:\n            _kernels[\"steel\"] = _steel_header()\n        defs = \"\".join(f\"#define G_{n} {v}\\n\" for n, v in sorted(c.items()))\n        name = \"flux_steel_\" + \"_\".join(f\"{n}{v}\" for n, v in sorted(c.items())) + \"_\" + \"_\".join(names + out_names)\n        k = mx.fast.metal_kernel(name=name, input_names=names, output_names=out_names, source=_GEMM_BODY,\n                                 header=defs + _kernels[\"steel\"], ensure_row_contiguous=True)\n        _kernels[key] = k\n    nthr = _TILE[\"WM\"] * _TILE[\"WN\"] * 32\n    outs = k(inputs=arrays, grid=(n_tiles_cols * nthr, M // _TILE[\"BM\"], 1), threadgroup=(nthr, 1, 1),\n             output_shapes=[(M, w) for w in out_widths], output_dtypes=[_BF16] * len(out_widths))\n    return outs[0] if len(out_widths) == 1 else outs\n\n\ndef _consts(**kw):\n    c = dict(A_MODE=0, B_MODE=0, EPI=0, WOFF=0, HALF=0, ROFF=0, LO=0)\n    c.update(kw)\n    c.setdefault(\"KA\", c[\"K\"])\n    c.setdefault(\"NOUT\", c[\"N\"])\n    return c\n\n\ndef _mm(x2d, w, woff, n):\n    \"\"\"(x2d @ w[woff:woff+n].T) as bf16.\"\"\"\n    M, K = x2d.shape\n    return _gemm_launch(_consts(K=K, N=n, WOFF=woff), [\"A\", \"B\"], [x2d, w], M, n, n // _TILE[\"BN\"])\n\n\ndef _mm_swiglu(x2d, w, woff, half):\n    \"\"\"Flux2SwiGLU of (x2d @ w[woff:woff+2*half].T): silu(first half) * second half.\"\"\"\n    M, K = x2d.shape\n    return _gemm_launch(_consts(K=K, N=2 * half, NOUT=half, WOFF=woff, HALF=half, B_MODE=1, EPI=2),\n                        [\"A\", \"B\"], [x2d, w], M, half, 2 * half // _TILE[\"BN\"])\n\n\ndef _mm3(x2d, w1, w2, w3):\n    \"\"\"(x2d @ w1.T, x2d @ w2.T, x2d @ w3.T) as bf16, in one launch.\"\"\"\n    M, K = x2d.shape\n    n1, n2, n3 = w1.shape[0], w2.shape[0], w3.shape[0]\n    N = n1 + n2 + n3\n    return _gemm_launch(_consts(K=K, N=N, N1=n1, N2=n2, B_MODE=2), [\"A\", \"B\", \"B2\", \"B3\"], [x2d, w1, w2, w3],\n                        M, None, N // _TILE[\"BN\"], out_widths=[n1, n2, n3])\n\n\ndef _mm_swiglu2(x2d, w_gate, w_up):\n    \"\"\"silu(x2d @ w_gate.T) * (x2d @ w_up.T), as Qwen3VLMLP computes it before down_proj.\"\"\"\n    M, K = x2d.shape\n    half = w_gate.shape[0]\n    return _gemm_launch(_consts(K=K, N=2 * half, NOUT=half, HALF=half, B_MODE=3, EPI=2),\n                        [\"A\", \"B\", \"B2\"], [x2d, w_gate, w_up], M, half, 2 * half // _TILE[\"BN\"])\n\n\ndef _mm_gated(x2d, w, gate, res2d):\n    \"\"\"res + gate * (x2d @ w.T).\"\"\"\n    M, K = x2d.shape\n    N = w.shape[0]\n    return _gemm_launch(_consts(K=K, N=N, EPI=1), [\"A\", \"B\", \"gate\", \"res\"], [x2d, w, gate, res2d],\n                        M, N, N // _TILE[\"BN\"])\n\n\ndef _mm_heads_gated(o, roff, M, a2, w, gate, res2d):\n    \"\"\"res + gate * (A @ w.T) with A = [rows roff..roff+M of o (1, H, LO, 128) as (L, H*128) | a2].\"\"\"\n    _, H, LO, _ = o.shape\n    N, K = w.shape\n    names, arrays = [\"A\"], [o]\n    if a2 is not None:\n        names.append(\"A2\"); arrays.append(a2)\n    names += [\"B\", \"gate\", \"res\"]; arrays += [w, gate, res2d]\n    return _gemm_launch(_consts(K=K, N=N, KA=H * 128, A_MODE=1, EPI=1, ROFF=roff, LO=LO), names, arrays,\n                        M, N, N // _TILE[\"BN\"])\n\n\n_SPLITK_MAX_MN = 1 << 18\n\n\ndef _tiles(*rows, n=None):\n    \"\"\"Whether the fused GEMMs may replace the original matmuls for these row counts.\n    They need whole 64-row tiles (and at least one). And the original matmul must itself run MLX's\n    regular steel GEMM: for small outputs MLX switches to a split-K kernel, which adds partial sums over\n    K slices and so rounds differently. On this MLX that happens only when M * N <= 2**18 (observed:\n    and K >= max(M, N); work/splitk.py maps it), so the fused path requires M * N > 2**18 for the\n    smallest N among the original matmuls it replaces; otherwise the original ops run.\"\"\"\n    return all(r > 0 and r % _TILE[\"BM\"] == 0 and r * n > _SPLITK_MAX_MN for r in rows)\n\n\n# ---------------------------------------------------------------------------------------------\n# Transformer forward (Flux2Transformer.__call__ with guidance=None, kv_cache=None)\n# ---------------------------------------------------------------------------------------------\n\ndef _sdpa(q, k, v):\n    # AttentionUtils.compute_attention, before its transpose/reshape\n    scale = 1 / mx.sqrt(q.shape[-1])\n    return mx.fast.scaled_dot_product_attention(q, k, v, scale=scale, mask=None)\n\n\ndef _heads_to_rows(h, heads, head_dim):\n    # AttentionUtils.compute_attention's transpose/reshape: [1, H, L, D] -> [1, L, H*D]\n    return mx.reshape(mx.transpose(h, (0, 2, 1, 3)), (1, -1, heads * head_dim))\n\n\ndef _double_block(block, hidden_states, encoder_hidden_states, mod_img, mod_txt, cos, sin):\n    # Flux2TransformerBlock.__call__ with Flux2Attention / Flux2FeedForward inlined\n    (shift_msa, scale_msa, gate_msa), (shift_mlp, scale_mlp, gate_mlp) = mod_img\n    (c_shift_msa, c_scale_msa, c_gate_msa), (c_shift_mlp, c_scale_mlp, c_gate_mlp) = mod_txt\n\n    norm_hidden_states = block.norm1(hidden_states)\n    norm_hidden_states = (1 + scale_msa) * norm_hidden_states + shift_msa\n    norm_encoder_hidden_states = block.norm1_context(encoder_hidden_states)\n    norm_encoder_hidden_states = (1 + c_scale_msa) * norm_encoder_hidden_states + c_shift_msa\n\n    attn = block.attn\n    n_img = norm_hidden_states.shape[1]\n    n_txt = norm_encoder_hidden_states.shape[1]\n    D = hidden_states.shape[2]\n    fused = _tiles(n_img, n_txt, n=min(D, attn.heads * attn.dim_head))\n    # the six projections of AttentionUtils.process_qkv; the kernel then does the per-head\n    # reshape/transpose, the float32 RMSNorms, the txt|img concatenation and the RoPE\n    if fused:\n        # each stream's q, k, v matmuls in one launch (same three x @ W.T, see _mm3)\n        qi, ki, vi = _mm3(norm_hidden_states.reshape(n_img, D), attn.to_q.weight, attn.to_k.weight, attn.to_v.weight)\n        qt, kt, vt = _mm3(norm_encoder_hidden_states.reshape(n_txt, D), attn.add_q_proj.weight,\n                          attn.add_k_proj.weight, attn.add_v_proj.weight)\n    else:\n        qi = attn.to_q(norm_hidden_states)\n        ki = attn.to_k(norm_hidden_states)\n        vi = attn.to_v(norm_hidden_states)\n        qt = attn.add_q_proj(norm_encoder_hidden_states)\n        kt = attn.add_k_proj(norm_encoder_hidden_states)\n        vt = attn.add_v_proj(norm_encoder_hidden_states)\n    inner = attn.heads * attn.dim_head\n    q, k, v = _qkv_norm_rope(\n        attn.heads, (qt, kt, vt), (qi, ki, vi), (inner, 0, 0, 0), (inner, 0, 0, 0), n_txt, n_img,\n        (attn.norm_added_q, attn.norm_added_k), (attn.norm_q, attn.norm_k), cos, sin, attn.norm_q.eps)\n    o = _sdpa(q, k, v)\n\n    if fused:\n        # encoder_hidden_states + c_gate_msa * to_add_out(o[txt rows]); hidden_states + gate_msa * to_out(o[img rows])\n        encoder_hidden_states = _mm_heads_gated(o, 0, n_txt, None, attn.to_add_out.weight, c_gate_msa.reshape(D),\n                                                encoder_hidden_states.reshape(n_txt, D)).reshape(1, n_txt, D)\n        hidden_states = _mm_heads_gated(o, n_txt, n_img, None, attn.to_out.weight, gate_msa.reshape(D),\n                                        hidden_states.reshape(n_img, D)).reshape(1, n_img, D)\n    else:\n        h = _heads_to_rows(o, attn.heads, attn.dim_head)\n        encoder_attn_output = attn.to_add_out(h[:, :n_txt])\n        attn_output = attn.to_out(h[:, n_txt:])\n        hidden_states = hidden_states + gate_msa * attn_output\n        encoder_hidden_states = encoder_hidden_states + c_gate_msa * encoder_attn_output\n\n    norm_hidden_states = block.norm2(hidden_states)\n    norm_hidden_states = (1 + scale_mlp) * norm_hidden_states + shift_mlp\n    norm_encoder_hidden_states = block.norm2_context(encoder_hidden_states)\n    norm_encoder_hidden_states = (1 + c_scale_mlp) * norm_encoder_hidden_states + c_shift_mlp\n    if fused:\n        # hidden_states + gate_mlp * ff(norm_hidden_states), ff = linear_out(silu(x1) * x2), [x1|x2] = linear_in(x)\n        for ff, x, n, g, name in ((block.ff, norm_hidden_states, n_img, gate_mlp, \"img\"),\n                                  (block.ff_context, norm_encoder_hidden_states, n_txt, c_gate_mlp, \"txt\")):\n            w_in = ff.linear_in.weight\n            act = _mm_swiglu(x.reshape(n, D), w_in, 0, w_in.shape[0] // 2)\n            res = hidden_states if name == \"img\" else encoder_hidden_states\n            out = _mm_gated(act, ff.linear_out.weight, g.reshape(D), res.reshape(n, D)).reshape(1, n, D)\n            if name == \"img\":\n                hidden_states = out\n            else:\n                encoder_hidden_states = out\n    else:\n        hidden_states = hidden_states + gate_mlp * block.ff(norm_hidden_states)\n        encoder_hidden_states = encoder_hidden_states + c_gate_mlp * block.ff_context(norm_encoder_hidden_states)\n    return encoder_hidden_states, hidden_states\n\n\ndef _single_block(block, hidden_states, mod, cos, sin, n_txt, keep=0):\n    \"\"\"Flux2SingleTransformerBlock.__call__ with Flux2ParallelSelfAttention inlined.\n    keep > 0 (last block only): return only rows keep.. of the output. The transformer discards the\n    text rows after the last block, and every op of the block after the q/k/v projection is per row\n    (row l of the attention output only uses query l, with all keys / values; the MLP and the output\n    projection are row-wise matmuls), so the dropped rows' q, attention, MLP and output projection are\n    simply not computed; k and v are still computed for all rows. The kept rows get the same ops as before.\"\"\"\n    mod_shift, mod_scale, mod_gate = mod\n    norm_hidden_states = block.norm(hidden_states)\n    norm_hidden_states = (1 + mod_scale) * norm_hidden_states + mod_shift\n\n    attn = block.attn\n    inner = attn.inner_dim\n    L, D = hidden_states.shape[1], hidden_states.shape[2]\n    w = attn.to_qkv_mlp_proj.weight\n    if _tiles(L, n=D) and (keep == 0 or _tiles(L - keep, n=D)):\n        x = norm_hidden_states.reshape(L, D)\n        qkv = _mm(x, w, 0, 3 * inner)                                   # proj[:, :3*inner]\n        x_kept = x[keep:] if keep else x\n        mlp_act = _mm_swiglu(x_kept, w, 3 * inner, attn.mlp_hidden_dim)  # mlp_act(proj[:, 3*inner:])\n        layout = (3 * inner, 0, inner, 2 * inner)\n        q, k, v = _qkv_norm_rope(attn.heads, (qkv,) * 3, (qkv,) * 3, layout, layout, 0, L,\n                                 (attn.norm_q, attn.norm_k), (attn.norm_q, attn.norm_k), cos, sin, attn.norm_q.eps)\n        if keep:\n            q = q[:, :, keep:]\n        o = _sdpa(q, k, v)\n        # hidden_states + mod_gate * to_out(concatenate([attention, mlp_act]))\n        out = _mm_heads_gated(o, 0, L - keep, mlp_act, attn.to_out.weight, mod_gate.reshape(D),\n                              hidden_states.reshape(L, D)[keep:])\n        return out.reshape(1, L - keep, D)\n    if keep:\n        return _single_block(block, hidden_states, mod, cos, sin, n_txt)[:, keep:]\n\n    proj = attn.to_qkv_mlp_proj(norm_hidden_states)\n    layout = (proj.shape[2], 0, inner, 2 * inner)\n    q, k, v = _qkv_norm_rope(attn.heads, (proj,) * 3, (proj,) * 3, layout, layout, 0, L,\n                             (attn.norm_q, attn.norm_k), (attn.norm_q, attn.norm_k), cos, sin, attn.norm_q.eps)\n    h = _heads_to_rows(_sdpa(q, k, v), attn.heads, attn.dim_head)\n    _, mlp_hidden = mx.split(proj, [inner * 3], axis=-1)\n    mlp_hidden = attn.mlp_act(mlp_hidden)\n    h = mx.concatenate([h, mlp_hidden], axis=-1)\n    attn_output = attn.to_out(h)\n    return hidden_states + mod_gate * attn_output\n\n\ndef _transformer(tr, hidden_states, encoder_hidden_states, timestep, img_ids, txt_ids):\n    # encoder_hidden_states arrives as tr.context_embedder(prompt_embeds): it does not depend on the\n    # step, so generate computes it once per call (the same matmul on the same input).\n    if timestep.ndim == 0:\n        timestep = mx.full((hidden_states.shape[0],), timestep, dtype=hidden_states.dtype)\n    timestep = timestep.astype(hidden_states.dtype)\n    timestep_scale = mx.where(mx.max(timestep) <= 1.0, 1000.0, 1.0).astype(hidden_states.dtype)\n    timestep = timestep * timestep_scale\n    temb = tr.time_guidance_embed(timestep, None)\n    temb = temb.astype(ModelConfig.precision)\n\n    hidden_states = tr.x_embedder(hidden_states)\n    if img_ids.ndim == 3:\n        img_ids = img_ids[0]\n    if txt_ids.ndim == 3:\n        txt_ids = txt_ids[0]\n    image_rotary_emb = tr.pos_embed(img_ids)\n    text_rotary_emb = tr.pos_embed(txt_ids)\n    cos = mx.concatenate([text_rotary_emb[0], image_rotary_emb[0]], axis=0)\n    sin = mx.concatenate([text_rotary_emb[1], image_rotary_emb[1]], axis=0)\n\n    mod_img = tr.double_stream_modulation_img(temb)\n    mod_txt = tr.double_stream_modulation_txt(temb)\n    for block in tr.transformer_blocks:\n        encoder_hidden_states, hidden_states = _double_block(\n            block, hidden_states, encoder_hidden_states, mod_img, mod_txt, cos, sin)\n\n    hidden_states = mx.concatenate([encoder_hidden_states, hidden_states], axis=1)\n    mod_single = tr.single_stream_modulation(temb)[0]\n    n_txt = encoder_hidden_states.shape[1]\n    blocks = tr.single_transformer_blocks\n    for i, block in enumerate(blocks):\n        # the last block returns only the image rows: the original's hidden_states[:, n_txt:, ...]\n        hidden_states = _single_block(block, hidden_states, mod_single, cos, sin, n_txt,\n                                      keep=n_txt if i == len(blocks) - 1 else 0)\n    if not blocks:\n        hidden_states = hidden_states[:, n_txt:, ...]\n    hidden_states = tr.norm_out(hidden_states, temb)\n    return tr.proj_out(hidden_states)\n\n\n# ---------------------------------------------------------------------------------------------\n# 4. VAE decode: VAEBlockDecoder.decode(strips=True) (the model's decode_mode is LOW_MEMORY), op for op.\n# The original calls mx.eval after every row strip, every partial GroupNorm sum and every layer\n# (~360 GPU round trips at 1024x1024). mx.eval only decides when the lazy graph runs, not what it\n# computes, so here the same ops (same strips, same halo rows, same float32 partial sums in the same\n# order) are submitted once per layer (mx.async_eval), which keeps memory bounded but runs each layer's\n# kernels back to back. Each layer is also mx.compile'd (see _vae_fns), which fuses its remaining\n# elementwise chains into fewer kernels; the custom kernels below replace the GroupNorm statistics, the\n# GroupNorm apply + SiLU + padding, the upsampler copies and the bias/residual adds + concatenation.\n# ---------------------------------------------------------------------------------------------\n_STRIP = 128            # VAEBlockDecoder.STRIP_ROWS\n_ATTN_CHUNK = 4096      # VAEBlockDecoder.ATTENTION_CHUNK\n\n\ndef _padded_rows(source, r0, r1, height):\n    # the original's conv input for output rows r0..r1: source rows r0-1..r1+1 (clipped), zero padded\n    a, b = max(r0 - 1, 0), min(r1 + 1, height)\n    return mx.pad(source(a, b), ((0, 0), (1 if r0 == 0 else 0, 1 if r1 == height else 0), (1, 1), (0, 0)))\n\n\n# GroupNorm statistics kernel. The original computes, per strip of _STRIP rows,\n#   rows.astype(f32).reshape(1, N, G, CPG).sum(axis=(1, 3))            (pass 1)\n#   ((rows - mean) ** 2 as diff*diff).sum(axis=(1, 3))                 (pass 2)\n# MLX runs that reduction as a row reduce over the contiguous CPG values with the N axis looped, one\n# simdgroup per output: lane l walks rows r = l, l+32, l+64, ... and adds that row's CPG values one by one\n# into a float32 accumulator (thread_reduce), then the 32 lanes are combined with simd_sum. The kernel\n# below performs exactly those float32 additions in exactly that order, but reads bf16 straight from x\n# (the float32 copy, the subtraction and the square are the same IEEE ops, with FMA contraction off so\n# d*d is rounded before it is added, as in the separate multiply and sum kernels). For N < 32 MLX picks a\n# different (small) reduce, so _group_stats only uses this kernel when every strip has >= 32 rows;\n# this was checked bit-for-bit for N from 32 up to 524288 and C = 128/256/512 (work/gstats_t*.py).\n# The per-strip results are still added up strip by strip in the original's order, in Python.\n_GSTATS_SOURCE = \"\"\"\n    uint lane = thread_position_in_threadgroup.x;\n    uint g = threadgroup_position_in_grid.y;\n    uint s = threadgroup_position_in_grid.z;\n    uint row0 = s * S_ROWS;\n    uint rows = min((uint)S_ROWS, (uint)S_H - row0);\n    uint N = rows * S_W;\n    const device bfloat16_t* base = x + (size_t)row0 * S_W * S_C + g * S_CPG;\n#if S_PASS == 2\n    float m = mean[g];\n#endif\n    float total = 0.0f;\n    for (uint r = lane; r < N; r += 32) {\n        const device bfloat16_t* p = base + (size_t)r * S_C;\n        for (int j = 0; j < S_CPG; j++) {\n#if S_PASS == 1\n            float v = float(p[j]);\n#else\n            float d = float(p[j]) - m;\n            float v = d * d;\n#endif\n            total = v + total;\n        }\n    }\n    total = simd_sum(total);\n    if (lane == 0) out[s * S_G + g] = total;\n\"\"\"\n_gstats_kernels = {}\n\n\ndef _strip_sums(x, groups, pass_, mean=None):\n    _, height, width, channels = x.shape\n    n_strips = (height + _STRIP - 1) // _STRIP\n    consts = dict(S_ROWS=_STRIP, S_H=height, S_W=width, S_C=channels, S_CPG=channels // groups, S_G=groups,\n                  S_PASS=pass_)\n    key = tuple(sorted(consts.items()))\n    kernel = _gstats_kernels.get(key)\n    if kernel is None:\n        defines = \"\".join(f\"#define {n} {v}\\n\" for n, v in key)\n        kernel = mx.fast.metal_kernel(\n            name=\"gstats_\" + \"_\".join(f\"{n}{v}\" for n, v in key),\n            input_names=[\"x\"] + ([\"mean\"] if pass_ == 2 else []), output_names=[\"out\"],\n            source=_GSTATS_SOURCE, header=\"#pragma METAL fp contract(off)\\n\" + defines,\n            ensure_row_contiguous=True)\n        _gstats_kernels[key] = kernel\n    inputs = [x] + ([mean.reshape(groups)] if pass_ == 2 else [])\n    return kernel(inputs=inputs, grid=(32, groups, n_strips), threadgroup=(32, 1, 1),\n                  output_shapes=[(n_strips, groups)], output_dtypes=[mx.float32])[0]\n\n\ndef _group_stats(x, norm):\n    batch, height, width, channels = x.shape\n    groups = norm.num_groups\n    count = x.size // (batch * groups)\n    last_strip_rows = height - (height - 1) // _STRIP * _STRIP\n    if batch == 1 and x.dtype == mx.bfloat16 and channels % groups == 0 and last_strip_rows * width >= 32:\n        sums = _strip_sums(x, groups, 1)\n        total = mx.zeros((batch, groups), dtype=mx.float32)\n        for i in range(sums.shape[0]):          # same strip-by-strip float32 accumulation as below\n            total = total + sums[i][None]\n        mean = total / count\n        sums = _strip_sums(x, groups, 2, mean)\n        squares = mx.zeros((batch, groups), dtype=mx.float32)\n        for i in range(sums.shape[0]):\n            squares = squares + sums[i][None]\n        return mean, mx.rsqrt(squares / count + norm.eps)\n\n    def strips():\n        for r0 in range(0, height, _STRIP):\n            rows = x[:, r0:r0 + _STRIP].astype(mx.float32)\n            yield rows.reshape(batch, -1, groups, channels // groups)\n\n    total = mx.zeros((batch, groups), dtype=mx.float32)\n    for rows in strips():\n        total = total + rows.sum(axis=(1, 3))\n    mean = total / count\n    squares = mx.zeros((batch, groups), dtype=mx.float32)\n    for rows in strips():\n        diff = rows - mean[:, None, :, None]\n        squares = squares + (diff * diff).sum(axis=(1, 3))\n    return mean, mx.rsqrt(squares / count + norm.eps)\n\n\ndef _stats_norm_silu(rows, norm, mean, inv_std):\n    batch, height, width, channels = rows.shape\n    groups = norm.num_groups\n    x = rows.astype(mx.float32).reshape(batch, height, width, groups, channels // groups)\n    x = (x - mean[:, None, None, :, None]) * inv_std[:, None, None, :, None]\n    x = x.reshape(batch, height, width, channels) * norm.weight + norm.bias\n    return nn.silu(x.astype(ModelConfig.precision))\n\n\ndef _joined(parts):\n    return parts[0] if len(parts) == 1 else mx.concatenate(parts, axis=1)\n\n\n# Strip outputs: the original computes, per strip, conv2d(...) + conv.bias (+ residual) and then\n# concatenates the strips along the rows. The kernel below does the same bf16 adds, in the same order\n# ((conv + bias) rounded to bf16, then + residual rounded to bf16), and writes each result straight to\n# its row of the joined output, which is what the concatenation would have copied it to.\n_BIAS_JOIN_SOURCE = \"\"\"\n    uint idx = thread_position_in_grid.x;            // 4 consecutive channels of one pixel\n    const uint per_row = N_W * N_C / 4;\n    uint row = idx / per_row;\n    if (row >= N_H) return;\n    uint rem = idx - row * per_row;\n    uint s = row / N_STRIP;\n    size_t off = (size_t)(row - s * N_STRIP) * N_W * N_C + rem * 4;\n    const device bfloat16_t* cp = c0;\n#if N_RES\n    const device bfloat16_t* rp = r0;\n#endif\n    switch (s) {\nSWITCH_CASES\n    }\n    uint ch = (rem * 4) % N_C;\n    size_t o = (size_t)row * N_W * N_C + rem * 4;\n    for (int k = 0; k < 4; k++) {\n        bfloat16_t y = cp[off + k] + bias[ch + k];\n#if N_RES\n        y = y + rp[off + k];\n#endif\n        out[o + k] = y;\n    }\n\"\"\"\n_bias_join_kernels = {}\n\n\ndef _bias_join(triples):\n    \"\"\"joined([conv + bias (+ residual) for each strip]); triples = [(conv output, bias, residual or None)].\"\"\"\n    raws = [t[0] for t in triples]\n    bias = triples[0][1]\n    residuals = [t[2] for t in triples]\n    has_res = residuals[0] is not None\n    _, rows0, width, channels = raws[0].shape\n    height = sum(r.shape[1] for r in raws)\n    ok = (len(raws) >= 2 and channels % 4 == 0 and bias.dtype == _BF16 and bias.shape == (channels,)\n          and all(t[1] is bias for t in triples) and all((r is None) != has_res for r in residuals)\n          and all(r.dtype == _BF16 and r.shape[0] == 1 and r.shape[2:] == (width, channels) for r in raws)\n          and all(r.shape[1] == _STRIP for r in raws[:-1])\n          and (not has_res or all(r.dtype == _BF16 and r.shape == c.shape for r, c in zip(residuals, raws))))\n    if not ok:\n        parts = [c + b if r is None else c + b + r for c, b, r in triples]\n        return _joined(parts)\n    n = len(raws)\n    key = (n, has_res, height, width, channels, _STRIP)\n    kernel = _bias_join_kernels.get(key)\n    if kernel is None:\n        cases = \"\\n\".join(f\"        case {s}: cp = c{s};\" + (f\" rp = r{s};\" if has_res else \"\") + \" break;\"\n                          for s in range(n))\n        defines = (f\"#define N_STRIP {_STRIP}\\n#define N_H {height}\\n#define N_W {width}\\n#define N_C {channels}\\n\"\n                   f\"#define N_RES {int(has_res)}\\n\")\n        names = [f\"c{s}\" for s in range(n)] + [\"bias\"] + ([f\"r{s}\" for s in range(n)] if has_res else [])\n        kernel = mx.fast.metal_kernel(\n            name=\"bias_join_%d_%d_%d_%d_%d_%d\" % key, input_names=names, output_names=[\"out\"],\n            source=_BIAS_JOIN_SOURCE.replace(\"SWITCH_CASES\", cases), header=defines, ensure_row_contiguous=True)\n        _bias_join_kernels[key] = kernel\n    inputs = raws + [bias] + (residuals if has_res else [])\n    total = height * width * channels // 4\n    return kernel(inputs=inputs, grid=(total, 1, 1), threadgroup=(256, 1, 1),\n                  output_shapes=[(1, height, width, channels)], output_dtypes=[_BF16])[0]\n\n\n# GroupNorm apply + SiLU + the conv's zero padding, for every strip of a layer in one launch.\n# Output = all padded strips stacked along rows, each _STRIP + 2 rows tall (the last one may use fewer);\n# padded strip s, row i, col j holds source pixel (s*_STRIP + i - 1, j - 1), or 0 outside the image.\n# Per element it performs the original's ops in the original's dtypes and order (see _stats_norm_silu):\n#   f32: t = (float(x) - mean[g]) * inv_std[g];  t = t * float(weight[c]);  t = t + float(bias[c])\n#   bf16: h = bf16(t);  silu(h) = h * sigmoid(h), sigmoid written exactly as MLX's Sigmoid op\n#   (unary_ops.h) on bfloat16_t values, so each step rounds to bf16 as MLX's kernels do.\n# FMA contraction is off, so every multiply and add rounds separately, as in MLX's separate/fused\n# elementwise kernels. Zero padding is what mx.pad writes. Checked bit-for-bit against the uncompiled and\n# compiled original ops on many shapes and value ranges (work/nsilu.py).\n_NSILU_SOURCE = \"\"\"\n    uint c4 = thread_position_in_grid.x;            // 4 channels per thread\n    uint j = thread_position_in_grid.y;             // padded column 0 .. W+1\n    uint prow = thread_position_in_grid.z;          // padded row, all strips stacked\n    uint s = prow / (N_STRIP + 2);\n    uint i = prow - s * (N_STRIP + 2);\n    int src_row = int(s * N_STRIP + i) - 1;\n    int src_col = int(j) - 1;\n    bool inside = src_row >= 0 && src_row < N_H && src_col >= 0 && src_col < N_W;\n    size_t o = ((size_t)prow * (N_W + 2) + j) * N_C + c4 * 4;\n    if (!inside) {\n        for (int k = 0; k < 4; k++) out[o + k] = bfloat16_t(0.0f);\n        return;\n    }\n    size_t xi = ((size_t)src_row * N_W + src_col) * N_C + c4 * 4;\n    for (int k = 0; k < 4; k++) {\n        uint c = c4 * 4 + k;\n        uint g = c / N_CPG;\n        float t = float(x[xi + k]) - mean[g];\n        t = t * inv[g];\n        t = t * float(w[c]);\n        t = t + float(b[c]);\n        bfloat16_t h = bfloat16_t(t);\n        bfloat16_t y = 1 / (1 + metal::precise::exp(metal::abs(h)));\n        bfloat16_t sg = (h < 0) ? y : 1 - y;\n        out[o + k] = h * sg;\n    }\n\"\"\"\n_nsilu_kernels = {}\n\n\ndef _fused_padded_strips(x, norm, mean, inv_std):\n    _, height, width, channels = x.shape\n    n_strips = (height + _STRIP - 1) // _STRIP\n    total_rows = n_strips * (_STRIP + 2)\n    key = (height, width, channels, norm.num_groups, _STRIP)\n    kernel = _nsilu_kernels.get(key)\n    if kernel is None:\n        defines = (f\"#define N_STRIP {_STRIP}\\n#define N_H {height}\\n#define N_W {width}\\n#define N_C {channels}\\n\"\n                   f\"#define N_CPG {channels // norm.num_groups}\\n\")\n        kernel = mx.fast.metal_kernel(\n            name=\"nsilu_%d_%d_%d_%d_%d\" % key, input_names=[\"x\", \"mean\", \"inv\", \"w\", \"b\"], output_names=[\"out\"],\n            source=_NSILU_SOURCE, header=\"#pragma METAL fp contract(off)\\n\" + defines, ensure_row_contiguous=True)\n        _nsilu_kernels[key] = kernel\n    out = kernel(inputs=[x, mean.reshape(-1), inv_std.reshape(-1), norm.weight, norm.bias],\n                 grid=(channels // 4, width + 2, total_rows), threadgroup=(min(channels // 4, 32), 8, 1),\n                 output_shapes=[(1, total_rows, width + 2, channels)], output_dtypes=[mx.bfloat16])[0]\n    # strip s covers output rows r0..r1 and needs padded rows r0-1..r1+1: (r1 - r0) + 2 rows\n    return [out[:, s * (_STRIP + 2): s * (_STRIP + 2) + min(_STRIP, height - s * _STRIP) + 2]\n            for s in range(n_strips)]\n\n\ndef _map_rows(x, norm, conv_rows):\n    height = x.shape[1]\n    mean, inv_std = _group_stats(x, norm)\n    starts = range(0, height, _STRIP)\n    if (x.shape[0] == 1 and x.dtype == mx.bfloat16 and x.shape[3] % 4 == 0 and x.shape[3] % norm.num_groups == 0\n            and norm.weight.dtype == mx.bfloat16 and norm.bias.dtype == mx.bfloat16\n            and ModelConfig.precision == mx.bfloat16):\n        padded = _fused_padded_strips(x, norm, mean, inv_std)\n    else:\n        source = lambda a, b: _stats_norm_silu(x[:, a:b], norm, mean, inv_std)  # noqa: E731\n        padded = [_padded_rows(source, r0, min(r0 + _STRIP, height), height) for r0 in starts]\n    return _bias_join([conv_rows(p, r0, min(r0 + _STRIP, height)) for p, r0 in zip(padded, starts)])\n\n\ndef _resnet_fns(block):\n    # VAEBlockDecoder._resnet: two _map_rows (norm1 -> conv1, then norm2 -> conv2 + residual)\n    def first(x):\n        return _map_rows(x, block.norm1, lambda p, r0, r1: (mx.conv2d(p, block.conv1.weight), block.conv1.bias, None))\n\n    def second(h, x):\n        def conv2_with_residual(padded, r0, r1):\n            residual = x[:, r0:r1]\n            if block.conv_shortcut is not None:\n                residual = nn.Conv2d.__call__(block.conv_shortcut, residual)\n            return mx.conv2d(padded, block.conv2.weight), block.conv2.bias, residual\n\n        return _map_rows(h, block.norm2, conv2_with_residual)\n\n    return mx.compile(first), mx.compile(second)\n\n\ndef _upsample_fn(block):\n    # VAEBlockDecoder._upsample\n    def upsample(x):\n        batch, low_height, low_width, channels = x.shape\n        height = 2 * low_height\n\n        def nearest_rows(a, b):\n            ia, ib = a // 2, (b + 1) // 2\n            rows = mx.broadcast_to(x[:, ia:ib, None, :, None, :], (batch, ib - ia, 2, low_width, 2, channels))\n            rows = rows.reshape(batch, 2 * (ib - ia), 2 * low_width, channels)\n            return rows[:, a - 2 * ia:b - 2 * ia]\n\n        starts = range(0, height, _STRIP)\n        if batch == 1 and channels % 4 == 0:\n            padded = _nearest_padded_strips(x)\n        else:\n            padded = [_padded_rows(nearest_rows, r0, min(r0 + _STRIP, height), height) for r0 in starts]\n        return _bias_join([(mx.conv2d(p, block.conv.weight), block.conv.bias, None) for p in padded])\n\n    return mx.compile(upsample)\n\n\n# The upsampler's conv inputs (2x nearest-neighbour rows of x, zero padded), all strips in one copy\n# kernel. Same stacked layout as _fused_padded_strips: padded strip s, row i, col j holds the\n# upsampled pixel (s*_STRIP + i - 1, j - 1), i.e. x[(s*_STRIP + i - 1) // 2, (j - 1) // 2], or 0 outside.\n# It only moves bf16 values (no arithmetic), so it equals the broadcast/reshape/slice/pad copies.\n_NEAREST_SOURCE = \"\"\"\n    uint c4 = thread_position_in_grid.x;\n    uint j = thread_position_in_grid.y;\n    uint prow = thread_position_in_grid.z;\n    uint s = prow / (N_STRIP + 2);\n    uint i = prow - s * (N_STRIP + 2);\n    int row = int(s * N_STRIP + i) - 1;\n    int col = int(j) - 1;\n    size_t o = ((size_t)prow * (2 * N_W + 2) + j) * N_C + c4 * 4;\n    if (row < 0 || row >= 2 * N_H || col < 0 || col >= 2 * N_W) {\n        for (int k = 0; k < 4; k++) out[o + k] = bfloat16_t(0.0f);\n        return;\n    }\n    size_t xi = ((size_t)(row / 2) * N_W + (col / 2)) * N_C + c4 * 4;\n    for (int k = 0; k < 4; k++) out[o + k] = x[xi + k];\n\"\"\"\n_nearest_kernels = {}\n\n\ndef _nearest_padded_strips(x):\n    _, low_height, low_width, channels = x.shape\n    height, width = 2 * low_height, 2 * low_width\n    n_strips = (height + _STRIP - 1) // _STRIP\n    total_rows = n_strips * (_STRIP + 2)\n    key = (low_height, low_width, channels, _STRIP, str(x.dtype))\n    kernel = _nearest_kernels.get(key)\n    if kernel is None:\n        defines = f\"#define N_STRIP {_STRIP}\\n#define N_H {low_height}\\n#define N_W {low_width}\\n#define N_C {channels}\\n\"\n        kernel = mx.fast.metal_kernel(\n            name=\"nearest_%d_%d_%d_%d\" % key[:4] + \"_\" + key[4].replace(\".\", \"_\"), input_names=[\"x\"],\n            output_names=[\"out\"], source=_NEAREST_SOURCE, header=defines, ensure_row_contiguous=True)\n        _nearest_kernels[key] = kernel\n    out = kernel(inputs=[x], grid=(channels // 4, width + 2, total_rows), threadgroup=(min(channels // 4, 32), 8, 1),\n                 output_shapes=[(1, total_rows, width + 2, channels)], output_dtypes=[x.dtype])[0]\n    return [out[:, s * (_STRIP + 2): s * (_STRIP + 2) + min(_STRIP, height - s * _STRIP) + 2]\n            for s in range(n_strips)]\n\n\ndef _attention_fn(block):\n    # VAEBlockDecoder._attention\n    def attention(x):\n        batch, height, width, channels = x.shape\n        normed = nn.GroupNorm.__call__(block.group_norm, x.astype(mx.float32)).astype(ModelConfig.precision)\n        q, k, v = (\n            mx.transpose(projection(normed).reshape(batch, height * width, 1, channels), (0, 2, 1, 3))\n            for projection in (block.to_q, block.to_k, block.to_v)\n        )\n        scale = 1 / mx.sqrt(channels)\n        parts = []\n        for i in range(0, height * width, _ATTN_CHUNK):\n            chunk = q[:, :, i:i + _ATTN_CHUNK]\n            parts.append(mx.fast.scaled_dot_product_attention(chunk, k, v, scale=scale))\n        attended = mx.transpose(mx.concatenate(parts, axis=2), (0, 2, 1, 3)).reshape(batch, height, width, channels)\n        to_out = block.to_out[0] if isinstance(block.to_out, list) else block.to_out\n        return x + to_out(attended)\n\n    return mx.compile(attention)\n\n\ndef _vae_fns(vae):\n    \"\"\"The decoder's layers as compiled functions (built once, in setup). mx.compile only fuses\n    elementwise ops into fewer kernels; each fused kernel still rounds every intermediate to the dtype\n    of the op that produced it, so the results are the uncompiled ones (checked bit-for-bit).\"\"\"\n    decoder = vae.decoder\n    fns = {}\n    for resnet in list(decoder.mid_block.resnets) + [r for ub in decoder.up_blocks for r in ub.resnets]:\n        fns[id(resnet)] = _resnet_fns(resnet)\n    for attention in decoder.mid_block.attentions:\n        fns[id(attention)] = _attention_fn(attention)\n    for ub in decoder.up_blocks:\n        for upsampler in ub.upsamplers or []:\n            fns[id(upsampler)] = _upsample_fn(upsampler)\n    conv_out = decoder.conv_out\n    fns[id(conv_out)] = mx.compile(\n        lambda x: _map_rows(x, decoder.conv_norm_out, lambda p, r0, r1: (mx.conv2d(p, conv_out.weight), conv_out.bias, None)))\n    return fns\n\n\ndef _evaluated(x):\n    # each layer is submitted to the GPU as soon as it is built (async_eval), so the next layer's graph is\n    # built while this one runs; the GPU still runs the layers one after another, op for op\n    mx.async_eval(x)\n    return x\n\n\ndef _vae_decode_packed(vae, fns, packed_latents):\n    # Flux2VAE.decode_packed_latents -> VAEUtil.decode (no tiling) -> Flux2VAE.decode -> VAEBlockDecoder.decode,\n    # one evaluation per layer\n    latent = vae.unpack_packed_latents(packed_latents)\n    if latent.ndim == 5:\n        latent = latent[:, :, 0, :, :]\n    latent = latent.astype(ModelConfig.precision)\n    x = mx.transpose((latent / vae.scaling_factor) + vae.shift_factor, (0, 2, 3, 1))\n    x = vae.post_quant_conv(x)\n    decoder = vae.decoder\n\n    def resnet(block, x):\n        first, second = fns[id(block)]\n        return _evaluated(second(_evaluated(first(x)), x))\n\n    x = _evaluated(nn.Conv2d.__call__(decoder.conv_in, x))\n    x = resnet(decoder.mid_block.resnets[0], x)\n    for attention in decoder.mid_block.attentions:\n        x = _evaluated(fns[id(attention)](x))\n    x = resnet(decoder.mid_block.resnets[1], x)\n    for up_block in decoder.up_blocks:\n        for block in up_block.resnets:\n            x = resnet(block, x)\n        for upsampler in up_block.upsamplers or []:\n            x = _evaluated(fns[id(upsampler)](x))\n    x = _evaluated(fns[id(decoder.conv_out)](x))\n    return mx.transpose(x, (0, 3, 1, 2))\n\n\n# ---------------------------------------------------------------------------------------------\n# setup / generate\n# ---------------------------------------------------------------------------------------------\n\ndef _plain_linear(layer, dtype=_BF16):\n    return type(layer) is nn.Linear and \"bias\" not in layer and layer.weight.dtype == dtype\n\n\ndef _supported(model):\n    # The fast path reproduces the default configuration (bf16, no quantization / LoRA / compute\n    # precision, full text encoder and VAE decoder). Anything else goes to mflux's own code.\n    tr = model.transformer\n    if getattr(model, \"bits\", None) is not None or model.lora_paths or getattr(model, \"small_text_encoder\", False):\n        return False\n    if getattr(model, \"small_decoder\", False) or getattr(model, \"tiling_config\", None) is not None:\n        return False\n    if model.compute_precision.dtype is not None or ModelConfig.precision != _BF16:\n        return False\n    if type(model.text_encoder) is not Qwen3TextEncoder:\n        return False\n    vae = model.vae\n    if type(vae) is not Flux2VAE or vae.decode_mode != VAEBlockDecoder.LOW_MEMORY:\n        return False\n    convs = [vae.decoder.conv_out] + [b.conv for ub in vae.decoder.up_blocks for b in (ub.upsamplers or [])]\n    resnets = list(vae.decoder.mid_block.resnets) + [r for ub in vae.decoder.up_blocks for r in ub.resnets]\n    convs += [c for r in resnets for c in (r.conv1, r.conv2)]\n    for c in convs:  # the strip decoder's own requirement (VAEBlockDecoder._check_conv3x3)\n        if (c.weight.shape[1:3], c.stride, c.padding, c.groups) != ((3, 3), (1, 1), (1, 1), 1) or c.dilation not in (1, (1, 1)):\n            return False\n    norms = [vae.decoder.conv_norm_out] + [n for r in resnets for n in (r.norm1, r.norm2)]\n    if not all(n.pytorch_compatible for n in norms):\n        return False\n    for b in tr.transformer_blocks:\n        a = b.attn\n        if a.compute_precision.dtype is not None or a.dim_head != 128:\n            return False\n        for ff in (b.ff, b.ff_context):\n            if (type(ff) is not Flux2FeedForward or ff.compute_precision.dtype is not None\n                    or type(ff.act) is not Flux2SwiGLU or ff.act.gate_fn is not nn.silu):\n                return False\n            if not (_plain_linear(ff.linear_in) and _plain_linear(ff.linear_out)):\n                return False\n        if not all(_plain_linear(l) for l in (a.to_q, a.to_k, a.to_v, a.add_q_proj, a.add_k_proj, a.add_v_proj,\n                                               a.to_out, a.to_add_out)):\n            return False\n    for b in tr.single_transformer_blocks:\n        a = b.attn\n        if a.compute_precision.dtype is not None or a.dim_head != 128:\n            return False\n        if type(a.mlp_act) is not Flux2SwiGLU or a.mlp_act.gate_fn is not nn.silu:\n            return False\n        if not (_plain_linear(a.to_qkv_mlp_proj) and _plain_linear(a.to_out)):\n            return False\n    return True\n\n\n# ---------------------------------------------------------------------------------------------\n# 5. Text encoder: Qwen3TextEncoder.get_prompt_embeds(hidden_state_layers=(9, 18, 27)), op for op, except\n# that attention only looks at the first kv_len keys (kv_len = number of real tokens rounded up to 64).\n# The prompt is right-padded to 512 tokens and the padding keys get -inf in every row of the additive\n# mask. In MLX's attention kernel (online softmax over key blocks), a block whose scores are all -inf\n# leaves the running max unchanged (rescale factor exp(0) = 1, an exact multiply), adds probability 0\n# to the running sum and 0 * V = 0 to the output: it changes nothing, bit for bit. Dropping those\n# trailing all-masked blocks therefore gives the same output; kv_len is a multiple of 64 so the\n# remaining key blocks are the same blocks as before. This needs (checked per call, else the original\n# path runs): key 0 is a real token (so every row has a finite score), and every key >= kv_len is padding.\n# Layers after 27 and the final norm are never used for the embeddings (lazy evaluation skips them in\n# the original too), so they are not built. Verified bit-for-bit on short, empty and 432-token prompts\n# (work/text.py).\n# ---------------------------------------------------------------------------------------------\n_TEXT_LAYERS = (9, 18, 27)\n_KV_BUCKET = 64\n\n\ndef _text_attention(at, hidden_states, mask, cos, sin, kv_len):\n    # Qwen3VLAttention.__call__ (past_key_value=None, max_cache_length=None), keys/values/mask cut to kv_len\n    bsz, q_len, hidden = hidden_states.shape\n    if bsz == 1 and _tiles(q_len, n=min(at.q_proj.weight.shape[0], at.k_proj.weight.shape[0], at.v_proj.weight.shape[0])):\n        # q_proj, k_proj, v_proj in one launch of the fused GEMM (section 2): same three matmuls\n        q_proj, k_proj, v_proj = _mm3(hidden_states.reshape(q_len, hidden), at.q_proj.weight, at.k_proj.weight,\n                                      at.v_proj.weight)\n    else:\n        q_proj, k_proj, v_proj = at.q_proj(hidden_states), at.k_proj(hidden_states), at.v_proj(hidden_states)\n    query_states = q_proj.reshape(bsz, q_len, at.num_attention_heads, at.head_dim)\n    key_states = k_proj.reshape(bsz, q_len, at.num_key_value_heads, at.head_dim)\n    value_states = v_proj.reshape(bsz, q_len, at.num_key_value_heads, at.head_dim)\n    query_states = at.q_norm(query_states).transpose(0, 2, 1, 3)\n    key_states = at.k_norm(key_states).transpose(0, 2, 1, 3)\n    value_states = value_states.transpose(0, 2, 1, 3)\n    query_states, key_states = at._apply_rotary_pos_emb(q=query_states, k=key_states, cos=cos, sin=sin)\n    key_states = key_states[:, :, :kv_len]\n    value_states = value_states[:, :, :kv_len]\n    if at.num_key_value_heads != at.num_attention_heads:\n        key_states = at._repeat_kv(key_states, at.num_key_value_groups)\n        value_states = at._repeat_kv(value_states, at.num_key_value_groups)\n    attn_output = mx.fast.scaled_dot_product_attention(\n        query_states.astype(mx.float32), key_states.astype(mx.float32), value_states.astype(mx.float32),\n        scale=at.scaling, mask=mask[:, :, :, :kv_len])\n    attn_output = attn_output.astype(query_states.dtype)\n    attn_output = attn_output.transpose(0, 2, 1, 3).reshape(bsz, q_len, at.num_attention_heads * at.head_dim)\n    return at.o_proj(attn_output)\n\n\ndef _text_mlp(mlp, x):\n    # Qwen3VLMLP.__call__: down_proj(silu(gate_proj(x)) * up_proj(x)); the gate/up matmuls and the\n    # silu * up product run as one fused GEMM (section 2) when the rows tile\n    bsz, length, hidden = x.shape\n    if bsz == 1 and _tiles(length, n=mlp.gate_proj.weight.shape[0]):\n        act = _mm_swiglu2(x.reshape(length, hidden), mlp.gate_proj.weight, mlp.up_proj.weight)\n        return mlp.down_proj(act.reshape(1, length, -1))\n    return mlp(x)\n\n\ndef _text_embeds(te, input_ids, attention_mask, kv_len):\n    # Qwen3TextEncoder.__call__(output_hidden_states=True) + get_prompt_embeds\n    batch_size, seq_len = input_ids.shape\n    hidden_states = te.embed_tokens(input_ids)\n    mask_dtype = hidden_states.dtype\n    padding_mask = mx.where(attention_mask == 1, mx.zeros(attention_mask.shape, dtype=mask_dtype),\n                            mx.full(attention_mask.shape, -float(\"inf\"), dtype=mask_dtype))\n    padding_mask = mx.expand_dims(mx.expand_dims(padding_mask, axis=1), axis=1)\n    idx = mx.arange(seq_len, dtype=mx.int32)\n    tri_bool = mx.expand_dims(idx, axis=0) > mx.expand_dims(idx, axis=1)\n    causal_tri_mask = mx.where(tri_bool, mx.full((seq_len, seq_len), -float(\"inf\"), dtype=mask_dtype),\n                               mx.zeros((seq_len, seq_len), dtype=mask_dtype))\n    causal_tri_mask = mx.expand_dims(mx.expand_dims(causal_tri_mask, axis=0), axis=0)\n    causal_tri_mask = mx.broadcast_to(causal_tri_mask, (batch_size, 1, seq_len, seq_len))\n    attention_mask_4d = causal_tri_mask + padding_mask\n    position_ids = mx.broadcast_to(mx.expand_dims(mx.arange(seq_len, dtype=mx.int32), axis=0), (batch_size, seq_len))\n    cos, sin = te.rotary_emb(hidden_states, position_ids)\n    hidden_states_list = [hidden_states]\n    for layer in te.layers[:max(_TEXT_LAYERS)]:\n        # Qwen3VLDecoderLayer.__call__\n        residual = hidden_states\n        attn_output = _text_attention(layer.self_attn, layer.input_layernorm(hidden_states), attention_mask_4d,\n                                      cos, sin, kv_len)\n        hidden_states = residual + attn_output\n        residual = hidden_states\n        hidden_states = residual + _text_mlp(layer.mlp, layer.post_attention_layernorm(hidden_states))\n        hidden_states_list.append(hidden_states)\n    stacked = mx.stack([hidden_states_list[i] for i in _TEXT_LAYERS], axis=1)\n    batch_size, num_layers, seq_len, hidden_dim = stacked.shape\n    return mx.transpose(stacked, (0, 2, 1, 3)).reshape(batch_size, seq_len, num_layers * hidden_dim)\n\n\ndef _text_supported(te):\n    from mflux.models.common_models.qwen3_vl.qwen3_vl_attention import Qwen3VLAttention\n    from mflux.models.common_models.qwen3_vl.qwen3_vl_decoder_layer import Qwen3VLDecoderLayer\n    from mflux.models.common_models.qwen3_vl.qwen3_vl_mlp import Qwen3VLMLP\n    if type(te) is not Qwen3TextEncoder or len(te.layers) < max(_TEXT_LAYERS):\n        return False\n    for l in te.layers[:max(_TEXT_LAYERS)]:\n        if type(l) is not Qwen3VLDecoderLayer or type(l.self_attn) is not Qwen3VLAttention or type(l.mlp) is not Qwen3VLMLP:\n            return False\n        at, mlp = l.self_attn, l.mlp\n        fused = (at.q_proj, at.k_proj, at.v_proj, mlp.gate_proj, mlp.up_proj)\n        # the fused GEMMs (section 2) need plain bf16 linears, K % 16 == 0, N % 64 == 0 (32 for the SwiGLU halves)\n        if not all(_plain_linear(f) and f.weight.shape[1] % 16 == 0 for f in fused):\n            return False\n        if any(f.weight.shape[0] % 64 for f in fused[:3]) or mlp.gate_proj.weight.shape != mlp.up_proj.weight.shape \\\n                or mlp.gate_proj.weight.shape[0] % 32:\n            return False\n    return True\n\n\ndef _kv_len(attention_mask):\n    # number of keys the attention must see, or None to run the original (see section 5)\n    if attention_mask.ndim != 2 or attention_mask.shape[0] != 1 or attention_mask.shape[1] == 0:\n        return None\n    real = np.array(attention_mask[0]) == 1          # the keys the original's mask leaves finite\n    if not real[0]:\n        return None\n    last = int(np.nonzero(real)[0][-1])               # every key after `last` is -inf in every row\n    return min(len(real), -(-(last + 1) // _KV_BUCKET) * _KV_BUCKET)\n\n\ndef setup(model, helpers=None):\n    model = getattr(model, \"parts\", [model])[0]\n    tr = model.transformer\n    te = model.text_encoder\n\n    def predict(latents, latent_ids, context, text_ids, timestep):\n        return _transformer(tr, latents, context, timestep, latent_ids, text_ids)\n\n    def text(input_ids, attention_mask):\n        # Qwen3TextEncoder.get_prompt_embeds with Flux2Klein's hidden_state_layers=(9, 18, 27)\n        return te.get_prompt_embeds(input_ids=input_ids, attention_mask=attention_mask, hidden_state_layers=(9, 18, 27))\n\n    # one compiled text function per key length (section 5); kv_len is a constant of each graph\n    text_cut = {}\n    if _text_supported(te):\n        for kv_len in range(_KV_BUCKET, 512 + 1, _KV_BUCKET):\n            text_cut[kv_len] = mx.compile(lambda i, m, kv_len=kv_len: _text_embeds(te, i, m, kv_len))\n\n    return {\"model\": model, \"predict\": mx.compile(predict), \"text\": mx.compile(text), \"text_cut\": text_cut,\n            \"vae\": _vae_fns(model.vae), \"supported\": _supported(model)}\n\n\ndef generate(prompt: str, size: int | tuple[int, int] = 1024, seed: int = 0, helpers=None) -> Image.Image:\n    \"\"\"Generate an image from a text prompt.\n\n    size is either a single int (square) or a (width, height) tuple.\n    Width and height should be multiples of 16.\n    \"\"\"\n    width, height = (size, size) if isinstance(size, int) else size\n    model = get_model()\n    if helpers is None or helpers.get(\"model\") is not model:\n        helpers = setup(model)\n    if not helpers[\"supported\"]:\n        return model.generate_image(seed=seed, prompt=prompt, num_inference_steps=STEPS, width=width, height=height).image\n\n    guidance = 1.0\n    # Flux2Klein.generate_image, step by step (txt2img: no image_path, guidance 1.0 -> no negative prompt).\n    config = Config(\n        model_config=model.model_config,\n        num_inference_steps=STEPS,\n        height=height,\n        width=width,\n        guidance=guidance,\n        image_path=None,\n        image_strength=None,\n        scheduler=\"flow_match_euler_discrete\",\n    )\n    # Flux2PromptEncoder.encode_prompt (num_images_per_prompt=1, max_sequence_length=512), with the\n    # text encoder's forward pass compiled once in setup; attention skips the all-padding key blocks\n    # when that is exact (section 5).\n    tokens = model.tokenizers[\"qwen3\"].tokenize(prompt=prompt, max_length=512)\n    kv_len = _kv_len(tokens.attention_mask)\n    text_fn = helpers[\"text_cut\"].get(kv_len) if tokens.input_ids.shape == (1, 512) else None\n    prompt_embeds = (text_fn or helpers[\"text\"])(tokens.input_ids, tokens.attention_mask)\n    text_ids = Flux2PromptEncoder.prepare_text_ids(prompt_embeds)\n    latents, latent_ids, latent_height, latent_width = model._prepare_generation_latents(seed=seed, config=config)\n\n    # Callbacks are only invoked when some are registered (none are by default); the loop is\n    # generate_image's, without its tqdm progress bar.\n    reg = model.callbacks\n    ctx = reg.start(seed=seed, prompt=prompt, config=config)\n    has_cb = bool(reg.before_loop_callbacks() or reg.in_loop_callbacks() or reg.after_loop_callbacks())\n    if has_cb:\n        ctx.before_loop(latents)\n    predict = helpers[\"predict\"]\n    context = model.transformer.context_embedder(prompt_embeds)\n    scheduler = config.scheduler\n    for t in range(config.init_time_step, config.num_inference_steps):\n        noise = predict(latents, latent_ids, context, text_ids, scheduler.timesteps[t])\n        latents = scheduler.step(noise=noise, timestep=t, latents=latents, sigmas=scheduler.sigmas)\n        if has_cb:\n            ctx.in_loop(t, latents)\n            mx.eval(latents)\n        else:\n            # Start the step on the GPU and build the next one meanwhile (no CPU/GPU bubble);\n            # what is computed is unchanged.\n            mx.async_eval(latents)\n    mx.eval(latents)\n    if has_cb:\n        ctx.after_loop(latents)\n\n    packed_latents = latents.reshape(latents.shape[0], latent_height, latent_width, latents.shape[-1]).transpose(0, 3, 1, 2)\n    decoded = _vae_decode_packed(model.vae, helpers[\"vae\"], packed_latents)\n    return ImageUtil.to_pil(decoded)\n",
+  "written_as": "81ec6e38afa85426",
+  "assets": [],
+  "unseen_check": {
+   "ran": true,
+   "cases": 32,
+   "compared": 32,
+   "differ": [],
+   "unusable": [],
+   "written_s": 444.038356999954,
+   "rewritten_s": 398.4252427481697,
+   "distinct": 32,
+   "ok": true,
+   "stored_sha256": "0d4fba74293bf36e2a5619efc09580ba107027805b9ac5f6027985f674abd35f",
+   "requests_seed": "8917003674805228166"
+  },
+  "through_app": {
+   "ok": true,
+   "faster": true,
+   "seconds": 13.861653031002788,
+   "tuned_seconds": 12.31552846825798,
+   "speedup": 1.1255365341428474,
+   "compared": 24,
+   "breakdown": {
+    "requests": 24,
+    "speedup": 1.1256,
+    "dimensions": [
+     {
+      "name": "size",
+      "unit": "",
+      "low": 512,
+      "high": 512
+     }
+    ]
+   },
+   "times": [
+    {
+     "request": 0,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13877.03,
+     "b_ms": 12306.15
+    },
+    {
+     "request": 4,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13860.79,
+     "b_ms": 12321.99
+    },
+    {
+     "request": 1,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13874.2,
+     "b_ms": 12321.71
+    },
+    {
+     "request": 5,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13849.36,
+     "b_ms": 12311.71
+    },
+    {
+     "request": 2,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13858.46,
+     "b_ms": 12306.85
+    },
+    {
+     "request": 6,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13853.96,
+     "b_ms": 12338.17
+    },
+    {
+     "request": 3,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13872.45,
+     "b_ms": 12304.7
+    },
+    {
+     "request": 7,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13850.6,
+     "b_ms": 12306.9
+    },
+    {
+     "request": 8,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13878.91,
+     "b_ms": 12303.68
+    },
+    {
+     "request": 12,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13861.15,
+     "b_ms": 12304.53
+    },
+    {
+     "request": 9,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13858.7,
+     "b_ms": 12344.11
+    },
+    {
+     "request": 13,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13856.14,
+     "b_ms": 12309.84
+    },
+    {
+     "request": 10,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13853.27,
+     "b_ms": 12301.18
+    },
+    {
+     "request": 14,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13859.91,
+     "b_ms": 12340.02
+    },
+    {
+     "request": 11,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13855.37,
+     "b_ms": 12310.48
+    },
+    {
+     "request": 15,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13870.09,
+     "b_ms": 12320.63
+    },
+    {
+     "request": 16,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13882.89,
+     "b_ms": 12302.43
+    },
+    {
+     "request": 20,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13865.71,
+     "b_ms": 12304.33
+    },
+    {
+     "request": 17,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13861.5,
+     "b_ms": 12331.91
+    },
+    {
+     "request": 21,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13857.55,
+     "b_ms": 12316.88
+    },
+    {
+     "request": 18,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13859.22,
+     "b_ms": 12321.25
+    },
+    {
+     "request": 22,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13868.16,
+     "b_ms": 12336.91
+    },
+    {
+     "request": 19,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13853.55,
+     "b_ms": 12307.09
+    },
+    {
+     "request": 23,
+     "kind": "own",
+     "sizes": {
+      "size": 512
+     },
+     "a_ms": 13858.92,
+     "b_ms": 12308.0
+    }
+   ],
+   "sigma_ms": 4.802849583839237,
+   "sigma_log": 0.000347,
+   "time_weighted": {
+    "speedup": 1.1256,
+    "log_gain": 0.118276,
+    "sigma_log": 0.000211,
+    "held": 2
+   },
+   "requests_seed": "12899645080999723888",
+   "mode": "one at a time",
+   "arms": {
+    "a": "the app as it is",
+    "b": "the app with this result"
+   },
+   "warm_ups": 2,
+   "loads": 7,
+   "reloads": 5,
+   "memory": {
+    "one_child_peak_gb": 18.8,
+    "room_gb": 9.62,
+    "needed_for_both_gb": 25.65,
+    "forced": null,
+    "a_now_gb": 18.412,
+    "a_peak_gb": 18.801,
+    "b_now_gb": 18.477,
+    "b_peak_gb": 18.83
+   }
+  }
+ },
+ "rates": [
+  "a whole call: 13,871.3 -> 12,316.9 ms (1.126x)"
+ ]
+}
