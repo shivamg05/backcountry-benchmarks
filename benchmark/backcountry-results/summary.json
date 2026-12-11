@@ -1,0 +1,1057 @@
+{
+ "generated": "2026-12-10 21:34:43",
+ "models": [
+  {
+   "model": "qwen3-8b",
+   "label": "Qwen3 8B",
+   "kind": "llm",
+   "size_unit": "output tokens",
+   "pairs_used": 48,
+   "pairs_rejected": [],
+   "all_exact": true,
+   "rows": [
+    {
+     "size": 256,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 22.232916666666668,
+      "prefill_tps": 156.19116666666667,
+      "ttft_s": 0.6872050833333333,
+      "total_s": 12.157174166666668,
+      "peak_mem_gb": 4.854866666666667,
+      "generated_tokens": 256,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 34.565416666666664,
+      "prefill_tps": 142.12033333333332,
+      "ttft_s": 0.7564674166666666,
+      "total_s": 8.211558,
+      "peak_mem_gb": 5.23735,
+      "generated_tokens": 256,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.5546955527652315,
+      "prefill_tps": 0.9099127458125565,
+      "ttft_s": 0.9084397664627326,
+      "total_s": 1.4804954390709617
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.546352138068313,
+      "prefill_tps": 0.9089355720219883,
+      "ttft_s": 0.9089358865872385,
+      "total_s": 1.486821667190806
+     }
+    },
+    {
+     "size": 512,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 22.155833333333334,
+      "prefill_tps": 168.03441666666666,
+      "ttft_s": 0.7421880833333333,
+      "total_s": 23.80698775,
+      "peak_mem_gb": 4.874316666666667,
+      "generated_tokens": 512,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 35.62408333333333,
+      "prefill_tps": 156.52775,
+      "ttft_s": 0.7969720833333334,
+      "total_s": 15.2281985,
+      "peak_mem_gb": 5.275083333333333,
+      "generated_tokens": 512,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.6078873133486289,
+      "prefill_tps": 0.9315219649942745,
+      "ttft_s": 0.931259825600332,
+      "total_s": 1.563348924693883
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.6030588556926513,
+      "prefill_tps": 0.9314148625585137,
+      "ttft_s": 0.9314149747252246,
+      "total_s": 1.5674420604941943
+     }
+    },
+    {
+     "size": 1024,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 21.31825,
+      "prefill_tps": 164.9165,
+      "ttft_s": 0.820036,
+      "total_s": 48.874546583333334,
+      "peak_mem_gb": 4.877658333333334,
+      "generated_tokens": 1024,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 32.618249999999996,
+      "prefill_tps": 151.12858333333332,
+      "ttft_s": 0.89395725,
+      "total_s": 32.76171541666667,
+      "peak_mem_gb": 5.467491666666667,
+      "generated_tokens": 1024,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.5300622705897529,
+      "prefill_tps": 0.9163945592668612,
+      "ttft_s": 0.9173100838994258,
+      "total_s": 1.4918189100217165
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.5189750965078244,
+      "prefill_tps": 0.916275004184397,
+      "ttft_s": 0.9162746242540858,
+      "total_s": 1.5020062677788524
+     }
+    },
+    {
+     "size": 2048,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 20.0935,
+      "prefill_tps": 164.19991666666667,
+      "ttft_s": 0.9213071666666667,
+      "total_s": 103.10763075,
+      "peak_mem_gb": 5.0532,
+      "generated_tokens": 2048,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 31.660416666666666,
+      "prefill_tps": 159.44808333333333,
+      "ttft_s": 0.9471669166666666,
+      "total_s": 66.20105758333334,
+      "peak_mem_gb": 5.799816666666667,
+      "generated_tokens": 2048,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.5756546478546132,
+      "prefill_tps": 0.9710606836483372,
+      "ttft_s": 0.9726977900674494,
+      "total_s": 1.55749219897596
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.5707641960960341,
+      "prefill_tps": 0.9724014365299807,
+      "ttft_s": 0.9724007657884013,
+      "total_s": 1.5621094891886853
+     }
+    }
+   ],
+   "headline": {
+    "speedup": 1.6079,
+    "metric": "decode_tps",
+    "size": 512,
+    "text": "Up to 1.61x decode speed (Qwen3 8B, 512 output tokens)"
+   }
+  },
+  {
+   "model": "bonsai-9b",
+   "label": "Bonsai 2 9B",
+   "kind": "llm",
+   "size_unit": "output tokens",
+   "pairs_used": 48,
+   "pairs_rejected": [],
+   "all_exact": true,
+   "rows": [
+    {
+     "size": 256,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 27.093916666666665,
+      "prefill_tps": 156.30116666666666,
+      "ttft_s": 0.6966785833333333,
+      "total_s": 10.10921375,
+      "peak_mem_gb": 3.1172166666666667,
+      "generated_tokens": 256,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 40.08408333333333,
+      "prefill_tps": 163.46166666666667,
+      "ttft_s": 0.6665968333333333,
+      "total_s": 7.02831475,
+      "peak_mem_gb": 3.1172166666666667,
+      "generated_tokens": 256,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.4794495689376768,
+      "prefill_tps": 1.0458121980322177,
+      "ttft_s": 1.0451273520901314,
+      "total_s": 1.438355297050406
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.4795037706560996,
+      "prefill_tps": 1.045553978344203,
+      "ttft_s": 1.0455539788468555,
+      "total_s": 1.438360658472716
+     }
+    },
+    {
+     "size": 512,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 26.950916666666664,
+      "prefill_tps": 162.04058333333333,
+      "ttft_s": 0.7752625833333333,
+      "total_s": 19.735983,
+      "peak_mem_gb": 3.1809416666666666,
+      "generated_tokens": 512,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 40.16908333333333,
+      "prefill_tps": 168.58416666666668,
+      "ttft_s": 0.7452343333333333,
+      "total_s": 13.466422999999999,
+      "peak_mem_gb": 3.1809166666666666,
+      "generated_tokens": 512,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.4904533240984383,
+      "prefill_tps": 1.040382373345772,
+      "ttft_s": 1.040293701802073,
+      "total_s": 1.4655698101864172
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.490461270956811,
+      "prefill_tps": 1.0404076055254172,
+      "ttft_s": 1.0404063584344156,
+      "total_s": 1.4655773680983963
+     }
+    },
+    {
+     "size": 1024,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 26.795916666666667,
+      "prefill_tps": 162.86033333333333,
+      "ttft_s": 0.8371309166666667,
+      "total_s": 39.01469208333333,
+      "peak_mem_gb": 3.2185083333333333,
+      "generated_tokens": 1024,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 40.01825,
+      "prefill_tps": 169.10391666666666,
+      "ttft_s": 0.8064006666666667,
+      "total_s": 26.36982,
+      "peak_mem_gb": 3.2186583333333334,
+      "generated_tokens": 1024,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.49344582974396,
+      "prefill_tps": 1.0383370413503594,
+      "ttft_s": 1.038107917404169,
+      "total_s": 1.4795206066379418
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.4934465314642413,
+      "prefill_tps": 1.0382493832563509,
+      "ttft_s": 1.0382479778800522,
+      "total_s": 1.4795235338209776
+     }
+    },
+    {
+     "size": 2048,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 26.453666666666667,
+      "prefill_tps": 166.00900000000001,
+      "ttft_s": 0.9138975833333334,
+      "total_s": 78.29484883333333,
+      "peak_mem_gb": 3.2753666666666668,
+      "generated_tokens": 2048,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 39.51241666666667,
+      "prefill_tps": 171.7665,
+      "ttft_s": 0.8833565,
+      "total_s": 52.690171666666664,
+      "peak_mem_gb": 3.2758333333333334,
+      "generated_tokens": 2048,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.4936461234107432,
+      "prefill_tps": 1.0346818545982446,
+      "ttft_s": 1.0345739045711821,
+      "total_s": 1.4859478790209548
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.4936478087886491,
+      "prefill_tps": 1.0346854995730141,
+      "ttft_s": 1.034685774727567,
+      "total_s": 1.4859469731759545
+     }
+    }
+   ],
+   "headline": {
+    "speedup": 1.4936,
+    "metric": "decode_tps",
+    "size": 2048,
+    "text": "Up to 1.49x decode speed (Bonsai 2 9B, 2048 output tokens)"
+   }
+  },
+  {
+   "model": "gemma-4-26b",
+   "label": "Gemma 4 26B",
+   "kind": "llm",
+   "size_unit": "output tokens",
+   "pairs_used": 48,
+   "pairs_rejected": [],
+   "all_exact": true,
+   "rows": [
+    {
+     "size": 256,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 76.55141666666667,
+      "prefill_tps": 447.3445,
+      "ttft_s": 0.25425258333333334,
+      "total_s": 3.58540475,
+      "peak_mem_gb": 14.421516666666667,
+      "generated_tokens": 256,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 96.31391666666667,
+      "prefill_tps": 502.4841666666667,
+      "ttft_s": 0.22622933333333334,
+      "total_s": 2.8738284166666666,
+      "peak_mem_gb": 14.4244,
+      "generated_tokens": 256,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.2581598206869675,
+      "prefill_tps": 1.1232599633317648,
+      "ttft_s": 1.123870983426847,
+      "total_s": 1.247605712716379
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.2581701145399675,
+      "prefill_tps": 1.1238857308471768,
+      "ttft_s": 1.1238846446381714,
+      "total_s": 1.2475971436367692
+     }
+    },
+    {
+     "size": 512,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 75.633,
+      "prefill_tps": 484.114,
+      "ttft_s": 0.27024125,
+      "total_s": 7.02657775,
+      "peak_mem_gb": 14.474025000000001,
+      "generated_tokens": 512,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 95.142,
+      "prefill_tps": 539.8321666666667,
+      "ttft_s": 0.24240116666666667,
+      "total_s": 5.613331083333334,
+      "peak_mem_gb": 14.472133333333334,
+      "generated_tokens": 512,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.2579429614057356,
+      "prefill_tps": 1.1150930703649693,
+      "ttft_s": 1.1148512761558491,
+      "total_s": 1.251766134169917
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.2579454190562838,
+      "prefill_tps": 1.115022138897146,
+      "ttft_s": 1.1150223845890959,
+      "total_s": 1.2517617426344423
+     }
+    },
+    {
+     "size": 1024,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 73.20158333333333,
+      "prefill_tps": 494.9683333333333,
+      "ttft_s": 0.28724616666666664,
+      "total_s": 14.262397583333334,
+      "peak_mem_gb": 14.517541666666666,
+      "generated_tokens": 1024,
+      "length_finish": 1.0
+     },
+     "backcountry": {
+      "decode_tps": 92.6155,
+      "prefill_tps": 537.3055,
+      "ttft_s": 0.26481858333333336,
+      "total_s": 11.310501416666666,
+      "peak_mem_gb": 14.510266666666666,
+      "generated_tokens": 1024,
+      "length_finish": 1.0
+     },
+     "speedup": {
+      "decode_tps": 1.2652117042094946,
+      "prefill_tps": 1.0855351015721546,
+      "ttft_s": 1.084690368217487,
+      "total_s": 1.260987206306953
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.2652124811449044,
+      "prefill_tps": 1.0851355376678635,
+      "ttft_s": 1.085135986571252,
+      "total_s": 1.2609864489783131
+     }
+    },
+    {
+     "size": 2048,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 68.6925,
+      "prefill_tps": 529.7059166666667,
+      "ttft_s": 0.296843,
+      "total_s": 28.78161275,
+      "peak_mem_gb": 14.52675,
+      "generated_tokens": 1955.0833333333333,
+      "length_finish": 0.8333333333333334
+     },
+     "backcountry": {
+      "decode_tps": 89.80033333333333,
+      "prefill_tps": 565.4149166666666,
+      "ttft_s": 0.2782709166666667,
+      "total_s": 22.050598,
+      "peak_mem_gb": 14.526666666666667,
+      "generated_tokens": 1955.0833333333333,
+      "length_finish": 0.8333333333333334
+     },
+     "speedup": {
+      "decode_tps": 1.3072800281447514,
+      "prefill_tps": 1.0674128773654437,
+      "ttft_s": 1.0667410146766445,
+      "total_s": 1.3052531613881855
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.3073490971809425,
+      "prefill_tps": 1.0668080393646464,
+      "ttft_s": 1.0668080808927547,
+      "total_s": 1.3042714401677724
+     }
+    }
+   ],
+   "headline": {
+    "speedup": 1.3073,
+    "metric": "decode_tps",
+    "size": 2048,
+    "text": "Up to 1.31x decode speed (Gemma 4 26B, 2048 output tokens)"
+   }
+  },
+  {
+   "model": "lfm3-vl",
+   "label": "LFM3-VL",
+   "kind": "vlm",
+   "size_unit": "output tokens",
+   "pairs_used": 48,
+   "pairs_rejected": [],
+   "all_exact": true,
+   "rows": [
+    {
+     "size": 256,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 74.99075,
+      "prefill_tps": 700.6784166666666,
+      "ttft_s": 2.62343575,
+      "total_s": 5.11821425,
+      "peak_mem_gb": 2.432675,
+      "generated_tokens": 188.16666666666666,
+      "length_finish": 0.08333333333333333
+     },
+     "backcountry": {
+      "decode_tps": 73.35675,
+      "prefill_tps": 913.99325,
+      "ttft_s": 1.9721473333333335,
+      "total_s": 4.5211365,
+      "peak_mem_gb": 2.4044749999999997,
+      "generated_tokens": 188.16666666666666,
+      "length_finish": 0.08333333333333333
+     },
+     "speedup": {
+      "decode_tps": 0.9782106459796708,
+      "prefill_tps": 1.3044404226808282,
+      "ttft_s": 1.3302432864211293,
+      "total_s": 1.132063641520224
+     },
+     "speedup_geomean": {
+      "decode_tps": 0.9779303299984163,
+      "prefill_tps": 1.2998825769962283,
+      "ttft_s": 1.2998826577455411,
+      "total_s": 1.1245912076861417
+     }
+    },
+    {
+     "size": 512,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 75.07808333333334,
+      "prefill_tps": 704.7523333333334,
+      "ttft_s": 2.63088875,
+      "total_s": 8.119469083333334,
+      "peak_mem_gb": 2.4324833333333333,
+      "generated_tokens": 412.9166666666667,
+      "length_finish": 0.08333333333333333
+     },
+     "backcountry": {
+      "decode_tps": 76.90708333333333,
+      "prefill_tps": 916.24275,
+      "ttft_s": 1.9837164166666668,
+      "total_s": 7.348249916666666,
+      "peak_mem_gb": 2.4045,
+      "generated_tokens": 412.9166666666667,
+      "length_finish": 0.08333333333333333
+     },
+     "speedup": {
+      "decode_tps": 1.024361303842555,
+      "prefill_tps": 1.300091828949839,
+      "ttft_s": 1.3262423640274186,
+      "total_s": 1.1049527677219382
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.0230381734077103,
+      "prefill_tps": 1.2958854516021199,
+      "ttft_s": 1.295885244030525,
+      "total_s": 1.102037234454478
+     }
+    },
+    {
+     "size": 1024,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 74.87091666666667,
+      "prefill_tps": 705.5879166666666,
+      "ttft_s": 2.650813416666667,
+      "total_s": 10.415388833333333,
+      "peak_mem_gb": 2.431966666666667,
+      "generated_tokens": 581.9166666666666,
+      "length_finish": 0.0
+     },
+     "backcountry": {
+      "decode_tps": 76.58625,
+      "prefill_tps": 918.5335,
+      "ttft_s": 1.99729,
+      "total_s": 9.570416,
+      "peak_mem_gb": 2.4042166666666667,
+      "generated_tokens": 581.9166666666666,
+      "length_finish": 0.0
+     },
+     "speedup": {
+      "decode_tps": 1.0229105427007148,
+      "prefill_tps": 1.301798795448949,
+      "ttft_s": 1.327205071204816,
+      "total_s": 1.0882900840813328
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.0226176103629723,
+      "prefill_tps": 1.2973483198141789,
+      "ttft_s": 1.2973484719895678,
+      "total_s": 1.084651092979766
+     }
+    },
+    {
+     "size": 2048,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "decode_tps": 74.72641666666667,
+      "prefill_tps": 707.1465,
+      "ttft_s": 2.660774,
+      "total_s": 16.212239666666665,
+      "peak_mem_gb": 2.4238666666666666,
+      "generated_tokens": 1013.4166666666666,
+      "length_finish": 0.0
+     },
+     "backcountry": {
+      "decode_tps": 80.68758333333334,
+      "prefill_tps": 920.1301666666667,
+      "ttft_s": 2.0061479166666665,
+      "total_s": 14.65717725,
+      "peak_mem_gb": 2.4044749999999997,
+      "generated_tokens": 1013.4166666666666,
+      "length_finish": 0.0
+     },
+     "speedup": {
+      "decode_tps": 1.079773217191154,
+      "prefill_tps": 1.3011874719971983,
+      "ttft_s": 1.326309978389347,
+      "total_s": 1.1060956274283076
+     },
+     "speedup_geomean": {
+      "decode_tps": 1.0643464924333406,
+      "prefill_tps": 1.2967043220654344,
+      "ttft_s": 1.296704169901929,
+      "total_s": 1.1018071527974713
+     }
+    }
+   ],
+   "headline": {
+    "speedup": 1.0798,
+    "metric": "decode_tps",
+    "size": 2048,
+    "text": "Up to 1.08x decode speed (turn 2) (LFM3-VL, 2048 output tokens)"
+   }
+  },
+  {
+   "model": "flux2-klein",
+   "label": "FLUX.2 Klein",
+   "kind": "image",
+   "size_unit": "px (square)",
+   "pairs_used": 24,
+   "pairs_rejected": [],
+   "all_exact": true,
+   "rows": [
+    {
+     "size": 512,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "latency_s": 13.8727365,
+      "images_per_min": 4.3250416666666665,
+      "peak_mem_gb": 16.7092
+     },
+     "backcountry": {
+      "latency_s": 12.314324166666667,
+      "images_per_min": 4.872391666666666,
+      "peak_mem_gb": 18.3859
+     },
+     "speedup": {
+      "latency_s": 1.126552810551452,
+      "images_per_min": 1.1265536940877254
+     },
+     "speedup_geomean": {
+      "latency_s": 1.1265536052754763,
+      "images_per_min": 1.1265528990151807
+     }
+    },
+    {
+     "size": 1024,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "latency_s": 45.5605635,
+      "images_per_min": 1.3169333333333333,
+      "peak_mem_gb": 17.4194
+     },
+     "backcountry": {
+      "latency_s": 40.81017333333333,
+      "images_per_min": 1.4702166666666667,
+      "peak_mem_gb": 20.6143
+     },
+     "speedup": {
+      "latency_s": 1.116402107088984,
+      "images_per_min": 1.116394148020654
+     },
+     "speedup_geomean": {
+      "latency_s": 1.1164021415134397,
+      "images_per_min": 1.1163941130307014
+     }
+    }
+   ],
+   "headline": {
+    "speedup": 1.1266,
+    "metric": "images_per_min",
+    "size": 512,
+    "text": "Up to 1.13x images per minute (FLUX.2 Klein, 512 px (square))"
+   }
+  },
+  {
+   "model": "whisper",
+   "label": "Whisper",
+   "kind": "asr",
+   "size_unit": "s of audio",
+   "pairs_used": 48,
+   "pairs_rejected": [],
+   "all_exact": true,
+   "rows": [
+    {
+     "size": 15,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "latency_s": 1.7197208333333334,
+      "realtime_factor": 8.724633333333333,
+      "peak_mem_gb": 2.1401
+     },
+     "backcountry": {
+      "latency_s": 1.54522725,
+      "realtime_factor": 9.709541666666667,
+      "peak_mem_gb": 2.2093
+     },
+     "speedup": {
+      "latency_s": 1.1129242209088233,
+      "realtime_factor": 1.1128882207084156
+     },
+     "speedup_geomean": {
+      "latency_s": 1.112906775029526,
+      "realtime_factor": 1.1129061579309025
+     }
+    },
+    {
+     "size": 30,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "latency_s": 2.5022206666666666,
+      "realtime_factor": 12.229116666666666,
+      "peak_mem_gb": 2.143725
+     },
+     "backcountry": {
+      "latency_s": 1.5819246666666666,
+      "realtime_factor": 19.805741666666666,
+      "peak_mem_gb": 2.20465
+     },
+     "speedup": {
+      "latency_s": 1.5817571591061859,
+      "realtime_factor": 1.6195561958004598
+     },
+     "speedup_geomean": {
+      "latency_s": 1.5986648647182031,
+      "realtime_factor": 1.598663660711318
+     }
+    },
+    {
+     "size": 60,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "latency_s": 3.81820725,
+      "realtime_factor": 15.745941666666667,
+      "peak_mem_gb": 2.1462
+     },
+     "backcountry": {
+      "latency_s": 2.76146025,
+      "realtime_factor": 21.793191666666665,
+      "peak_mem_gb": 2.2155
+     },
+     "speedup": {
+      "latency_s": 1.382676882638452,
+      "realtime_factor": 1.38405134021306
+     },
+     "speedup_geomean": {
+      "latency_s": 1.3833664682112463,
+      "realtime_factor": 1.3833666260617508
+     }
+    },
+    {
+     "size": 120,
+     "n": 12,
+     "exact": 12,
+     "control": {
+      "latency_s": 7.1929609999999995,
+      "realtime_factor": 17.131858333333334,
+      "peak_mem_gb": 2.1496166666666667
+     },
+     "backcountry": {
+      "latency_s": 5.501006583333333,
+      "realtime_factor": 21.969683333333332,
+      "peak_mem_gb": 2.2471
+     },
+     "speedup": {
+      "latency_s": 1.3075717854606579,
+      "realtime_factor": 1.2823876374571157
+     },
+     "speedup_geomean": {
+      "latency_s": 1.292833227866522,
+      "realtime_factor": 1.2928332305172954
+     }
+    }
+   ],
+   "headline": {
+    "speedup": 1.6196,
+    "metric": "realtime_factor",
+    "size": 30,
+    "text": "Up to 1.62x realtime factor (Whisper, 30 s of audio)"
+   }
+  }
+ ],
+ "chart": [
+  {
+   "model": "Qwen3 8B",
+   "size": 256,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 22.232916666666668,
+   "backcountry": 34.565416666666664,
+   "speedup": 1.5546955527652315,
+   "end_to_end_speedup": 1.4804954390709617,
+   "exact": "12/12"
+  },
+  {
+   "model": "Qwen3 8B",
+   "size": 512,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 22.155833333333334,
+   "backcountry": 35.62408333333333,
+   "speedup": 1.6078873133486289,
+   "end_to_end_speedup": 1.563348924693883,
+   "exact": "12/12"
+  },
+  {
+   "model": "Qwen3 8B",
+   "size": 1024,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 21.31825,
+   "backcountry": 32.618249999999996,
+   "speedup": 1.5300622705897529,
+   "end_to_end_speedup": 1.4918189100217165,
+   "exact": "12/12"
+  },
+  {
+   "model": "Qwen3 8B",
+   "size": 2048,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 20.0935,
+   "backcountry": 31.660416666666666,
+   "speedup": 1.5756546478546132,
+   "end_to_end_speedup": 1.55749219897596,
+   "exact": "12/12"
+  },
+  {
+   "model": "Bonsai 2 9B",
+   "size": 256,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 27.093916666666665,
+   "backcountry": 40.08408333333333,
+   "speedup": 1.4794495689376768,
+   "end_to_end_speedup": 1.438355297050406,
+   "exact": "12/12"
+  },
+  {
+   "model": "Bonsai 2 9B",
+   "size": 512,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 26.950916666666664,
+   "backcountry": 40.16908333333333,
+   "speedup": 1.4904533240984383,
+   "end_to_end_speedup": 1.4655698101864172,
+   "exact": "12/12"
+  },
+  {
+   "model": "Bonsai 2 9B",
+   "size": 1024,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 26.795916666666667,
+   "backcountry": 40.01825,
+   "speedup": 1.49344582974396,
+   "end_to_end_speedup": 1.4795206066379418,
+   "exact": "12/12"
+  },
+  {
+   "model": "Bonsai 2 9B",
+   "size": 2048,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 26.453666666666667,
+   "backcountry": 39.51241666666667,
+   "speedup": 1.4936461234107432,
+   "end_to_end_speedup": 1.4859478790209548,
+   "exact": "12/12"
+  },
+  {
+   "model": "Gemma 4 26B",
+   "size": 256,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 76.55141666666667,
+   "backcountry": 96.31391666666667,
+   "speedup": 1.2581598206869675,
+   "end_to_end_speedup": 1.247605712716379,
+   "exact": "12/12"
+  },
+  {
+   "model": "Gemma 4 26B",
+   "size": 512,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 75.633,
+   "backcountry": 95.142,
+   "speedup": 1.2579429614057356,
+   "end_to_end_speedup": 1.251766134169917,
+   "exact": "12/12"
+  },
+  {
+   "model": "Gemma 4 26B",
+   "size": 1024,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 73.20158333333333,
+   "backcountry": 92.6155,
+   "speedup": 1.2652117042094946,
+   "end_to_end_speedup": 1.260987206306953,
+   "exact": "12/12"
+  },
+  {
+   "model": "Gemma 4 26B",
+   "size": 2048,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 68.6925,
+   "backcountry": 89.80033333333333,
+   "speedup": 1.3072800281447514,
+   "end_to_end_speedup": 1.3052531613881855,
+   "exact": "12/12"
+  },
+  {
+   "model": "LFM3-VL",
+   "size": 256,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 74.99075,
+   "backcountry": 73.35675,
+   "speedup": 0.9782106459796708,
+   "end_to_end_speedup": 1.132063641520224,
+   "exact": "12/12"
+  },
+  {
+   "model": "LFM3-VL",
+   "size": 512,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 75.07808333333334,
+   "backcountry": 76.90708333333333,
+   "speedup": 1.024361303842555,
+   "end_to_end_speedup": 1.1049527677219382,
+   "exact": "12/12"
+  },
+  {
+   "model": "LFM3-VL",
+   "size": 1024,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 74.87091666666667,
+   "backcountry": 76.58625,
+   "speedup": 1.0229105427007148,
+   "end_to_end_speedup": 1.0882900840813328,
+   "exact": "12/12"
+  },
+  {
+   "model": "LFM3-VL",
+   "size": 2048,
+   "size_unit": "output tokens",
+   "metric": "decode_tps",
+   "control": 74.72641666666667,
+   "backcountry": 80.68758333333334,
+   "speedup": 1.079773217191154,
+   "end_to_end_speedup": 1.1060956274283076,
+   "exact": "12/12"
+  },
+  {
+   "model": "FLUX.2 Klein",
+   "size": 512,
+   "size_unit": "px (square)",
+   "metric": "images_per_min",
+   "control": 4.3250416666666665,
+   "backcountry": 4.872391666666666,
+   "speedup": 1.1265536940877254,
+   "end_to_end_speedup": 1.126552810551452,
+   "exact": "12/12"
+  },
+  {
+   "model": "FLUX.2 Klein",
+   "size": 1024,
+   "size_unit": "px (square)",
+   "metric": "images_per_min",
+   "control": 1.3169333333333333,
+   "backcountry": 1.4702166666666667,
+   "speedup": 1.116394148020654,
+   "end_to_end_speedup": 1.116402107088984,
+   "exact": "12/12"
+  },
+  {
+   "model": "Whisper",
+   "size": 15,
+   "size_unit": "s of audio",
+   "metric": "realtime_factor",
+   "control": 8.724633333333333,
+   "backcountry": 9.709541666666667,
+   "speedup": 1.1128882207084156,
+   "end_to_end_speedup": 1.1129242209088233,
+   "exact": "12/12"
+  },
+  {
+   "model": "Whisper",
+   "size": 30,
+   "size_unit": "s of audio",
+   "metric": "realtime_factor",
+   "control": 12.229116666666666,
+   "backcountry": 19.805741666666666,
+   "speedup": 1.6195561958004598,
+   "end_to_end_speedup": 1.5817571591061859,
+   "exact": "12/12"
+  },
+  {
+   "model": "Whisper",
+   "size": 60,
+   "size_unit": "s of audio",
+   "metric": "realtime_factor",
+   "control": 15.745941666666667,
+   "backcountry": 21.793191666666665,
+   "speedup": 1.38405134021306,
+   "end_to_end_speedup": 1.382676882638452,
+   "exact": "12/12"
+  },
+  {
+   "model": "Whisper",
+   "size": 120,
+   "size_unit": "s of audio",
+   "metric": "realtime_factor",
+   "control": 17.131858333333334,
+   "backcountry": 21.969683333333332,
+   "speedup": 1.2823876374571157,
+   "end_to_end_speedup": 1.3075717854606579,
+   "exact": "12/12"
+  }
+ ],
+ "headlines": [
+  "Up to 1.61x decode speed (Qwen3 8B, 512 output tokens)",
+  "Up to 1.49x decode speed (Bonsai 2 9B, 2048 output tokens)",
+  "Up to 1.31x decode speed (Gemma 4 26B, 2048 output tokens)",
+  "Up to 1.08x decode speed (turn 2) (LFM3-VL, 2048 output tokens)",
+  "Up to 1.13x images per minute (FLUX.2 Klein, 512 px (square))",
+  "Up to 1.62x realtime factor (Whisper, 30 s of audio)"
+ ]
+}
