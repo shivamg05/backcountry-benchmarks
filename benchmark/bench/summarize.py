@@ -12,7 +12,7 @@ import json
 import math
 import time
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median
 
 from .config import MODELS
 
@@ -132,6 +132,65 @@ def summarize_model(model: str, records: list[dict]) -> dict:
             "rows": rows, "headline": headline}
 
 
+MULTITURN_RAW = "lfm3-vl-multiturn_raw.jsonl"   # written by run_lfm3_multiturn.py
+
+
+def summarize_multiturn(records: list[dict]) -> dict | None:
+    """LFM3-VL multi-turn pairs (one per conversation and turn): per-turn means, ratio-of-means speedups."""
+    if not records:
+        return None
+    turns = []
+    for t in sorted({r["turn"] for r in records}):
+        ps = [r for r in records if r["turn"] == t]
+        row = {"turn": t, "prior_images": t - 1, "n": len(ps), "exact": sum(p["exact_match"] for p in ps)}
+        for arm in ("control", "backcountry"):
+            row[arm] = {k: _mean(p[arm].get(k) for p in ps) for k in
+                        ("prompt_tokens", "generated_tokens", "ttft_s", "prefill_tps", "decode_tps", "total_s", "peak_mem_gb")}
+        c, b = row["control"], row["backcountry"]
+        row["speedup"] = {"ttft_s": _ratio(b["ttft_s"], c["ttft_s"], False), "prefill_tps": _ratio(b["prefill_tps"], c["prefill_tps"], True),
+                          "decode_tps": _ratio(b["decode_tps"], c["decode_tps"], True), "total_s": _ratio(b["total_s"], c["total_s"], False)}
+        per = sorted(p["control"]["total_s"] / p["backcountry"]["total_s"] for p in ps if p["backcountry"]["total_s"])
+        row["per_conversation_total_speedup"] = {"min": per[0], "median": median(per), "mean": mean(per), "max": per[-1],
+                                                 "geomean": _geomean(per)} if per else None
+        turns.append(row)
+    best = max((r for r in turns if r["speedup"]["total_s"]), key=lambda r: r["speedup"]["total_s"], default=None)
+    headline = None
+    if best:
+        s = best["speedup"]
+        headline = {"speedup": round(s["total_s"], 4), "metric": "total_s", "turn": best["turn"],
+                    "text": f"Up to {s['total_s']:.2f}x end-to-end and {s['ttft_s']:.2f}x TTFT per turn "
+                            f"(LFM3-VL multi-turn, turn {best['turn']} with {best['prior_images']} earlier images in the history)"}
+    return {"model": "lfm3-vl-multiturn", "label": "LFM3-VL multi-turn", "conversations": len({r["conv_id"] for r in records}),
+            "all_exact": all(r["exact_match"] for r in records), "turns": turns, "headline": headline}
+
+
+def _multiturn_markdown(mt: dict) -> list[str]:
+    lines = ["## LFM3-VL multi-turn", "",
+             f"{mt['conversations']} {len(mt['turns'])}-turn visual conversations from `run_lfm3_multiturn.py`. Each turn adds a new image "
+             "and the whole history (earlier images, questions and replies) is sent again"
+             + (f"; replies are capped at {mt['max_tokens']} tokens. " if mt.get("max_tokens") else ". ") +
+             "Both arms run each conversation in a fresh process, arm order alternating by block of conversations. "
+             "Speedups are the ratio of the means, as in the tables above; end-to-end is the whole turn, request to last token.", "",
+             "| turn | earlier images | n | exact | prompt tok | TTFT s C/B | TTFT speedup | prefill tok/s C/B "
+             "| decode tok/s C/B | turn s C/B | end-to-end speedup | peak GB C/B |",
+             "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for r in mt["turns"]:
+        c, b, s = r["control"], r["backcountry"], r["speedup"]
+        lines.append(f"| {r['turn']} | {r['prior_images']} | {r['n']} | {r['exact']}/{r['n']} | {c['prompt_tokens']:.0f} "
+                     f"| {_f(c['ttft_s'], 3)}/{_f(b['ttft_s'], 3)} | {_x(s['ttft_s'])} | {_f(c['prefill_tps'], 0)}/{_f(b['prefill_tps'], 0)} "
+                     f"| {_f(c['decode_tps'], 1)}/{_f(b['decode_tps'], 1)} | {_f(c['total_s'], 3)}/{_f(b['total_s'], 3)} "
+                     f"| **{_x(s['total_s'])}** | {_f(c['peak_mem_gb'])}/{_f(b['peak_mem_gb'])} |")
+    last = mt["turns"][-1]
+    pc = last["per_conversation_total_speedup"]
+    if pc:
+        lines += ["", f"Per conversation, the turn-{last['turn']} end-to-end speedup ranges from {pc['min']:.2f}x to {pc['max']:.2f}x "
+                      f"(median {pc['median']:.2f}x, mean {pc['mean']:.2f}x); the table's {_x(last['speedup']['total_s'])} "
+                      "is the ratio of the mean turn times."]
+    if not mt["all_exact"]:
+        lines += ["", "_Note: some replies differ between arms (see `exact` and the raw JSONL)._"]
+    return lines + [""]
+
+
 def _f(v, digits=2):
     return "-" if v is None else f"{v:.{digits}f}"
 
@@ -185,6 +244,13 @@ def markdown(summary: dict) -> str:
         if m["pairs_rejected"]:
             notes.append(f"{len(m['pairs_rejected'])} jobs have only pairs that failed the activation check")
         lines += [""] + [f"_Note: {n}._" for n in notes] + ([""] if notes else [])
+        if kind == "vlm":
+            lines += ["Each request is turn 2 of a two-image conversation (turn 1: one image, reply up to 128 tokens); "
+                      "turn 2 adds a second image and is the one timed. For longer conversations see LFM3-VL multi-turn below.", ""]
+            if summary.get("lfm3_vl_multiturn"):
+                lines += _multiturn_markdown(summary["lfm3_vl_multiturn"])
+    if summary.get("lfm3_vl_multiturn") and not any(m["kind"] == "vlm" for m in summary["models"]):
+        lines += _multiturn_markdown(summary["lfm3_vl_multiturn"])
     return "\n".join(lines) + "\n"
 
 
@@ -199,8 +265,21 @@ def summarize(results_dir: Path, models: list[str] | None = None) -> dict:
                           "control": r["control"].get(metric), "backcountry": r["backcountry"].get(metric),
                           "speedup": r["speedup"].get(metric), "end_to_end_speedup":
                           r["speedup"].get("total_s") or r["speedup"].get("latency_s"), "exact": f"{r['exact']}/{r['n']}"})
-    summary = {"generated": time.strftime("%Y-%m-%d %H:%M:%S"), "models": per, "chart": chart,
-               "headlines": [m["headline"]["text"] for m in per if m["headline"]]}
+    headlines = []
+    multiturn = summarize_multiturn(read_jsonl(results_dir / MULTITURN_RAW))
+    driver_summary = results_dir / "lfm3-vl-multiturn_summary.json"   # the driver's own summary records max_tokens
+    if multiturn and driver_summary.is_file():
+        multiturn["max_tokens"] = json.loads(driver_summary.read_text()).get("max_tokens")
+    for m in per:
+        if m["headline"]:
+            headlines.append(m["headline"]["text"])
+        if m["kind"] == "vlm" and multiturn and multiturn["headline"]:
+            headlines.append(multiturn["headline"]["text"])
+    if multiturn and multiturn["headline"] and multiturn["headline"]["text"] not in headlines:
+        headlines.append(multiturn["headline"]["text"])
+    summary = {"generated": time.strftime("%Y-%m-%d %H:%M:%S"), "models": per, "chart": chart, "headlines": headlines}
+    if multiturn:
+        summary["lfm3_vl_multiturn"] = multiturn
     results_dir.mkdir(parents=True, exist_ok=True)
     (results_dir / "summary.json").write_text(json.dumps(summary, indent=1))
     (results_dir / "summary.md").write_text(markdown(summary))

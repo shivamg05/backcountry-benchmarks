@@ -1,6 +1,6 @@
 # Backcountry vs Control
 
-Generated 2026-12-10 21:34:43. Each pair: the same request, seed and settings, run in a fresh process per arm (Control: BACKCOUNTRY_OFF=1), arm order alternating by block. Only pairs whose Backcountry arm was verified active (and Control verified off) are counted.
+Generated 2026-12-11 02:08:42. Each pair: the same request, seed and settings, run in a fresh process per arm (Control: BACKCOUNTRY_OFF=1), arm order alternating by block. Only pairs whose Backcountry arm was verified active (and Control verified off) are counted.
 
 ## Headlines
 
@@ -8,6 +8,7 @@ Generated 2026-12-10 21:34:43. Each pair: the same request, seed and settings, r
 - Up to 1.49x decode speed (Bonsai 2 9B, 2048 output tokens)
 - Up to 1.31x decode speed (Gemma 4 26B, 2048 output tokens)
 - Up to 1.08x decode speed (turn 2) (LFM3-VL, 2048 output tokens)
+- Up to 1.84x end-to-end and 2.11x TTFT per turn (LFM3-VL multi-turn, turn 5 with 4 earlier images in the history)
 - Up to 1.13x images per minute (FLUX.2 Klein, 512 px (square))
 - Up to 1.62x realtime factor (Whisper, 30 s of audio)
 
@@ -46,6 +47,22 @@ Generated 2026-12-10 21:34:43. Each pair: the same request, seed and settings, r
 | 512 | 12 | 12/12 | 8%/8% | 75.08 | 76.91 | **1.02x** | 1.30x | 2.631/1.984 | 1.10x | 2.43/2.40 |
 | 1024 | 12 | 12/12 | 0%/0% | 74.87 | 76.59 | **1.02x** | 1.30x | 2.651/1.997 | 1.09x | 2.43/2.40 |
 | 2048 | 12 | 12/12 | 0%/0% | 74.73 | 80.69 | **1.08x** | 1.30x | 2.661/2.006 | 1.11x | 2.42/2.40 |
+
+Each request is turn 2 of a two-image conversation (turn 1: one image, reply up to 128 tokens); turn 2 adds a second image and is the one timed. For longer conversations see LFM3-VL multi-turn below.
+
+## LFM3-VL multi-turn
+
+12 5-turn visual conversations from `run_lfm3_multiturn.py`. Each turn adds a new image and the whole history (earlier images, questions and replies) is sent again; replies are capped at 256 tokens. Both arms run each conversation in a fresh process, arm order alternating by block of conversations. Speedups are the ratio of the means, as in the tables above; end-to-end is the whole turn, request to last token.
+
+| turn | earlier images | n | exact | prompt tok | TTFT s C/B | TTFT speedup | prefill tok/s C/B | decode tok/s C/B | turn s C/B | end-to-end speedup | peak GB C/B |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0 | 12 | 12/12 | 1101 | 1.626/1.578 | 1.03x | 722/742 | 77.1/73.0 | 2.466/2.467 | **1.00x** | 2.33/2.33 |
+| 2 | 1 | 12 | 12/12 | 1979 | 2.904/2.441 | 1.19x | 720/827 | 75.7/76.7 | 4.196/3.718 | **1.13x** | 2.41/2.35 |
+| 3 | 2 | 12 | 12/12 | 2821 | 4.121/2.971 | 1.39x | 718/980 | 75.2/77.6 | 5.409/4.218 | **1.28x** | 2.47/2.39 |
+| 4 | 3 | 12 | 12/12 | 3598 | 5.234/2.939 | 1.78x | 715/1283 | 74.5/80.5 | 6.842/4.430 | **1.54x** | 2.51/2.40 |
+| 5 | 4 | 12 | 12/12 | 4356 | 6.333/3.001 | 2.11x | 710/1630 | 74.1/95.0 | 8.108/4.415 | **1.84x** | 2.58/2.45 |
+
+Per conversation, the turn-5 end-to-end speedup ranges from 1.30x to 3.49x (median 1.58x, mean 1.92x); the table's 1.84x is the ratio of the mean turn times.
 
 ## FLUX.2 Klein
 

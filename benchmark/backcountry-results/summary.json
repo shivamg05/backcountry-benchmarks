@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10 21:34:43",
+ "generated": "2026-12-11 02:08:42",
  "models": [
   {
    "model": "qwen3-8b",
@@ -1051,7 +1051,208 @@
   "Up to 1.49x decode speed (Bonsai 2 9B, 2048 output tokens)",
   "Up to 1.31x decode speed (Gemma 4 26B, 2048 output tokens)",
   "Up to 1.08x decode speed (turn 2) (LFM3-VL, 2048 output tokens)",
+  "Up to 1.84x end-to-end and 2.11x TTFT per turn (LFM3-VL multi-turn, turn 5 with 4 earlier images in the history)",
   "Up to 1.13x images per minute (FLUX.2 Klein, 512 px (square))",
   "Up to 1.62x realtime factor (Whisper, 30 s of audio)"
- ]
+ ],
+ "lfm3_vl_multiturn": {
+  "model": "lfm3-vl-multiturn",
+  "label": "LFM3-VL multi-turn",
+  "conversations": 12,
+  "all_exact": true,
+  "turns": [
+   {
+    "turn": 1,
+    "prior_images": 0,
+    "n": 12,
+    "exact": 12,
+    "control": {
+     "prompt_tokens": 1101,
+     "generated_tokens": 64.25,
+     "ttft_s": 1.6260333333333334,
+     "prefill_tps": 722.0966666666667,
+     "decode_tps": 77.1325,
+     "total_s": 2.4658166666666665,
+     "peak_mem_gb": 2.3346666666666667
+    },
+    "backcountry": {
+     "prompt_tokens": 1101,
+     "generated_tokens": 64.25,
+     "ttft_s": 1.577825,
+     "prefill_tps": 742.1949999999999,
+     "decode_tps": 72.985,
+     "total_s": 2.4671166666666666,
+     "peak_mem_gb": 2.325333333333333
+    },
+    "speedup": {
+     "ttft_s": 1.030553663006565,
+     "prefill_tps": 1.0278333002506588,
+     "decode_tps": 0.9462288918419604,
+     "total_s": 0.9994730691022583
+    },
+    "per_conversation_total_speedup": {
+     "min": 0.9671576913788941,
+     "median": 0.9924844299006332,
+     "mean": 0.9932177267232641,
+     "max": 1.0166269782732387,
+     "geomean": 0.993106441123112
+    }
+   },
+   {
+    "turn": 2,
+    "prior_images": 1,
+    "n": 12,
+    "exact": 12,
+    "control": {
+     "prompt_tokens": 1978.5833333333333,
+     "generated_tokens": 97.08333333333333,
+     "ttft_s": 2.9043916666666667,
+     "prefill_tps": 720.0225,
+     "decode_tps": 75.6675,
+     "total_s": 4.1957,
+     "peak_mem_gb": 2.4091666666666667
+    },
+    "backcountry": {
+     "prompt_tokens": 1978.5833333333333,
+     "generated_tokens": 97.08333333333333,
+     "ttft_s": 2.4412083333333334,
+     "prefill_tps": 826.9083333333333,
+     "decode_tps": 76.73166666666667,
+     "total_s": 3.7178999999999998,
+     "peak_mem_gb": 2.3499166666666667
+    },
+    "speedup": {
+     "ttft_s": 1.1897352745395893,
+     "prefill_tps": 1.148447907299193,
+     "decode_tps": 1.0140637217651787,
+     "total_s": 1.1285134081067272
+    },
+    "per_conversation_total_speedup": {
+     "min": 1.007766086894281,
+     "median": 1.0958114379812134,
+     "mean": 1.1069801507242278,
+     "max": 1.2226944035093732,
+     "geomean": 1.1039160376156516
+    }
+   },
+   {
+    "turn": 3,
+    "prior_images": 2,
+    "n": 12,
+    "exact": 12,
+    "control": {
+     "prompt_tokens": 2820.6666666666665,
+     "generated_tokens": 96.25,
+     "ttft_s": 4.121283333333333,
+     "prefill_tps": 717.875,
+     "decode_tps": 75.19833333333334,
+     "total_s": 5.40925,
+     "peak_mem_gb": 2.47375
+    },
+    "backcountry": {
+     "prompt_tokens": 2820.6666666666665,
+     "generated_tokens": 96.25,
+     "ttft_s": 2.9707333333333334,
+     "prefill_tps": 980.0291666666667,
+     "decode_tps": 77.61916666666667,
+     "total_s": 4.218308333333333,
+     "peak_mem_gb": 2.3946666666666667
+    },
+    "speedup": {
+     "ttft_s": 1.3872949440093354,
+     "prefill_tps": 1.3651807998142667,
+     "decode_tps": 1.0321926461136106,
+     "total_s": 1.2823268411310222
+    },
+    "per_conversation_total_speedup": {
+     "min": 1.012965639049454,
+     "median": 1.260364933860037,
+     "mean": 1.2584072723933106,
+     "max": 1.520035942008951,
+     "geomean": 1.2477234310489536
+    }
+   },
+   {
+    "turn": 4,
+    "prior_images": 3,
+    "n": 12,
+    "exact": 12,
+    "control": {
+     "prompt_tokens": 3597.5833333333335,
+     "generated_tokens": 119.33333333333333,
+     "ttft_s": 5.233691666666666,
+     "prefill_tps": 715.0916666666667,
+     "decode_tps": 74.49583333333334,
+     "total_s": 6.842175,
+     "peak_mem_gb": 2.5080833333333334
+    },
+    "backcountry": {
+     "prompt_tokens": 3597.5833333333335,
+     "generated_tokens": 119.33333333333333,
+     "ttft_s": 2.9393833333333332,
+     "prefill_tps": 1283.2283333333335,
+     "decode_tps": 80.50083333333333,
+     "total_s": 4.429975,
+     "peak_mem_gb": 2.398833333333333
+    },
+    "speedup": {
+     "ttft_s": 1.7805407029819178,
+     "prefill_tps": 1.7944948782790087,
+     "decode_tps": 1.0806085351529726,
+     "total_s": 1.5445177455854717
+    },
+    "per_conversation_total_speedup": {
+     "min": 1.105164259439145,
+     "median": 1.444587326135042,
+     "mean": 1.5390102076250232,
+     "max": 1.9786530834435025,
+     "geomean": 1.5103889646280313
+    }
+   },
+   {
+    "turn": 5,
+    "prior_images": 4,
+    "n": 12,
+    "exact": 12,
+    "control": {
+     "prompt_tokens": 4355.916666666667,
+     "generated_tokens": 130.83333333333334,
+     "ttft_s": 6.33275,
+     "prefill_tps": 709.5266666666666,
+     "decode_tps": 74.06166666666667,
+     "total_s": 8.108191666666666,
+     "peak_mem_gb": 2.58475
+    },
+    "backcountry": {
+     "prompt_tokens": 4355.916666666667,
+     "generated_tokens": 130.83333333333334,
+     "ttft_s": 3.0008583333333334,
+     "prefill_tps": 1629.5933333333332,
+     "decode_tps": 94.99333333333334,
+     "total_s": 4.415066666666667,
+     "peak_mem_gb": 2.4516666666666667
+    },
+    "speedup": {
+     "ttft_s": 2.1103128827030044,
+     "prefill_tps": 2.2967330332897986,
+     "decode_tps": 1.2826248396606432,
+     "total_s": 1.8364822728233623
+    },
+    "per_conversation_total_speedup": {
+     "min": 1.2999439686224286,
+     "median": 1.5828107381656231,
+     "mean": 1.92039398048222,
+     "max": 3.4876517769394155,
+     "geomean": 1.8034036026815072
+    }
+   }
+  ],
+  "headline": {
+   "speedup": 1.8365,
+   "metric": "total_s",
+   "turn": 5,
+   "text": "Up to 1.84x end-to-end and 2.11x TTFT per turn (LFM3-VL multi-turn, turn 5 with 4 earlier images in the history)"
+  },
+  "max_tokens": 256
+ }
 }
