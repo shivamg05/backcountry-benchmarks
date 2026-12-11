@@ -203,7 +203,13 @@ def markdown(summary: dict) -> str:
     lines = ["# Backcountry vs Control", "",
              f"Generated {summary['generated']}. Each pair: the same request, seed and settings, run in a fresh "
              "process per arm (Control: BACKCOUNTRY_OFF=1), arm order alternating by block. Only pairs whose "
-             "Backcountry arm was verified active (and Control verified off) are counted.", ""]
+             "Backcountry arm was verified active (and Control verified off) are counted.", "",
+             "**Key:** **C** = Control (the stock path, `BACKCOUNTRY_OFF=1`), **B** = Backcountry; a `C/B` column "
+             "shows Control first, then Backcountry. A speedup is Backcountry over Control (higher is better), "
+             "worked out from the mean of each arm. **n** = pairs counted; **exact** = pairs whose outputs were "
+             "byte-identical in both arms; **length-stop** = share of replies that hit the token limit; **TTFT** = "
+             "time to first token; **end-to-end** = request to the last token (or finished image / transcript); "
+             "**peak GB** = peak memory.", ""]
     if summary["headlines"]:
         lines += ["## Headlines", ""] + [f"- {h}" for h in summary["headlines"]] + [""]
     for m in summary["models"]:

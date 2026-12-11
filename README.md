@@ -11,14 +11,16 @@ Arm order alternates by block. Warm-up, thermal cooldown, and activation checks 
 
 ## Models
 
-| Key | App | What we time |
-|---|---|---|
-| `qwen3-8b` | `qwen3-8b-12h-drafter/` | Decode / prefill tok/s |
-| `bonsai-9b` | `bonsai-9b/` | Decode / prefill tok/s |
-| `gemma-4-26b` | `gemma-4-26b/` | Decode / prefill tok/s |
-| `lfm3-vl` | `lfm3-vl/` | VLM; multi-turn effective tok/s via `run_lfm3_multiturn.py` |
-| `flux2-klein` | `flux2-klein/app/` | Images / min |
-| `whisper` | `whisper/app/` | ×realtime on LibriSpeech-style clips |
+| Model | App | What we time | Peak end-to-end speedup |
+|---|---|---|---:|
+| `qwen3-8b` | `qwen3-8b-12h-drafter/` | Decode / prefill tok/s | **1.56x** |
+| `bonsai-9b` | `bonsai-9b/` | Decode / prefill tok/s | **1.49x** |
+| `gemma-4-26b` | `gemma-4-26b/` | Decode / prefill tok/s | **1.31x** |
+| `lfm3-vl` | `lfm3-vl/` | VLM; turn 2 of a two-image chat, plus 5-turn image chats via `run_lfm3_multiturn.py` | **1.84x** (turn 5; 1.13x at turn 2) |
+| `flux2-klein` | `flux2-klein/app/` | Images / min | **1.13x** |
+| `whisper` | `whisper/app/` | ×realtime on LibriSpeech-style clips | **1.58x** |
+
+Peak end-to-end speedup is the best size's ratio of mean Control time to mean Backcountry time for the whole request (to the last token, finished image or transcript), taken from [`summary.md`](benchmark/backcountry-results/summary.md).
 
 Each app’s Backcountry optimization bundle is under that app’s `backcountry-results/` directory (not a generic `results/` folder).
 
@@ -71,7 +73,7 @@ Useful flags: `--smoke-test`, `--resume`, `--cooldown auto`, `--block-size N`, `
 
 - Output lengths: 256 / 512 / 1024 / 2048 tokens (FLUX: 512 & 1024 px; Whisper: 15 / 30 / 60 / 120 s).
 - Default: 12 prompts per size, block size 6, 64-token warm-up.
-- LLMs: zero-history sessions. LFM: multi-turn image+text conversations for effective tok/s.
+- LLMs: zero-history sessions. LFM: image+text conversations (turn 2 of two in the main suite; turns 1–5 in the multi-turn suite).
 - Only pairs with Backcountry verified **active** and control verified **off** count toward the summary.
 - Exact-match SHA checks flag bit-identical vs divergent outputs per pair.
 
