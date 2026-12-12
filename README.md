@@ -2,6 +2,8 @@
 
 Apples-to-apples **Backcountry vs control** measurements for six MLX apps on Apple Silicon.
 
+[Backcountry](https://backcountry.dev) is the AI Performance Engineer for MLX: it makes your MLX model faster on your Mac, with bit-identical outputs. Learn more at [backcountry.dev](https://backcountry.dev).
+
 Each trial runs the same request, seed, and settings twice in fresh processes:
 
 - **control** — `BACKCOUNTRY_OFF=1` (stock path)
